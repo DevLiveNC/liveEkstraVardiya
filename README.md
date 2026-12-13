@@ -2,11 +2,15 @@
 
 Tek bir otelin banket operasyonunu başvurudan örnek ödeme sonucuna kadar deneyin. Vardiya teklifini çalışan onaylar. Kapıda görevli, çalışan yerine işlem yapamaz. Ödeme grubunu hazırlayan ve onaylayan hesaplar ayrıdır.
 
-**Yalnızca sentetik yerel test.** Bu kod gerçek kişisel veri toplamak, bordro düzenlemek veya para transfer etmek için değildir. Sunucu yalnız 127.0.0.1 üzerinde çalışır; gerçek banka, e-posta sağlayıcısı, ücretli servis ve dışa yayın yoktur.
+**Yalnızca sentetik pilot.** Bu kod gerçek kişisel veri toplamak, bordro düzenlemek veya para transfer etmek için değildir. Yerel sunucu yalnız 127.0.0.1 üzerinde çalışır; gerçek banka, e-posta sağlayıcısı, ücretli servis veya dışa yayın başlatmaz.
+
+## Vercel'de korumalı pilot
+
+[Preview ve Production kurulumu, ortam anahtarları ve sınırlar](VERCEL.md). Yalnızca sentetik test ortamı. Vercel paketini yayınlamadan üretmek için bağımlılıkları kurduktan sonra `npm run build:vercel` çalıştırın. Vercel’e otomatik veritabanı kurulumu veya gerçek bankaya erişim yoktur.
 
 ## İlk çalıştırma
 
-Node.js 22.14+ (test: 24), npm ve Docker Compose v2 gerekir. Başka uygulamaların veritabanlarını kullanmayın. Kaynak dalı `pilot/live-ekstra-vardiya`.
+Node.js 24.x, npm ve Docker Compose v2 gerekir. Başka uygulamaların veritabanlarını kullanmayın.
 
 ```sh
 npm ci --ignore-scripts
@@ -67,7 +71,7 @@ Yerel test veritabanı üzerinde iki betik de kendilerine rastgele, geçici bir 
 - Sunucu zamanı ve UTC; görünüm tesisin IANA saat diliminde. Pilot giriş penceresi başlangıçtan 90 dakika önce ve bitişten 90 dakika sonrasıdır. Kapı gözetimlidir. QR kopyalarının anlık paylaşımı tamamen engellenemez. Konum ve biyometri alınmaz.
 - Yetki üyelikten belirlenir. Şifre scrypt, oturum rastgele 256 bit ve HttpOnly/SameSite Strict, süre 8 saat. Kritik işlemler yeniden doğrulama ister. Hesap yalnız TEST ile başlayan yapay değer kabul eder. Hassas veriler AES-256-GCM ile yerel PostgreSQL kasasındadır. Görseller JPEG/PNG, 2 MB, piksel sınırı, yeniden kodlama, 60 saniyelik oturuma özel bağlantı. Kasa harici nesne depolaması veya antivirüs servisi değildir.
 - Ücret kuralları teklif anında başlangıca göre seçilir, teyitte sabitlenir. Demo sıfır primle başlar. Yönetici baz puan tanımlar (100 = %1). Bir dakika için etkin öncelik tatil, fazla mesai, gece (21.00–06.00). Mola hesabı örnekte sürenin sonundan düşer. Tutarlar kuruş, pozitif yarımlar yukarı yuvarlanır. Bunlar yerel test varsayımlarıdır; yasal oran veya otel politikası değildir.
-- Sağlık kontrolü `GET /api/health`. Uygulama içi bildirim iletileri tekil anahtarlı, yerel e-posta denemeleri `outbox.captured` alanında yakalanır. 15 saniyelik iş döngüsü, hata halinde yeniden dener. Kayıtlar istek kimliği ve hata sınıfı içerir; QR, parola, hesap ve ham dosya yazılmaz.
+- Sağlık kontrolü `GET /api/health`. Uygulama içi bildirim iletileri tekil anahtarlı, yerel e-posta denemeleri `outbox.captured` alanında yakalanır. Yerelde 15 saniyelik iş döngüsü, hata halinde yeniden dener. Kayıtlar istek kimliği ve hata sınıfı içerir; QR, parola, hesap ve ham dosya yazılmaz.
 - Yedek: önce yazma trafiğini durdurun. `docker compose exec db pg_dump -U pilot -Fc -f /tmp/pilot.dump pilot`, ardından `docker compose cp db:/tmp/pilot.dump ./pilot.dump`. Dosyayı şifreli saklayın, APP_KEY’i ayrı koruyun. Boş deneme DB’sine geri dönüş: `docker compose exec db createdb -U pilot kontrol`, `docker compose exec db pg_restore -U pilot -d kontrol --exit-on-error /tmp/pilot.dump`. Amaç asıl DB’nin üzerine yazmadan satır sayılarını ve örnek belge çözümünü karşılaştırmak. Anahtar kaybolursa şifreli kayıtlar açılamaz.
 - Ürün adı ve işareti `src/tr.ts`; PWA başlıkları `public/app.webmanifest`, `index.html`. Tesis vurgu paleti ve adı şirket ayarındadır. Rol, durum ve navigasyon metinleri ayrıdır; diğer Türkçe içerikler henüz tümüyle dışsallaştırılmadı.
 

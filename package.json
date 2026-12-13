@@ -9,10 +9,13 @@
     "start": "node --env-file=.env --import tsx server/index.ts",
     "build": "vite build",
     "typecheck": "tsc",
-    "lint": "eslint server src tests",
+    "lint": "eslint server src tests scripts",
     "test": "node --env-file=.env --import tsx --test tests/pilot.ts",
     "pilot": "npm run migrate && npm run seed && npm run build && npm start",
-    "test:browser": "node --env-file=.env --import tsx tests/browser.ts"
+    "test:browser": "node --env-file=.env --import tsx tests/browser.ts",
+    "build:vercel": "npm run build && node scripts/build-vercel.mjs",
+    "setup:preview": "node --env-file=.env.preview.setup --import tsx server/preview-setup.ts",
+    "test:vercel": "node --env-file=.env --import tsx --test tests/preview.ts"
   },
   "keywords": [],
   "author": "",
@@ -41,6 +44,7 @@
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
     "playwright": "^1.66.0",
     "prettier": "^3.10.2",
@@ -51,6 +55,6 @@
   },
   "private": true,
   "engines": {
-    "node": ">=22.14"
+    "node": "24.x"
   }
 }

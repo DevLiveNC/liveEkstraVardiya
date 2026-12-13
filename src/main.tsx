@@ -34,6 +34,7 @@ import {
   Logo,
   Art,
   Login,
+  PreviewAccess,
   when,
   at,
   dt,
@@ -208,8 +209,17 @@ function App() {
     [unit, setUnit] = useState(""),
     [selected, setSelected] = useState<string[]>([]),
     [busy, setBusy] = useState(false);
+  const [access, setAccess] = useState<Obj>();
   async function load() {
     try {
+      const mode = access?.unlocked ? access : await api("access");
+      if (!mode.unlocked) {
+        setAccess(mode);
+        setCtx(null);
+        return;
+      }
+      if (!access?.unlocked) setAccess(mode);
+      if (mode.preview) await api("pulse", {});
       const snapshot = await api("view");
       if (snapshot) {
         useZone(snapshot.site.zone);
@@ -300,7 +310,8 @@ function App() {
         {error && <button onClick={load}>Yenile</button>}
       </main>
     );
-  if (!ctx) return <Login onLogin={load} />;
+  if (!access?.unlocked) return <PreviewAccess unlocked={load} />;
+  if (!ctx) return <Login onLogin={load} preview={access.preview} />;
   const c = ctx,
     u = c.user,
     role = u.role,
@@ -770,6 +781,7 @@ function App() {
             <Panel
               title={worker ? "Bilgilerim" : "Personel havuzu"}
               extra={
+                !access?.preview &&
                 worker &&
                 action("profile", list("profile")[0] ?? {}, "Profili düzenle")
               }
@@ -789,7 +801,11 @@ function App() {
             </Panel>
             <Panel
               title="Belgeler"
-              extra={worker && action("document", {}, "Belge ekle")}
+              extra={
+                !access?.preview &&
+                worker &&
+                action("document", {}, "Belge ekle")
+              }
             >
               {no(list("document"))}
               {list("document").map((r) => (
@@ -832,15 +848,19 @@ function App() {
                     name={bank?.data.masked ?? "Hesap eklenmedi"}
                     state={bank?.state}
                   >
-                    {action("account", {}, "Hesap değiştir")}
+                    {!access?.preview &&
+                      action("account", {}, "Hesap değiştir")}
                   </Line>
                 </Panel>
-                <Panel title="Hesap ve gizlilik">
-                  <Line name={c.site.name}>
-                    {action("join", {}, "Başka tesise katıl")}
-                    {action("privacy", {}, "Anonimleştirme iste")}
-                  </Line>
-                </Panel>
+                {!access?.preview && (
+                  <Panel title="Hesap ve gizlilik">
+                    <Line name={c.site.name}>
+                      {!access?.preview &&
+                        action("join", {}, "Başka tesise katıl")}
+                      {action("privacy", {}, "Anonimleştirme iste")}
+                    </Line>
+                  </Panel>
+                )}
               </>
             )}
           </>
@@ -1298,11 +1318,14 @@ function App() {
           <>
             <Panel
               title={c.site.name}
-              extra={action(
-                "openSite",
-                {},
-                role === "admin" ? "Tesis ekle" : "Şirket oluştur",
-              )}
+              extra={
+                !access?.preview &&
+                action(
+                  "openSite",
+                  {},
+                  role === "admin" ? "Tesis ekle" : "Şirket oluştur",
+                )
+              }
             >
               <Line
                 name={c.site.gate}
@@ -1321,12 +1344,17 @@ function App() {
               )}
             </Panel>
             {role === "admin" && (
-              <Panel title="Üyeler" extra={action("member", {}, "Üye ekle")}>
+              <Panel
+                title="Üyeler"
+                extra={!access?.preview && action("member", {}, "Üye ekle")}
+              >
                 {c.members.map((m: Obj) => (
                   <Line key={m.id} name={m.name} info={roles[m.role]}>
-                    {!["admin", "worker"].includes(m.role) &&
+                    {!access?.preview &&
+                      !["admin", "worker"].includes(m.role) &&
                       action("role", m, "Rol değiştir")}
-                    {m.role !== "admin" &&
+                    {!access?.preview &&
+                      m.role !== "admin" &&
                       action(
                         "toggle",
                         m,
@@ -1341,15 +1369,17 @@ function App() {
       case "audit":
         return (
           <>
-            <Panel title="Veri talepleri">
-              {no(list("privacy"))}
-              {list("privacy").map((r) => (
-                <Line key={r.id} name={member(r.worker)} state={r.state}>
-                  {r.state === "pending" &&
-                    action("anonymize", r, "Anonimleştir")}
-                </Line>
-              ))}
-            </Panel>
+            {!access?.preview && (
+              <Panel title="Veri talepleri">
+                {no(list("privacy"))}
+                {list("privacy").map((r) => (
+                  <Line key={r.id} name={member(r.worker)} state={r.state}>
+                    {r.state === "pending" &&
+                      action("anonymize", r, "Anonimleştir")}
+                  </Line>
+                ))}
+              </Panel>
+            )}
             <Panel title="Denetim izi">
               {no(list("audit"))}
               {list("audit").map((r) => (
@@ -1423,7 +1453,9 @@ function App() {
                 {x.name} · {roles[x.role]}
               </button>
             ))}
-          <small>Yerel pilot · Test verisi</small>
+          <small>
+            {access.preview ? "Önizleme" : "Yerel pilot"} · Test verisi
+          </small>
           <button onClick={logout}>
             <LogOut />
             Çıkış yap
@@ -1448,6 +1480,11 @@ function App() {
           <span>{roles[role]}</span>
         </header>
         <div className="inner">
+          {access.preview && (
+            <p className="test">
+              Korumalı önizleme · Yalnızca sentetik test verisi kullanın.
+            </p>
+          )}
           <header className="heading">
             <div>
               <small>

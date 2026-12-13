@@ -1,5 +1,5 @@
 import { z } from "zod";
-import sharp from "sharp";
+
 import {
   Scope,
   type Row,
@@ -235,6 +235,7 @@ export async function workforce(s: Scope, b: Body) {
             input.subarray(0, 3).toString("hex") === "ffd8ff"),
         "En fazla 2 MB JPG veya PNG seçin.",
       );
+      const { default: sharp } = await import("sharp");
       const safe = await sharp(input, {
         limitInputPixels: 12000000,
         failOn: "warning",
