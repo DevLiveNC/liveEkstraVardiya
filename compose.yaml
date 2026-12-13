@@ -1,0 +1,18 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: pilot
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?npm run init:local}
+      POSTGRES_DB: pilot
+    ports:
+      - "127.0.0.1:55372:5432"
+    volumes:
+      - pilot_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U pilot"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes:
+  pilot_data:

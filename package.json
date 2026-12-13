@@ -1,0 +1,56 @@
+{
+  "name": "live-ekstra-vardiya",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "init:local": "node server/local.mjs",
+    "migrate": "node --env-file=.env --import tsx server/setup.ts",
+    "seed": "node --env-file=.env --import tsx server/setup.ts --seed",
+    "start": "node --env-file=.env --import tsx server/index.ts",
+    "build": "vite build",
+    "typecheck": "tsc",
+    "lint": "eslint server src tests",
+    "test": "node --env-file=.env --import tsx --test tests/pilot.ts",
+    "pilot": "npm run migrate && npm run seed && npm run build && npm start",
+    "test:browser": "node --env-file=.env --import tsx tests/browser.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.2",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "jsqr": "^1.4.0",
+    "lucide-react": "^1.91.0",
+    "luxon": "^3.7.2",
+    "pg": "^8.23.1",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/express": "^5.0.6",
+    "@types/luxon": "^3.7.6",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^10.17.0",
+    "playwright": "^1.66.0",
+    "prettier": "^3.10.2",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.75.0",
+    "vite": "^8.4.2"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22.14"
+  }
+}
