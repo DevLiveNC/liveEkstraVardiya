@@ -1,10 +1,22 @@
-import { db, hash, tx, defaultPolicy, Scope, seal, minute } from "./core.ts";
+import {
+  settings,
+  db,
+  hash,
+  tx,
+  defaultPolicy,
+  Scope,
+  seal,
+  minute,
+} from "./core.ts";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 export async function migrate() {
+  if (settings.preview) throw Error("Kurulum dağıtım sırasında yapılamaz.");
   await db.query(readFileSync("db/001.sql", "utf8"));
 }
 export async function seed(now = Date.now()) {
+  if (settings.preview)
+    throw Error("Örnek kayıtlar dağıtım sırasında oluşturulmaz.");
   const password = process.env.DEMO_PASSWORD;
   if (!password || password.length < 12)
     throw Error("Özgün yerel demo parolası gerekli.");

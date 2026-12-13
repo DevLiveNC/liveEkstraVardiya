@@ -42,11 +42,10 @@ export async function api(path: string, b?: Obj) {
     headers: { "Content-Type": "application/json", "X-Pilot": "1" },
   });
   if (res.status === 401 && path !== "login") return null;
-  const data = await res
-    .json()
-    .catch(() => ({
-      error: "Bağlantı kurulamadı. Biraz sonra tekrar deneyin.",
-    }));
+  const data = await res.json().catch(() => ({
+    error: "Bağlantı kurulamadı. Biraz sonra tekrar deneyin.",
+  }));
+  if (data.locked) location.reload();
   if (!res.ok) throw Error(data.error);
   return data;
 }
@@ -202,7 +201,13 @@ export function ShiftInfo({ d }: { d: Obj }) {
     </>
   );
 }
-export function Login({ onLogin }: { onLogin: () => void }) {
+export function Login({
+  onLogin,
+  preview,
+}: {
+  onLogin: () => void;
+  preview: boolean;
+}) {
   const path = location.pathname.split("/");
   const [slug, setSlug] = useState(path[1] === "ilan" ? path[2] : "kiyi");
   const [error, setError] = useState(""),
@@ -233,7 +238,9 @@ export function Login({ onLogin }: { onLogin: () => void }) {
             <Art />
           </>
         )}
-        <small>liveDevelopment · Yerel pilot</small>
+        <small>
+          liveDevelopment · {preview ? "Korumalı önizleme" : "Yerel pilot"}
+        </small>
       </div>
       <form
         onSubmit={async (e) => {
@@ -277,14 +284,16 @@ export function Login({ onLogin }: { onLogin: () => void }) {
           {register ? "Kaydol" : "Devam et"}
           <ArrowRight />
         </button>
-        <button
-          type="button"
-          className="quiet"
-          onClick={() => setRegister(!register)}
-        >
-          {register ? "Girişe dön" : "Çalışan olarak kayıt ol"}
-          <ChevronRight />
-        </button>
+        {!preview && (
+          <button
+            type="button"
+            className="quiet"
+            onClick={() => setRegister(!register)}
+          >
+            {register ? "Girişe dön" : "Çalışan olarak kayıt ol"}
+            <ChevronRight />
+          </button>
+        )}
         <small>Test ortamı. Gerçek kişi veya banka bilgisi girmeyin.</small>
       </form>
     </section>
@@ -346,5 +355,51 @@ export function Camera({ onRead }: { onRead: (v: string) => void }) {
     <p>{error}</p>
   ) : (
     <video aria-label="QR kamerası" ref={video} playsInline muted />
+  );
+}
+
+export function PreviewAccess({ unlocked }: { unlocked: () => void }) {
+  const [error, setError] = useState("");
+  return (
+    <section className="login">
+      <div className="canvas">
+        <Logo />
+        <h1>
+          Önizleme
+          <br />
+          alanı.
+        </h1>
+        <p>Otel vardiya pilotu</p>
+        <Art />
+        <small>liveDevelopment</small>
+      </div>
+      <form
+        onSubmit={async (e) => {
+          e.preventDefault();
+          try {
+            await api("unlock", {
+              key: new FormData(e.currentTarget).get("key"),
+            });
+            unlocked();
+          } catch (x: any) {
+            setError(x.message);
+          }
+        }}
+      >
+        <h2>Önizlemeyi aç</h2>
+        <p>Yalnızca test verisi kullanın. Kişisel bilgi girmeyin.</p>
+        <Field
+          name="key"
+          label="Önizleme anahtarı"
+          type="password"
+          autoComplete="off"
+        />
+        {error && <p role="alert">{error}</p>}
+        <button>
+          Devam et
+          <ArrowRight />
+        </button>
+      </form>
+    </section>
   );
 }

@@ -10,6 +10,7 @@ import { resolve } from "node:path";
 import { randomUUID } from "node:crypto";
 import {
   db,
+  settings,
   tx,
   check,
   token,
@@ -25,6 +26,7 @@ import {
   type Member,
   type Row,
 } from "./core.ts";
+import { lockPreview } from "./preview.ts";
 import { workforce, tick } from "./work.ts";
 import { kiosk, attendance } from "./attendance.ts";
 import { finance, csv, compute } from "./finance.ts";
@@ -237,6 +239,7 @@ const current = (req: Request) =>
     (req.headers.cookie ?? "").match(/(?:^|; *)ev=([a-f0-9]{64})/)?.[1] ?? "",
   );
 const cookie = {
+  secure: !!settings.preview,
   httpOnly: true,
   sameSite: "strict" as const,
   path: "/",
@@ -244,6 +247,7 @@ const cookie = {
 };
 export function application(clock = Date.now) {
   const app = express();
+  if (settings.preview) app.set("trust proxy", 1);
   app.use(
     helmet({
       contentSecurityPolicy: {
@@ -255,7 +259,7 @@ export function application(clock = Date.now) {
           upgradeInsecureRequests: null,
         },
       },
-      strictTransportSecurity: false,
+      strictTransportSecurity: settings.preview ? { maxAge: 86400 } : false,
     }),
   );
   app.use(
@@ -278,6 +282,11 @@ export function application(clock = Date.now) {
     }),
     express.json({ limit: "3mb" }),
   );
+  if (settings.preview) lockPreview(app, settings.preview);
+  else
+    app.get("/api/access", (_req, res) => {
+      res.json({ preview: false, unlocked: true });
+    });
   app.get("/api/health", async (req, res) => {
     await db.query("select 1");
     res.json({ ok: true, pilot: true });
@@ -402,18 +411,37 @@ export function application(clock = Date.now) {
     const op = req.params.op,
       b = req.body ?? {};
     check(
-      req.method === (op === "act" ? "POST" : "GET"),
+      req.method === (op === "act" || op === "pulse" ? "POST" : "GET"),
       "Geçersiz yöntem.",
       405,
     );
     const result = await tx(async (q) => {
       const user: Member = (
         await q.query(
-          "select m.*,a.secret,s.token as session from sessions s join members m on m.id=s.member join accounts a on a.id=m.account where s.token=$1 and m.enabled and s.expires>now() for share",
+          "select m.*,a.secret,s.token as session from sessions s join members m on m.id=s.member join accounts a on a.id=m.account where s.token=$1 and m.enabled and s.expires>now() for share" +
+            (settings.preview ? " of s" : ""),
           [current(req)],
         )
       ).rows[0];
       check(user, "Lütfen tekrar oturum açın.", 401);
+      if (op === "pulse") {
+        check(settings.preview, "Yalnız önizleme.", 404);
+        const actor = (
+          await q.query(
+            "select * from members where site=$1 and enabled and role in ('hr','admin') order by role desc limit 1",
+            [user.site],
+          )
+        ).rows[0];
+        check(actor, "Yetkili tesis üyesi yok.");
+        const pulse = await Scope.load(q, actor, clock());
+        tick(pulse);
+        await pulse.flush();
+        await q.query(
+          "update outbox o set captured=now() from records r where r.id=o.message and r.site=$1 and o.captured is null",
+          [user.site],
+        );
+        return { ok: true };
+      }
       const s = await Scope.load(q, user, clock(), op === "act");
       switch (op) {
         case "view":
@@ -511,8 +539,13 @@ export function application(clock = Date.now) {
     if (Buffer.isBuffer(result)) res.type("image/jpeg").send(result);
     else res.json(result);
   });
-  app.use(express.static("dist"));
-  app.get("/{*path}", (req, res) => res.sendFile(resolve("dist/index.html")));
+  if (!settings.preview) {
+    app.use(express.static("dist"));
+    app.get("/{*path}", (req, res) => res.sendFile(resolve("dist/index.html")));
+  } else
+    app.use((_req, res) => {
+      res.status(404).json({ error: "Bulunamadı." });
+    });
   app.use((e: any, req: Request, res: Response, next: NextFunction) => {
     if (res.headersSent) return next(e);
     const trace = randomUUID();

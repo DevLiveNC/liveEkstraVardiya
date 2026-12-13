@@ -11,13 +11,16 @@ import {
 } from "node:crypto";
 import { z } from "zod";
 import { DateTime } from "luxon";
-export const uri = z.string().url().parse(process.env.DATABASE_URL);
-if (
-  !["localhost", "127.0.0.1"].includes(new URL(uri).hostname) ||
-  process.env.NODE_ENV === "production"
-)
-  throw Error("Yalnız yerel pilot veritabanı.");
-export const db = new pg.Pool({ connectionString: uri, max: 8 });
+import { config } from "./config.ts";
+import { basename } from "node:path";
+export const settings = config(
+  process.env,
+  basename(process.argv[1] ?? "") === "preview-setup.ts",
+);
+export const db = new pg.Pool(settings.db);
+db.on("error", () =>
+  console.error(JSON.stringify({ type: "pool", status: "disconnected" })),
+);
 const key = Buffer.from(
   z
     .string()
@@ -124,6 +127,7 @@ export async function tx<T>(fn: (q: PoolClient) => Promise<T>) {
   const q = await db.connect();
   try {
     await q.query("BEGIN");
+    if (settings.preview) await q.query("SET LOCAL statement_timeout = 12000");
     const data = await fn(q);
     await q.query("COMMIT");
     return data;

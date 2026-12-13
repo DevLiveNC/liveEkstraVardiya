@@ -1,0 +1,11 @@
+.env*
+*.key
+*.pem
+*.dump
+node_modules
+.git
+.vercel
+test-results
+coverage
+dist
+*.zip
