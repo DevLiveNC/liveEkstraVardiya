@@ -1,0 +1,350 @@
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { DateTime } from "luxon";
+import { ArrowRight, ChevronRight, Clock3, MapPin, X } from "lucide-react";
+import { brand, states } from "./tr";
+export type Obj = Record<string, any>;
+export const money = (n: number) =>
+  n == null
+    ? "—"
+    : new Intl.NumberFormat("tr-TR", {
+        currency: "TRY",
+        style: "currency",
+        maximumFractionDigits: n % 100 ? 2 : 0,
+        minimumFractionDigits: n % 100 ? 2 : 0,
+      }).format(n / 100);
+export let zone = "Asia/Nicosia";
+export function useZone(z: string) {
+  zone = z;
+}
+export const dt = (n: number | string) =>
+  DateTime.fromMillis(typeof n === "number" ? n : Date.parse(n), {
+    zone,
+  }).setLocale("tr");
+export const at = (n: number | string, fmt = "dd LLL · HH:mm") =>
+  n ? dt(n).toFormat(fmt) : "—";
+export const local = (t: number) => at(t, "yyyy-MM-dd'T'HH:mm");
+export const when = (d: Obj) =>
+  at(d.start) +
+  " – " +
+  at(d.end, at(d.start, "dd") === at(d.end, "dd") ? "HH:mm" : "dd LLL HH:mm");
+export function Logo() {
+  return (
+    <div className="logo">
+      <img alt="" src={brand.icon} />
+      {brand.name}
+    </div>
+  );
+}
+export async function api(path: string, b?: Obj) {
+  const res = await fetch("/api/" + path, {
+    method: b ? "POST" : "GET",
+    body: b ? JSON.stringify(b) : undefined,
+    headers: { "Content-Type": "application/json", "X-Pilot": "1" },
+  });
+  if (res.status === 401 && path !== "login") return null;
+  const data = await res
+    .json()
+    .catch(() => ({
+      error: "Bağlantı kurulamadı. Biraz sonra tekrar deneyin.",
+    }));
+  if (!res.ok) throw Error(data.error);
+  return data;
+}
+export function Art() {
+  return (
+    <svg
+      className="art"
+      viewBox="0 0 400 180"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.3"
+    >
+      <circle cx="270" cy="69" r="44" fill="#f3c488" stroke="none" />
+      <path d="M1 123L55 103 110 116 185 72 224 87 289 66 380 96 400 92M0 130H400" />
+      <g fill="#e1efe9">
+        <path d="M80 132V72L202 29 330 72V132M80 72H330M80 86H330M80 119H330" />
+        {Array.from({ length: 10 }, (_, i) => (
+          <path
+            key={i}
+            d={"M" + (88 + i * 24) + " 119V102a9 9 0 0 1 18 0v17z"}
+          />
+        ))}
+      </g>
+      <g strokeWidth="2">
+        <path d="M205 72V15l20 6-20 7M80 72L205 24 330 72M60 132H353M52 136H363" />
+      </g>
+      {Array.from({ length: 4 }, (_, j) => (
+        <path
+          className="tide"
+          key={j}
+          d={"M2 " + (145 + j * 8) + "q10 -4 20 0" + "t20 0".repeat(19)}
+        />
+      ))}
+      <path d="M344 48q8 -6 15 3q2 -8 12 -7M314 24q6 -3 10 5q5 -7 12 -2" />
+    </svg>
+  );
+}
+export function Badge({ state }: { state: string }) {
+  return <span className={"badge " + state}>{states[state] ?? state}</span>;
+}
+export function Empty({
+  children = "Henüz kayıt yok.",
+}: {
+  children?: ReactNode;
+}) {
+  return <p className="empty">{children}</p>;
+}
+export function Field({
+  label,
+  name,
+  type = "text",
+  value,
+  options,
+  required = true,
+  ...props
+}: any) {
+  return (
+    <label>
+      {label}
+      {options ? (
+        <select name={name} defaultValue={value} required={required}>
+          {Object.entries(options).map(([v, t]) => (
+            <option key={v} value={v}>
+              {String(t)}
+            </option>
+          ))}
+        </select>
+      ) : type === "textarea" ? (
+        <textarea
+          required={required}
+          name={name}
+          defaultValue={value}
+          {...props}
+        />
+      ) : (
+        <input
+          required={required}
+          type={type}
+          name={name}
+          defaultValue={value}
+          {...props}
+        />
+      )}
+    </label>
+  );
+}
+export function Sheet({
+  title,
+  children,
+  close,
+}: {
+  title: string;
+  children: ReactNode;
+  close: () => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const el = ref.current!;
+    el.showModal();
+    return () => el.close();
+  }, []);
+  return (
+    <dialog ref={ref} onCancel={close}>
+      <header>
+        <h2>{title}</h2>
+        <button
+          aria-label="Kapat"
+          type="button"
+          className="icon"
+          onClick={close}
+        >
+          <X />
+        </button>
+      </header>
+      {children}
+    </dialog>
+  );
+}
+export function ShiftInfo({ d }: { d: Obj }) {
+  return (
+    <>
+      <div className="story">
+        <Art />
+        <small>VARDİYA</small>
+        <h2>{d.title}</h2>
+        <p>
+          <Clock3 />
+          {when(d)}
+        </p>
+        <p>
+          <MapPin />
+          {d.venue}
+        </p>
+      </div>
+      <dl>
+        {Object.entries({
+          Ücret: money(d.rate) + (d.mode === "hour" ? " / saat" : " / vardiya"),
+          Mola: d.break + " dk",
+          Kıyafet: d.dress,
+          Servis: d.shuttle,
+          Buluşma: d.meeting,
+          Belge: d.document || "Tesis politikasına göre",
+          "İptal ve koşullar": d.terms,
+          "Son başvuru": at(d.deadline),
+        }).map(([k, v]) => (
+          <div key={k}>
+            <dt>{k}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))}
+      </dl>
+    </>
+  );
+}
+export function Login({ onLogin }: { onLogin: () => void }) {
+  const path = location.pathname.split("/");
+  const [slug, setSlug] = useState(path[1] === "ilan" ? path[2] : "kiyi");
+  const [error, setError] = useState(""),
+    [register, setRegister] = useState(false),
+    [listing, setListing] = useState<Obj>();
+  useEffect(() => {
+    if (path[1] === "ilan")
+      api("portal/" + slug)
+        .then((r) =>
+          setListing(r.shifts.find((s: Obj) => s.id === path[3])?.data),
+        )
+        .catch((e) => setError(e.message));
+  }, [slug]);
+  return (
+    <section className="login">
+      <div className="canvas">
+        <Logo />
+        {listing ? (
+          <ShiftInfo d={listing} />
+        ) : (
+          <>
+            <h1>
+              Her vardiya
+              <br />
+              yerli yerinde.
+            </h1>
+            <p>Tesisteki ilk adımdan gün sonu onayına.</p>
+            <Art />
+          </>
+        )}
+        <small>liveDevelopment · Yerel pilot</small>
+      </div>
+      <form
+        onSubmit={async (e) => {
+          e.preventDefault();
+          try {
+            await api("login", {
+              ...Object.fromEntries(new FormData(e.currentTarget)),
+              slug,
+              register,
+            });
+            onLogin();
+          } catch (e: any) {
+            setError(e.message);
+          }
+        }}
+      >
+        <h2>{register ? "Çalışan hesabı oluştur" : "Oturum aç"}</h2>
+        <label>
+          Tesis kodu
+          <input
+            value={slug}
+            onChange={(e) => setSlug(e.target.value)}
+            required
+          />
+        </label>
+        {register && <Field name="name" label="Görünen ad" />}
+        <Field
+          label="Kullanıcı adı"
+          name="login"
+          autoComplete="username"
+          placeholder={slug + ".hr"}
+        />
+        <Field
+          label="Parola"
+          name="password"
+          autoComplete={register ? "new-password" : "current-password"}
+          type="password"
+        />
+        {error && <p role="alert">{error}</p>}
+        <button>
+          {register ? "Kaydol" : "Devam et"}
+          <ArrowRight />
+        </button>
+        <button
+          type="button"
+          className="quiet"
+          onClick={() => setRegister(!register)}
+        >
+          {register ? "Girişe dön" : "Çalışan olarak kayıt ol"}
+          <ChevronRight />
+        </button>
+        <small>Test ortamı. Gerçek kişi veya banka bilgisi girmeyin.</small>
+      </form>
+    </section>
+  );
+}
+export function Camera({ onRead }: { onRead: (v: string) => void }) {
+  const video = useRef<HTMLVideoElement>(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    let active = true,
+      stream: MediaStream | undefined,
+      timer: number;
+    async function start() {
+      if (!navigator.mediaDevices) throw Error();
+      const { default: decode } = await import("jsqr");
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "environment" },
+      });
+      if (!active) {
+        stream.getTracks().forEach((t) => t.stop());
+        return;
+      }
+      const v = video.current!;
+      v.srcObject = stream;
+      await v.play();
+      const c = document.createElement("canvas"),
+        ctx = c.getContext("2d", { willReadFrequently: true })!;
+      function read() {
+        if (!active) return;
+        c.width = 640;
+        c.height = Math.floor((v.videoHeight * 640) / v.videoWidth) || 480;
+        ctx.drawImage(v, 0, 0, c.width, c.height);
+        const result = decode(
+          ctx.getImageData(0, 0, c.width, c.height).data,
+          c.width,
+          c.height,
+        );
+        if (result) {
+          onRead(result.data);
+          stream?.getTracks().forEach((t) => t.stop());
+          return;
+        }
+        timer = window.setTimeout(read, 180);
+      }
+      read();
+    }
+    start().catch(() =>
+      setError(
+        "Kamera açılmadı. İzin verin veya kapı görevlisinden istisna kaydı isteyin.",
+      ),
+    );
+    return () => {
+      active = false;
+      clearTimeout(timer);
+      stream?.getTracks().forEach((t) => t.stop());
+    };
+  }, []);
+  return error ? (
+    <p>{error}</p>
+  ) : (
+    <video aria-label="QR kamerası" ref={video} playsInline muted />
+  );
+}
