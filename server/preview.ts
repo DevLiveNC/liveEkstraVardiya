@@ -92,6 +92,8 @@ export function lockPreview(app: Express, config: PreviewConfig) {
       "privacy",
       "document",
       "profile",
+      "saveOnboarding",
+      "makeRecovery",
       "account",
       "join",
       "member",
@@ -105,7 +107,8 @@ export function lockPreview(app: Express, config: PreviewConfig) {
       disabled.includes(
         typeof req.body?.action === "string" ? req.body.action.trim() : "",
       ) ||
-      req.path.toLowerCase().startsWith("/file/")
+      req.path.toLowerCase().startsWith("/file/") ||
+      req.path.toLowerCase() === "/onboarding"
     )
       return res.status(403).json({
         error:

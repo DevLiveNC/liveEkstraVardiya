@@ -69,7 +69,7 @@ await json(output + "/config.json", {
       headers: { "Cache-Control": "private, no-store" },
     },
     {
-      src: "^/(?:ilan(?:/.*)?)?$",
+      src: "^/(?:(?:ilan|ilanlar|calisanlar|isletmeler|nasil-calisir|hakkimizda|sss|iletisim|demo|giris|kayit|parola|app|otel|finans|kapi|platform)(?:/[^/]+)*/?)?$",
       dest: "/index.html",
       headers: { "Cache-Control": "no-store" },
     },

@@ -111,6 +111,7 @@ export interface Site {
   policy: Body;
 }
 export const defaultPolicy = {
+  recommendations: false,
   approval: true,
   documents: false,
   compliance: true,
@@ -162,6 +163,39 @@ export class Scope {
         [site.id, user.role === "lead" ? user.dept : null],
       )
     ).rows;
+    return new Scope(q, site, user, rows, now);
+  }
+  static async loadView(
+    q: PoolClient,
+    user: Member,
+    now: number,
+    kinds: string[],
+  ) {
+    const site = (await q.query("select * from sites where id=$1", [user.site]))
+      .rows[0];
+    check(site, "Tesis bulunamadı.", 404);
+    site.policy = { ...defaultPolicy, ...site.policy };
+    const rows =
+      kinds.length || user.role === "worker"
+        ? (
+            await q.query(
+              `select id,dept,worker,parent,kind,state,data,created from records r where r.site=$1
+      and ($2::uuid is null or dept=$2)
+      and ((r.kind=any($3::text[]) and (not $4 or r.worker=$5))
+        or ($4 and r.kind='shift' and (r.state in ('published','full') or exists (
+          select 1 from records a where a.site=r.site and a.kind='application' and a.parent=r.id and a.worker=$5
+        ))))
+      order by created,id`,
+              [
+                site.id,
+                user.role === "lead" ? user.dept : null,
+                kinds,
+                user.role === "worker",
+                user.id,
+              ],
+            )
+          ).rows
+        : [];
     return new Scope(q, site, user, rows, now);
   }
   allow(...roles: string[]) {

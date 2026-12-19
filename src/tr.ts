@@ -10,6 +10,8 @@ export const roles: Record<string, string> = {
   worker: "Çalışan",
 };
 export const states: Record<string, string> = {
+  contested: "İtiraz incelemesinde",
+  retracted: "Geri alındı",
   approved: "Onaylandı",
   pending: "İncelemede",
   review: "Kontrol gerekli",
@@ -25,6 +27,7 @@ export const states: Record<string, string> = {
   offered: "Teklif verildi",
   declined: "Reddedildi",
   expired: "Süresi doldu",
+  withdrawn: "Geri çekildi",
   confirmed: "Teyitli",
   sent: "İletildi",
   accepted: "Kabul edildi",
@@ -40,6 +43,7 @@ export const states: Record<string, string> = {
   estimate: "Tahmini",
   verified: "Kontrol edildi",
   preparing: "Hazırlanıyor",
+  paymentPending: "Ödeme bekliyor",
   paid: "Ödendi",
   failed: "Başarısız",
   retry: "Tekrar onaylı",
@@ -48,16 +52,20 @@ export const states: Record<string, string> = {
 export const pages: Record<string, string> = {
   home: "Genel bakış",
   shifts: "Vardiyalar",
+  operations: "Organizasyon",
   pool: "Aday havuzu",
   applications: "Başvurular",
   attendance: "Canlı puantaj",
   review: "İncelemeler",
   reports: "Raporlar",
   jobs: "İlanlar",
+  myApplications: "Başvurularım",
+  myOffers: "Tekliflerim",
   mine: "Vardiyalarım",
   earnings: "Kazancım",
   profile: "Profilim",
   notice: "Bildirimler",
+  messages: "Mesajlar",
   payroll: "Bordro",
   bank: "Mutabakat",
   settings: "Tesis ve ekip",
@@ -66,6 +74,7 @@ export const pages: Record<string, string> = {
 };
 export const dictionaries = { tr: { roles, states, pages } };
 export const labels: Record<string, string> = {
+  recommendations: "Pilot vardiya önerileri",
   approval: "Yayın öncesi İK onayı",
   compliance: "Resmî uygunluk kontrolü",
   documents: "Belge gerekli",

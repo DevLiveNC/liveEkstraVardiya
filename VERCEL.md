@@ -29,7 +29,13 @@
    GRANT INSERT ON departments, sessions, records, reservations, outbox TO ev_runtime;
    GRANT UPDATE ON sessions, records, sites, outbox TO ev_runtime;
    GRANT DELETE ON sessions, reservations TO ev_runtime;
+   GRANT SELECT(id, sample_name, category, facility_count),
+         INSERT(sample_name, category, facility_count), UPDATE(sample_name)
+         ON pilot_demo_requests TO ev_runtime;
+   GRANT SELECT, INSERT, DELETE ON worker_favorites TO ev_runtime;
    ```
+
+Mevcut sentetik pilotu 00–15 sürümüne yükseltirken önce 002–010 şema adımlarını, sonra [kısıtlı runtime yetkilerini](ops/hosted-pilot-grants.sql) doğrulayın. Dosya kasası ve hesap yönetimine yeni yetki vermeyin; barındırılan pilotta bunlar kapalı kalır.
 
 ## Barındırma
 

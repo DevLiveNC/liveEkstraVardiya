@@ -1,3 +1,34 @@
+import {
+  platformActions,
+  platformAction,
+  platformOverview,
+  platformBulletins,
+  classifyError,
+  pilotQuotaFor,
+} from "./platform.ts";
+import { suggestions } from "./recommendations.ts";
+import {
+  captureLocalOutbox,
+  communicationActions,
+  communicate,
+  conversations,
+  thread,
+} from "./communications.ts";
+import { workerEarnings } from "./earnings.ts";
+import { planRequest, previewPublication } from "./planning.ts";
+import { hrAction, talentPool } from "./hr.ts";
+import { hotelOverview } from "./hotel-overview.ts";
+import { workerApplication } from "./applications.ts";
+import {
+  careerFor,
+  careerText,
+  careerAction,
+  checkMediaAccess,
+} from "./career.ts";
+import { makeRecovery, useRecovery } from "./recovery.ts";
+import { getOnboarding, saveOnboarding } from "./onboarding.ts";
+import { pilotDemo } from "./demo.ts";
+import { pilotCatalog, saveFavorite, workerCatalog } from "./catalog.ts";
 import express, {
   type Request,
   type Response,
@@ -46,6 +77,8 @@ const grants: Record<string, string[]> = {
   hr: [
     "profile",
     "document",
+    "evaluation",
+    "invitation",
     "shift",
     "request",
     "application",
@@ -72,6 +105,7 @@ const grants: Record<string, string[]> = {
     "pay",
     "transfer",
     "notice",
+    "invitation",
     "difference",
     "privacy",
   ],
@@ -110,6 +144,11 @@ function safe(r: Row, role: string) {
     delete d.employerExtra;
     delete d.checkedBy;
     delete d.reviewer;
+    if (r.kind === "offer" && d.terms) {
+      const terms = { ...d.terms };
+      delete terms.budget;
+      d.terms = terms;
+    }
   }
   return { ...r, data: d };
 }
@@ -131,6 +170,7 @@ async function view(s: Scope, query: Body) {
         s.list("application", r.id).some((a) => a.worker === u.id)
       );
     if (!grants[u.role]?.includes(r.kind)) return false;
+    if (r.kind === "document" && r.data.purpose) return false;
     if (u.role === "gate")
       return (
         r.state === "active" &&
@@ -198,6 +238,8 @@ async function view(s: Scope, query: Body) {
       : [];
   return {
     estimates,
+    bulletins: await platformBulletins(s),
+    ...(u.role === "worker" ? { qrWindow: site.policy.window } : {}),
     user: { id: u.id, name: u.name, role: u.role, dept: u.dept },
     site: {
       ...site,
@@ -228,10 +270,7 @@ export async function jobs(now = Date.now()) {
       const s = await Scope.load(q, actor, now);
       tick(s);
       await s.flush();
-      await q.query(
-        "update outbox o set captured=now() from records r where r.id=o.message and r.site=$1 and o.captured is null",
-        [actor.site],
-      );
+      await captureLocalOutbox(q, actor.site, now);
     });
 }
 const current = (req: Request) =>
@@ -291,21 +330,32 @@ export function application(clock = Date.now) {
     await db.query("select 1");
     res.json({ ok: true, pilot: true });
   });
+  app.post(
+    "/api/demo",
+    rateLimit({
+      limit: 8,
+      windowMs: 60000,
+      message: {
+        error: "Çok sık talep oluşturuldu. Bir dakika sonra tekrar deneyin.",
+      },
+    }),
+    async (req, res) => {
+      res.status(200).json(await pilotDemo(req.body));
+    },
+  );
+  app.post(
+    "/api/recovery",
+    rateLimit({
+      limit: 6,
+      windowMs: 60000,
+      message: { error: "Çok fazla deneme. Bir dakika sonra tekrar deneyin." },
+    }),
+    async (req, res) => {
+      res.json(await useRecovery(req.body));
+    },
+  );
   app.get("/api/portal/:slug", async (req, res) => {
-    const r = (
-      await db.query(
-        "select id,name,slug,zone,policy->>'brand' as brand from sites where slug=$1",
-        [req.params.slug],
-      )
-    ).rows[0];
-    check(r, "Tesis bulunamadı.", 404);
-    const shifts = (
-      await db.query(
-        "select id,kind,state,data from records where site=$1 and kind='shift' and state='published' and (data->>'deadline')::bigint>$2 order by (data->>'start') limit 100",
-        [r.id, clock()],
-      )
-    ).rows;
-    res.json({ site: r, shifts: shifts.map((a) => safe(a, "worker")) });
+    res.json(await pilotCatalog(req.params.slug, req.query, clock()));
   });
   app.post(
     "/api/login",
@@ -342,9 +392,12 @@ export function application(clock = Date.now) {
             )
           ).rows[0];
           const site = (
-            await q.query("select id from sites where slug=$1", [b.slug])
+            await q.query("select id from sites where slug=$1 for update", [
+              b.slug,
+            ])
           ).rows[0];
           check(site, "Tesis yok.");
+          await pilotQuotaFor(q, site.id, "members");
           await q.query(
             "insert into members(account,role,site,name) values($1,'worker',$2,$3)",
             [account.id, site.id, b.name],
@@ -436,16 +489,44 @@ export function application(clock = Date.now) {
         const pulse = await Scope.load(q, actor, clock());
         tick(pulse);
         await pulse.flush();
-        await q.query(
-          "update outbox o set captured=now() from records r where r.id=o.message and r.site=$1 and o.captured is null",
-          [user.site],
-        );
+        await captureLocalOutbox(q, user.site, clock());
         return { ok: true };
       }
-      const s = await Scope.load(q, user, clock(), op === "act");
+      if (op === "hotel-overview")
+        return hotelOverview(q, user, req.query, clock());
+      if (op === "worker-jobs")
+        return workerCatalog(q, user, req.query, clock());
+      if (op === "act" && b.action === "favoriteShift")
+        return saveFavorite(q, user, b, clock());
+      const s =
+        op === "view" || op === "platform-overview"
+          ? await Scope.loadView(q, user, clock(), grants[user.role] ?? [])
+          : await Scope.load(q, user, clock(), op === "act");
       switch (op) {
+        case "conversations":
+          return conversations(s, req.query);
+        case "conversation":
+          return thread(s, String(req.params.id), req.query);
+        case "suggestions":
+          return suggestions(s, req.query);
+        case "platform-overview":
+          return platformOverview(s, req.query);
+        case "worker-earnings":
+          return workerEarnings(s, req.query);
         case "view":
           return view(s, req.query);
+        case "publication-preview":
+          return previewPublication(s, String(req.params.id));
+        case "hr-pool":
+          return talentPool(s, req.query);
+        case "career":
+          return careerFor(s, req.params.id);
+        case "career-download":
+          return { careerText: careerText(s) };
+        case "application":
+          return workerApplication(s, String(req.params.id));
+        case "onboarding":
+          return getOnboarding(s);
         case "kiosk":
           return kiosk(s);
         case "csv":
@@ -454,6 +535,7 @@ export function application(clock = Date.now) {
           s.allow("worker", "hr");
           const r = s.get("document", String(req.params.id)),
             t = Number(req.query.t);
+          checkMediaAccess(s, r);
           check(
             t > s.now &&
               sign([user.session, r.id, t].join(":")) === req.query.sig,
@@ -473,6 +555,27 @@ export function application(clock = Date.now) {
           const action = str.max(40).parse(b.action);
           for (const field of ["approve", "accept"])
             if (field in b) z.boolean().parse(b[field]);
+          if (platformActions.has(action)) {
+            const result = await platformAction(s, b);
+            await s.flush();
+            return result;
+          }
+          if (communicationActions.has(action)) {
+            const result = await communicate(s, b);
+            await s.flush();
+            return result;
+          }
+          if (action === "planRequest") {
+            const planned = await planRequest(s, b);
+            await s.flush();
+            return planned;
+          }
+          if (action === "makeRecovery") return makeRecovery(s, b);
+          if (action === "saveOnboarding") {
+            const progress = await saveOnboarding(s, b);
+            await s.flush();
+            return progress;
+          }
           if (action === "bulk") {
             s.allow("hr");
             const results = [];
@@ -482,6 +585,8 @@ export function application(clock = Date.now) {
                 s.audit("decide", s.get("application", id));
                 results.push({ id: r?.id, ok: true });
               } catch (e) {
+                if (!(e instanceof Fault) && !(e instanceof z.ZodError))
+                  throw e;
                 results.push({
                   id,
                   error:
@@ -493,6 +598,8 @@ export function application(clock = Date.now) {
             return { results };
           }
           const result =
+            careerAction(s, b) ??
+            (await hrAction(s, b)) ??
             (await workforce(s, b)) ??
             (await attendance(s, b)) ??
             finance(s, b);
@@ -537,6 +644,11 @@ export function application(clock = Date.now) {
       }
     });
     if (Buffer.isBuffer(result)) res.type("image/jpeg").send(result);
+    else if ("careerText" in result)
+      res
+        .attachment("liveStaff-dijital-cv.txt")
+        .type("text/plain")
+        .send(result.careerText);
     else res.json(result);
   });
   if (!settings.preview) {
@@ -548,6 +660,9 @@ export function application(clock = Date.now) {
     });
   app.use((e: any, req: Request, res: Response, next: NextFunction) => {
     if (res.headersSent) return next(e);
+    classifyError(
+      e instanceof Fault ? e.code : e instanceof z.ZodError ? 400 : 500,
+    );
     const trace = randomUUID();
     const known =
       e instanceof Fault

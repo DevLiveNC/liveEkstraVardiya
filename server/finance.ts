@@ -19,8 +19,17 @@ export function compute(a: Row, h: Body, zone: string) {
   const { mode, rule, rate, currency } = a.data;
   const gross = mode === "shift" ? rate : Math.round((rate * h.payable) / 60);
   const parts = { holiday: 0, night: 0, overtime: 0 };
+  const validPause =
+    h.breakSource === "qr" &&
+    Number.isFinite(h.breakFrom) &&
+    Number.isFinite(h.breakUntil) &&
+    h.breakFrom >= h.start &&
+    h.breakUntil <= h.end &&
+    Math.floor((h.breakUntil - h.breakFrom) / minute) === h.pause;
   for (let i = 0; i < h.payable; i++) {
-    const dt = DateTime.fromMillis(h.start + i * minute, { zone });
+    const instant = h.start + i * minute;
+    const offset = validPause && instant >= h.breakFrom ? h.pause * minute : 0;
+    const dt = DateTime.fromMillis(instant + offset, { zone });
     if (rule.dates.includes(dt.toISODate()) && rule.holiday) parts.holiday++;
     else if (i >= h.payable - h.over && rule.overtime) parts.overtime++;
     else if ((dt.hour >= 21 || dt.hour < 6) && rule.night) parts.night++;
@@ -113,6 +122,28 @@ function parseCSV(input: unknown, header: string) {
   });
 }
 export function csv(s: Scope, b: Body) {
+  check(
+    ["slip", "receipt", "ledger", "out", "result"].includes(b.type),
+    "Bilinmeyen dışa aktarma.",
+    400,
+  );
+  if (b.type === "receipt") {
+    s.allow("worker");
+    const p = s.get("pay", z.uuid().parse(b.id));
+    const t = s.list("transfer", p.id).find((row) => row.state === "paid");
+    check(t, "Sentetik ödeme sonucu henüz doğrulanmadı.", 409);
+    return [
+      "type,reference,currency,net,confirmed_utc",
+      "TEST," +
+        t.data.ref +
+        "," +
+        t.data.currency +
+        "," +
+        t.data.amount +
+        "," +
+        new Date(t.data.processed).toISOString(),
+    ].join("\n");
+  }
   if (b.type === "slip") {
     s.allow("worker", "prepare", "approve");
     const p = s.get("pay", b.id);
@@ -232,6 +263,7 @@ export function finance(s: Scope, b: Body) {
         start,
         end,
         label: z.string().min(2).max(64).parse(b.label),
+        preparers: [u.account],
       });
       let count = 0;
       for (const h of s.list("sheet").filter((r) => r.state === "approved")) {
@@ -291,12 +323,19 @@ export function finance(s: Scope, b: Body) {
           employerExtra: cost,
         });
       }
-      return s.update(period, "review");
+      return s.update(period, "review", {
+        preparers: [...new Set([...(period.data.preparers ?? []), u.account])],
+      });
     }
     case "confirmPeriod": {
       s.allow("approve");
       s.auth(b);
       const period = s.get("period", b.id, ["review"]);
+      check(
+        !(period.data.preparers ?? []).includes(u.account),
+        "Hazırladığınız dönemi onaylayamazsınız.",
+        403,
+      );
       const pays = s.list("pay").filter((p) => p.data.period === period.id);
       for (const p of pays) {
         check(p.state === "verified", "Kesinti doğrulaması eksik.");

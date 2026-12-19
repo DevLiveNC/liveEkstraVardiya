@@ -1,4 +1,6 @@
+import { pilotQuota, pilotQuotaFor } from "./platform.ts";
 import { z } from "zod";
+import { checkMediaAccess } from "./career.ts";
 
 import {
   Scope,
@@ -26,6 +28,7 @@ export function eligible(s: Scope, w: string, shift: Row) {
         .list("document")
         .some(
           (x) =>
+            !x.data.purpose &&
             x.worker === w &&
             x.state === "approved" &&
             (!shift.data.document || x.data.title === shift.data.document) &&
@@ -103,6 +106,7 @@ const position = z.object({
   rate: num.min(1),
   mode: z.enum(["hour", "shift"]),
   document: z.string().max(80).default(""),
+  experience: z.enum(["unset", "entry", "experienced"]).default("unset"),
 });
 export async function workforce(s: Scope, b: Body) {
   const { user: u, site, now } = s;
@@ -111,11 +115,12 @@ export async function workforce(s: Scope, b: Body) {
       s.allow("worker");
       s.auth(b);
       const dest = (
-        await s.q.query("select id from sites where slug=$1", [
+        await s.q.query("select id from sites where slug=$1 for update", [
           str.parse(b.slug),
         ])
       ).rows[0];
       check(dest, "Tesis bulunamadı.", 404);
+      await pilotQuotaFor(s.q, dest.id, "members");
       const m = (
         await s.q.query(
           "insert into members(site,account,role,name) values($1,$2,'worker',$3) returning id",
@@ -169,13 +174,39 @@ export async function workforce(s: Scope, b: Body) {
         [site.id, p.worker],
       );
       for (const row of owned.filter((r) =>
-        ["document", "profile", "bank", "notice"].includes(r.kind),
+        [
+          "document",
+          "profile",
+          "bank",
+          "notice",
+          "career",
+          "talent",
+          "invitation",
+        ].includes(r.kind),
       )) {
         row.data = {};
         s.update(row, "archived");
       }
       await s.q.query(
         "update members set enabled=false,name='Anonim' where site=$1 and id=$2",
+        [site.id, p.worker],
+      );
+      const recentChat = await s.q.query(
+        `select 1 from staff_conversations c join staff_messages m on m.site=c.site and m.conversation=c.id
+         where c.site=$1 and c.worker=$2 and m.created > $3 limit 1`,
+        [
+          site.id,
+          p.worker,
+          new Date(s.now - site.policy.retainDays * 86400000),
+        ],
+      );
+      check(!recentChat.rowCount, "Konuşma saklama süresi henüz dolmadı.");
+      await s.q.query(
+        "delete from staff_conversations where site=$1 and worker=$2",
+        [site.id, p.worker],
+      );
+      await s.q.query(
+        "delete from staff_notification_preferences where site=$1 and member=$2",
         [site.id, p.worker],
       );
       await s.q.query("delete from sessions where member=$1", [p.worker]);
@@ -246,15 +277,31 @@ export async function workforce(s: Scope, b: Body) {
         .toBuffer()
         .catch(() => null);
       check(safe, "Görsel açılamadı.");
-      const until = time(
-        str.parse(b.until).length === 10 ? b.until + "T23:59:59" : b.until,
-        site.zone,
-      );
-      check(until > now, "Belge tarihi geçmiş.");
+      const purpose = b.purpose
+        ? z.enum(["avatar", "cover"]).parse(b.purpose)
+        : null;
+      const until = purpose
+        ? null
+        : time(
+            str.parse(b.until).length === 10 ? b.until + "T23:59:59" : b.until,
+            site.zone,
+          );
+      check(until === null || until > now, "Belge tarihi geçmiş.");
+      if (purpose) {
+        for (const old of s
+          .list("document")
+          .filter((r) => r.worker === u.id && r.data.purpose === purpose)) {
+          s.update(old, "archived");
+          await s.q.query("delete from vault where site=$1 and doc=$2", [
+            site.id,
+            old.id,
+          ]);
+        }
+      }
       const doc = s.add(
         "document",
         "pending",
-        { title: str.parse(b.title), until },
+        { title: str.parse(b.title), until, ...(purpose ? { purpose } : {}) },
         undefined,
         u.id,
       );
@@ -268,6 +315,7 @@ export async function workforce(s: Scope, b: Body) {
     case "reviewDoc": {
       s.allow("hr");
       const r = s.get("document", b.id);
+      checkMediaAccess(s, r);
       s.update(r, b.approve ? "approved" : "returned", {
         reason: b.approve ? null : reason.parse(b.reason),
       });
@@ -282,6 +330,7 @@ export async function workforce(s: Scope, b: Body) {
       s.allow("worker", "hr");
       const r = s.get("document", b.id),
         t = now + 60000;
+      checkMediaAccess(s, r);
       return {
         id: r.id,
         link:
@@ -304,6 +353,7 @@ export async function workforce(s: Scope, b: Body) {
           venue: str,
           dress: str,
           shuttle: str,
+          meal: z.boolean().optional(),
           meeting: str,
           terms: str,
           break: num.max(240),
@@ -318,6 +368,16 @@ export async function workforce(s: Scope, b: Body) {
       );
       const positions = z.array(position).min(1).max(15).parse(b.positions);
       const dept = u.dept ?? z.uuid().parse(b.dept);
+      check(
+        (
+          await s.q.query("select 1 from departments where site=$1 and id=$2", [
+            site.id,
+            dept,
+          ])
+        ).rowCount,
+        "Departman bulunamadı.",
+        404,
+      );
       const req = s.add("request", "draft", data, undefined, null, dept);
       for (const p of positions)
         s.add(
@@ -374,6 +434,25 @@ export async function workforce(s: Scope, b: Body) {
         "Daha önce başvurdunuz.",
       );
       return s.add("application", "pending", {}, shift, u.id);
+    }
+    case "withdrawApplication": {
+      s.allow("worker");
+      const app = s.get("application", z.uuid().parse(b.id), [
+        "pending",
+        "reserve",
+        "offered",
+      ]);
+      const shift = s.get("shift", app.parent!);
+      check(
+        shift.data.start > now,
+        "Başlamış vardiya başvurusu geri çekilemez.",
+      );
+      const note = reason.parse(b.reason);
+      const offer = s.list("offer", app.id).find((r) => r.state === "sent");
+      if (offer) s.update(offer, "withdrawn");
+      s.update(app, "withdrawn", { withdrawnAt: now, withdrawalReason: note });
+      if (offer) promote(s, shift);
+      return app;
     }
     case "decide": {
       s.allow("hr");
@@ -480,6 +559,12 @@ export async function workforce(s: Scope, b: Body) {
       s.allow("hr");
       const r = s.get("shift", b.id, ["published", "full"]);
       if (b.action === "closeShift") return s.update(r, "closed");
+      const revision = r.data.revision ?? 0;
+      if (b.expectedRevision !== undefined)
+        check(
+          z.number().int().min(0).parse(b.expectedRevision) === revision,
+          "Vardiya güncellendi. Önce takvimi yenileyin.",
+        );
       const edit = b.action === "editShift",
         why = reason.parse(b.reason);
       const start = time(
@@ -493,7 +578,12 @@ export async function workforce(s: Scope, b: Body) {
             end - start <= 1440 * minute),
         "Yeni saatler geçersiz.",
       );
+      const deadline = edit
+        ? Math.min(r.data.deadline, start)
+        : r.data.deadline;
       s.update(r, edit ? "published" : "cancel", {
+        revision: revision + 1,
+        deadline,
         rate: num.min(1).parse(b.rate ?? r.data.rate),
         start,
         end,
@@ -531,6 +621,7 @@ export async function workforce(s: Scope, b: Body) {
       s.allow("admin");
       const patch = z
         .object({
+          recommendations: z.boolean().optional(),
           approval: z.boolean(),
           documents: z.boolean(),
           compliance: z.boolean(),
@@ -559,6 +650,7 @@ export async function workforce(s: Scope, b: Body) {
     }
     case "member": {
       s.allow("admin");
+      await pilotQuota(s, "members");
       s.auth(b);
       const role = z
         .enum(["lead", "gate", "worker", "prepare", "approve", "hr", "admin"])
@@ -616,6 +708,12 @@ export async function workforce(s: Scope, b: Body) {
     case "openSite": {
       s.allow("platform", "admin");
       s.auth(b);
+      if (u.role === "admin") {
+        await s.q.query("select id from companies where id=$1 for update", [
+          site.company,
+        ]);
+        await pilotQuota(s, "sites");
+      }
       const company =
         u.role === "admin"
           ? site.company

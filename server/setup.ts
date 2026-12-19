@@ -12,7 +12,19 @@ import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 export async function migrate() {
   if (settings.preview) throw Error("Kurulum dağıtım sırasında yapılamaz.");
-  await db.query(readFileSync("db/001.sql", "utf8"));
+  for (const name of [
+    "001.sql",
+    "002.sql",
+    "003.sql",
+    "004.sql",
+    "005.sql",
+    "006.sql",
+    "007.sql",
+    "008.sql",
+    "009.sql",
+    "010.sql",
+  ])
+    await db.query(readFileSync("db/" + name, "utf8"));
 }
 export async function seed(now = Date.now()) {
   if (settings.preview)
@@ -35,7 +47,11 @@ export async function seed(now = Date.now()) {
             companies[i === 2 ? 1 : 0].id,
             slug,
             ["Kıyı Grand", "Tepe Suites", "Ada Hotel"][i],
-            { ...defaultPolicy, brand: ["Kıyı", "Tepe", "Ada"][i] },
+            {
+              ...defaultPolicy,
+              recommendations: true,
+              brand: ["Kıyı", "Tepe", "Ada"][i],
+            },
           ],
         )
       ).rows[0];

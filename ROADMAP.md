@@ -1,0 +1,6 @@
+# Yol haritası
+
+1. Platform dahil 00–15 pilot işlevleri için [faz tablosu](docs/liveStaff-progress.md).
+2. Pilot sonrası: fiziksel cihaz/QR ve gerçek saha koşullarını yalnız onaylı deneme ortamında, bağımsız güvenlik ve erişilebilirlik kapsamıyla doğrula.
+3. Mevzuat, finans ve veri işleme yükümlülükleri için uzman onayı alınmadan gerçek çalışan, banka, SMS, e-posta veya push kullanılmaz.
+4. Production veri planı, geri dönüş ve görev ayrımı ayrı yayın onayı gerektirir.

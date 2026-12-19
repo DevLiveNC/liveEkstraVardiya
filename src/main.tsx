@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   ArrowUpRight,
@@ -12,6 +12,7 @@ import {
   CircleUser,
   Wallet,
   Bell,
+  MessageSquare,
   History,
   Settings,
   FileText,
@@ -37,36 +38,50 @@ import {
   PreviewAccess,
   when,
   at,
-  dt,
   Empty,
   money,
   useZone,
   type Obj,
 } from "./controls";
-import { roles, pages } from "./tr";
+import { roles, pages, states } from "./tr";
 import { Actions, download } from "./Actions";
 import "./style.css";
+import {
+  tabs,
+  legacyListing,
+  pageFor,
+  routeFor,
+  workerListing,
+  applicationListing,
+  conversationLink,
+} from "./routes";
+import { Line, Panel } from "./ui/Panel";
+import { Gate } from "./features/gate/Gate";
+import { NavDrawer } from "./ui/NavDrawer";
+import { Landing, publicPath } from "./features/public/Landing";
+import { Onboarding } from "./features/onboarding/Onboarding";
+import { ShiftCalendar } from "./features/hotel/Calendar";
+import { TalentPool } from "./features/hotel/TalentPool";
+import { HotelOverview } from "./features/hotel/Overview";
+import { PlatformOverview } from "./features/platform/Overview";
+import { Recommendations } from "./features/Recommendations";
+import { Inbox } from "./features/communication/Inbox";
+import { Earnings } from "./features/worker/Earnings";
+import { Career } from "./features/worker/Career";
+import { OverviewCards } from "./features/worker/OverviewCards";
+import { WorkerJobs } from "./features/worker/Jobs";
+import {
+  ApplicationList,
+  ApplicationDetail,
+  OfferHistory,
+} from "./features/worker/Applications";
+import { withinQrWindow, workerOverview } from "./features/worker/overview";
+import { RecoveryCode, ResetPassword } from "./features/onboarding/Recovery";
 
-const tabs: Record<string, string[]> = {
-  hr: [
-    "home",
-    "shifts",
-    "applications",
-    "pool",
-    "attendance",
-    "review",
-    "reports",
-  ],
-  lead: ["home", "shifts", "attendance", "review", "reports"],
-  prepare: ["payroll", "bank", "reports"],
-  approve: ["payroll", "bank", "reports"],
-  worker: ["home", "jobs", "mine", "earnings", "profile", "notice"],
-  admin: ["settings", "audit"],
-  platform: ["settings"],
-};
 const icons: Obj = {
   home: LayoutGrid,
   shifts: CalendarDays,
+  operations: Building2,
   applications: FileText,
   pool: UsersRound,
   attendance: Clock3,
@@ -76,9 +91,12 @@ const icons: Obj = {
   bank: Building2,
   earnings: Wallet,
   jobs: Search,
+  myApplications: FileText,
+  myOffers: ClipboardCheck,
   mine: CalendarDays,
   profile: CircleUser,
   notice: Bell,
+  messages: MessageSquare,
   settings: Settings,
   audit: History,
 };
@@ -91,114 +109,8 @@ const names: Obj = {
   payroll: "Bordro dönemleri",
   profile: "Profil ve belgeler",
 };
-const linkId = location.pathname.split("/")[3];
-function Line({
-  name,
-  info,
-  state,
-  children,
-  tag,
-}: {
-  name: ReactNode;
-  info?: ReactNode;
-  state?: string;
-  children?: ReactNode;
-  tag?: ReactNode;
-}) {
-  return (
-    <div className="line">
-      {tag}
-      <div className="grow">
-        <strong>{name}</strong>
-        {info && <small>{info}</small>}
-      </div>
-      {state && <Badge state={state} />}
-      {children && <div className="controls">{children}</div>}
-    </div>
-  );
-}
-function Panel({
-  title,
-  extra,
-  children,
-}: {
-  title: string;
-  extra?: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <section className="panel">
-      <header>
-        <h2>{title}</h2>
-        {extra}
-      </header>
-      {children}
-    </section>
-  );
-}
-function Gate({ c, act, logout }: any) {
-  const [qr, setQR] = useState<Obj>(),
-    [error, setError] = useState("");
-  useEffect(() => {
-    async function fetchQR() {
-      try {
-        const q = await api("kiosk");
-        setQR(q);
-        setError(q ? "" : "Oturum kapatıldı.");
-      } catch {
-        setQR(undefined);
-        setError("Bağlantı kesildi.");
-      }
-    }
-    void fetchQR();
-    const timer = setInterval(fetchQR, 20000);
-    return () => clearInterval(timer);
-  }, []);
-  return (
-    <main className="gate">
-      <header>
-        <Logo />
-        <button className="quiet" onClick={logout}>
-          Oturumu kapat
-        </button>
-      </header>
-      <h1>{c.site.name}</h1>
-      <p>
-        {c.site.gate} · {error || "Bağlı"}
-      </p>
-      {qr && (
-        <>
-          <img alt="Giriş ve çıkış QR kodu" src={qr.image} />
-          <p>Telefonunuzdan QR okut’u açın.</p>
-          <small>Kod her 20 saniyede yenilenir.</small>
-          <details>
-            <summary>Test kodu / istisna</summary>
-            <input
-              aria-label="Test kodu"
-              readOnly
-              value={qr.code}
-              onFocus={(e) => e.target.select()}
-            />
-            {c.rows.map((r: Obj) => (
-              <Line
-                key={r.id}
-                name={c.members.find((m: Obj) => m.id === r.worker)?.name}
-                info={r.data.title}
-              >
-                <button onClick={() => act("exception", r, "İstisna aç")}>
-                  İstisna aç
-                </button>
-              </Line>
-            ))}
-          </details>
-        </>
-      )}
-    </main>
-  );
-}
 function App() {
   const [ctx, setCtx] = useState<Obj | null>(),
-    [page, setPage] = useState(""),
     [modal, setModal] = useState<Obj>(),
     [msg, setMsg] = useState(""),
     [error, setError] = useState(""),
@@ -210,6 +122,44 @@ function App() {
     [selected, setSelected] = useState<string[]>([]),
     [busy, setBusy] = useState(false);
   const [access, setAccess] = useState<Obj>();
+  const [offline, setOffline] = useState(!navigator.onLine);
+  useEffect(() => {
+    const status = () => setOffline(!navigator.onLine);
+    window.addEventListener("online", status);
+    window.addEventListener("offline", status);
+    return () => {
+      window.removeEventListener("online", status);
+      window.removeEventListener("offline", status);
+    };
+  }, []);
+  const [pathname, setPathname] = useState(() => location.pathname);
+  const page = ctx ? pageFor(ctx.user.role, pathname, ctx.site.slug) : "";
+  const oldLink = legacyListing(pathname);
+  const linkId = oldLink?.site === ctx?.site.slug ? oldLink?.id : undefined;
+  const applicationId = applicationListing(pathname);
+
+  useEffect(() => {
+    const onPop = () => {
+      setPathname(location.pathname);
+      setMenu(false);
+      setQ("");
+      setDate("");
+      setFilter("");
+      setUnit("");
+      setSelected([]);
+      setModal(undefined);
+    };
+    addEventListener("popstate", onPop);
+    return () => removeEventListener("popstate", onPop);
+  }, []);
+  const closeMenu = useCallback(() => {
+    setMenu(false);
+    requestAnimationFrame(() =>
+      document
+        .getElementById("mobile-menu-trigger")
+        ?.focus({ preventScroll: true }),
+    );
+  }, []);
   async function load() {
     try {
       const mode = access?.unlocked ? access : await api("access");
@@ -233,13 +183,6 @@ function App() {
             throw Error("Oturum değişti.");
           snapshot.rows.push(...next.rows);
         }
-        setPage(
-          (p) =>
-            p ||
-            (linkId && snapshot.user.role === "worker"
-              ? "jobs"
-              : (tabs[snapshot.user.role]?.[0] ?? "gate")),
-        );
       }
       setCtx(snapshot);
       setError("");
@@ -270,13 +213,36 @@ function App() {
   function go(next: string) {
     setMsg("");
     setMenu(false);
-    setPage(next);
+    if (ctx) {
+      const target = routeFor(ctx.user.role, next);
+      if (target !== location.pathname) history.pushState(null, "", target);
+      setPathname(target);
+    }
     setQ("");
     setDate("");
     setFilter("");
     setUnit("");
     setSelected([]);
     window.scrollTo(0, 0);
+    requestAnimationFrame(() =>
+      document.getElementById("page-heading")?.focus({ preventScroll: true }),
+    );
+  }
+  function openConversation(id?: string) {
+    if (!ctx) return;
+    go("messages");
+    if (id) {
+      const path = routeFor(ctx.user.role, "messages") + "/" + id;
+      history.replaceState(null, "", path);
+      setPathname(path);
+    }
+  }
+  function contact(r: Obj) {
+    void run(async () => {
+      const reply = await api("act", { action: "chatOpen", id: r.id });
+      if (!reply) throw Error("Oturumunuzu tekrar açın.");
+      openConversation(reply.id);
+    });
   }
   function act(action: string, row: Obj, title: string, extra?: Obj) {
     setModal({ action, row, title, extra });
@@ -291,7 +257,42 @@ function App() {
       setBusy(false);
     }
   }
+  const [jobRevision, setJobRevision] = useState(0);
+  const [shiftPeriod, setShiftPeriod] = useState("all");
+  const [messageCount, setMessageCount] = useState(0);
+  const [attendanceFilter, setAttendanceFilter] = useState("");
+  const [financeStatus, setFinanceStatus] = useState("");
+  const [platformRevision, setPlatformRevision] = useState(0);
+  const [financeDept, setFinanceDept] = useState("");
+  const [cvApplication, setCvApplication] = useState("");
+  const [talentRevision, setTalentRevision] = useState(0);
+  const [kanban, setKanban] = useState(false);
+  const [bulkResults, setBulkResults] = useState<Obj[]>([]);
+  const [careerRevision, setCareerRevision] = useState(0);
   async function success(result: Obj) {
+    if (
+      modal?.action === "apply" ||
+      modal?.action === "withdrawApplication" ||
+      modal?.action === "respond"
+    )
+      setJobRevision((n) => n + 1);
+    if (
+      ["talentEdit", "inviteWorker", "review", "reviewDoc"].includes(
+        modal?.action,
+      )
+    )
+      setTalentRevision((n) => n + 1);
+    if (
+      [
+        "platformTier",
+        "platformReview",
+        "platformBulletin",
+        "openSite",
+      ].includes(modal?.action)
+    )
+      setPlatformRevision((n) => n + 1);
+    if (Array.isArray(result.results)) setBulkResults(result.results);
+    if (modal?.action === "appealEvaluation") setCareerRevision((n) => n + 1);
     setModal(undefined);
     setSelected([]);
     setMsg(
@@ -299,19 +300,29 @@ function App() {
         ? result.results
             .map((r: Obj) => r.id.slice(0, 5) + " " + (r.error ?? "✓"))
             .join(" · ")
-        : "İşlem kaydedildi.",
+        : result.requests
+          ? result.requests.length +
+            " vardiya talebi taslak olarak oluşturuldu."
+          : "İşlem kaydedildi.",
     );
     await load();
   }
   if (ctx === undefined)
     return (
-      <main className="center">
-        {error || "Hazırlanıyor…"}
+      <main className="center" aria-busy={!error}>
+        <p role={error ? "alert" : "status"}>{error || "Hazırlanıyor…"}</p>
         {error && <button onClick={load}>Yenile</button>}
       </main>
     );
   if (!access?.unlocked) return <PreviewAccess unlocked={load} />;
-  if (!ctx) return <Login onLogin={load} preview={access.preview} />;
+  if (!ctx && !access.preview && pathname === "/parola")
+    return <ResetPassword />;
+  if (!ctx)
+    return publicPath(pathname) ? (
+      <Landing path={pathname} preview={access.preview} />
+    ) : (
+      <Login onLogin={load} preview={access.preview} />
+    );
   const c = ctx,
     u = c.user,
     role = u.role,
@@ -319,8 +330,7 @@ function App() {
     hr = role === "hr",
     lead = role === "lead",
     prepare = role === "prepare",
-    approve = role === "approve",
-    today = at(c.now, "yyyy-MM-dd");
+    approve = role === "approve";
   const all: Obj[] = c.rows;
   const list = (kind: string, parent?: string) =>
     all.filter((r) => r.kind === kind && (!parent || parent === r.parent));
@@ -352,6 +362,17 @@ function App() {
         !list("event", r.id).some((e) => e.state === "out"),
     )
     .sort((a, b) => a.data.start - b.data.start)[0];
+  const qrEligible = (r?: Obj) =>
+    !!r &&
+    !offline &&
+    withinQrWindow(r.data.start, r.data.end, c.now, Number(c.qrWindow ?? 90));
+  const workerTotals = worker
+    ? workerOverview(
+        all as Parameters<typeof workerOverview>[0],
+        c.estimates,
+        c.now,
+      )
+    : null;
   const action = (
     a: string,
     r: Obj,
@@ -389,15 +410,37 @@ function App() {
         {dialog}
       </>
     );
-  function scan(a = upcoming) {
-    if (!a) {
-      setError("Şu anda QR okutulabilecek teyitli vardiya yok.");
+  function scan(a = upcoming, direction?: "breakStart" | "breakEnd") {
+    if (!qrEligible(a)) {
+      setError(
+        offline
+          ? "Bağlantı yok; giriş veya çıkış kaydedilemez."
+          : "Şu anda QR okutulabilecek teyitli vardiya yok.",
+      );
       return;
     }
-    const dir = list("event", a.id).some((r) => r.state === "in")
-      ? "out"
-      : "in";
-    act("scan", a, dir === "in" ? "QR ile giriş" : "QR ile çıkış", { dir });
+    const events = list("event", a.id);
+    const dir =
+      direction ?? (events.some((r) => r.state === "in") ? "out" : "in");
+    if (
+      dir === "out" &&
+      events.some((r) => r.state === "breakStart") &&
+      !events.some((r) => r.state === "breakEnd")
+    ) {
+      setError("Çıkıştan önce Vardiyalarım ekranından molayı bitirin.");
+      return;
+    }
+    act(
+      "scan",
+      a,
+      {
+        in: "QR ile giriş",
+        out: "QR ile çıkış",
+        breakStart: "QR ile molaya başla",
+        breakEnd: "QR ile molayı bitir",
+      }[dir],
+      { dir },
+    );
   }
   const tools = (
     <div className="filters">
@@ -488,26 +531,35 @@ function App() {
       .concat(list("dispute"))
       .filter((r) => r.state === "pending"),
     sheets = list("sheet");
-  const todayShifts = shifts.filter(
-    (r) => at(r.data.start, "yyyy-MM-dd") === today && r.state !== "cancel",
-  );
-  const todayActive = active.filter((a) =>
-    todayShifts.some((r) => r.id === a.parent),
-  );
-  const total = todayShifts.reduce((n, r) => n + r.data.capacity, 0);
   const headline =
     worker && page === "home"
       ? "Merhaba, " + u.name.split(" ")[0]
-      : (names[page] ?? pages[page]);
-  const applicant = list("application").filter((a) =>
-    ["pending", "reserve", "expired"].includes(a.state),
-  );
+      : role === "platform" && page === "settings"
+        ? "Platform genel bakış"
+        : (names[page] ?? pages[page]);
+  const editableApplication = (r: Obj) =>
+    ["pending", "reserve", "expired"].includes(r.state);
+  const applicant = list("application").filter((a) => {
+    const shift = get(a.parent),
+      search = q.trim().toLocaleLowerCase("tr");
+    return (
+      (!unit || shift?.dept === unit) &&
+      (!date || at(shift?.data.start, "yyyy-MM-dd") === date) &&
+      (!filter || a.state === filter) &&
+      (!search ||
+        [member(a.worker), shift?.data.title].some((x) =>
+          String(x ?? "")
+            .toLocaleLowerCase("tr")
+            .includes(search),
+        ))
+    );
+  });
   const periods = list("period"),
     payments = list("pay"),
     transfers = list("transfer");
   const bank = list("bank")[0];
   const finance = prepare || approve;
-  const unread = list("notice");
+  const unread = list("notice").filter((r) => r.state === "new");
   const no = (x: Obj[]) => (!x.length ? <Empty /> : null);
   const workOffers = offers.map((o) => (
     <Line
@@ -549,25 +601,34 @@ function App() {
                       <Clock3 />
                       {when(upcoming.data)}
                     </p>
-                    <button onClick={() => scan()}>
-                      <QrCode />
-                      QR okut
-                    </button>
+                    {qrEligible(upcoming) && (
+                      <button onClick={() => scan()}>
+                        <QrCode />
+                        QR okut
+                      </button>
+                    )}
                   </>
                 ) : (
-                  <button onClick={() => go(offers.length ? "mine" : "jobs")}>
+                  <button
+                    onClick={() => go(offers.length ? "myOffers" : "jobs")}
+                  >
                     {offers.length ? "Teklifi incele" : "İlanları gör"}
                     <ArrowRight />
                   </button>
                 )}
               </section>
+              {workerTotals && <OverviewCards summary={workerTotals} go={go} />}
+              <Recommendations worker navigate={go} />
               {offers.length > 0 && (
                 <Panel title="Teklifler">{workOffers}</Panel>
               )}
               <Panel
                 title="Başvurularım"
                 extra={
-                  <button className="quiet" onClick={() => go("mine")}>
+                  <button
+                    className="quiet"
+                    onClick={() => go("myApplications")}
+                  >
                     Tümü
                     <ArrowUpRight />
                   </button>
@@ -584,6 +645,41 @@ function App() {
                     />
                   ))}
               </Panel>
+              <Panel title="Takvim özeti">
+                {no(active.filter((r) => r.data.start > c.now))}
+                {active
+                  .filter((r) => r.data.start > c.now)
+                  .sort((a, b) => a.data.start - b.data.start)
+                  .slice(0, 3)
+                  .map((r) => (
+                    <Line
+                      key={r.id}
+                      name={r.data.title}
+                      info={when(r.data)}
+                      state="confirmed"
+                    />
+                  ))}
+              </Panel>
+              <Panel
+                title="Başvurusu açık ilanlar"
+                extra={
+                  <button className="quiet" onClick={() => go("jobs")}>
+                    Tüm ilanlara git
+                  </button>
+                }
+              >
+                {no(
+                  shifts.filter(
+                    (r) => r.state === "published" && r.data.deadline > c.now,
+                  ),
+                )}
+                {shifts
+                  .filter(
+                    (r) => r.state === "published" && r.data.deadline > c.now,
+                  )
+                  .slice(0, 3)
+                  .map(shiftLine)}
+              </Panel>
               <Panel title="Son bildirimler">
                 {no(unread)}
                 {unread.slice(0, 3).map((n) => (
@@ -594,173 +690,240 @@ function App() {
           );
         return (
           <>
-            <section className="overview">
-              <div>
-                <small>BUGÜN · {todayShifts.length} VARDİYA</small>
-                <h2>
-                  {todayActive.length} <span>/ {total} kişi</span>
-                </h2>
-                <p>
-                  {total === todayActive.length
-                    ? "Açık kontenjan yok."
-                    : total -
-                      todayActive.length +
-                      " kişilik açık kontenjan var."}
-                </p>
-              </div>
-              <div className="timeline">
-                <div className="axis">
-                  {[0, 6, 12, 18, 24].map((h) => (
-                    <small key={h}>{String(h).padStart(2, "0")}</small>
-                  ))}
-                </div>
-                {todayShifts.slice(0, 4).map((r) => (
-                  <div
-                    key={r.id}
-                    className="track"
-                    title={r.data.title + " · " + when(r.data)}
-                  >
-                    <i
-                      style={{
-                        left: (dt(r.data.start).hour / 24) * 100 + "%",
-                        width:
-                          Math.min(
-                            100 - (dt(r.data.start).hour / 24) * 100,
-                            (r.data.end - r.data.start) / 864000,
-                          ) + "%",
-                      }}
-                    />
-                  </div>
-                ))}
-                <em
-                  style={{
-                    left: (dt(c.now).hour * 60 + dt(c.now).minute) / 14.4 + "%",
-                  }}
-                />
-              </div>
-            </section>
-            <div className="board">
-              <Panel
-                title="Vardiya planı"
-                extra={
-                  <button className="quiet" onClick={() => go("shifts")}>
-                    Takvim
-                    <ArrowUpRight />
-                  </button>
-                }
-              >
-                {no(shifts)}
-                {shifts
-                  .filter((r) => r.state !== "cancel")
-                  .slice(0, 5)
-                  .map(shiftLine)}
-              </Panel>
-              <aside>
-                <h2>İşlem bekleyenler</h2>
-                {[
-                  [
-                    hr ? "Başvurular" : "Onay bekleyen",
-                    hr
-                      ? pending.length
-                      : sheets.filter((r) => r.state === "waiting").length,
-                    hr ? "applications" : "attendance",
-                  ],
-                  [
-                    "Yayın onayı",
-                    shifts.filter((s) => s.state === "pending").length,
-                    "shifts",
-                  ],
-                  ["İnceleme", checks.length, "review"],
-                  [
-                    "Puantaj kontrolü",
-                    sheets.filter((s) => s.state === "review").length,
-                    "attendance",
-                  ],
-                ].map(([label, n, p]) => (
-                  <button
-                    className="task"
-                    key={p + String(label)}
-                    onClick={() => go(String(p))}
-                  >
-                    <span>{label}</span>
-                    <b>{n}</b>
-                    <ArrowRight />
-                  </button>
-                ))}
-                <Art />
-              </aside>
-            </div>
+            <HotelOverview
+              key={c.site.id}
+              c={c}
+              navigate={go}
+              tabs={tabs[role]}
+              selectSite={(m) => act("context", {}, "Tesis değiştir", m)}
+            />
+            {["hr", "lead"].includes(role) && (
+              <Recommendations worker={false} navigate={go} />
+            )}
           </>
         );
+      case "operations": {
+        const requests = list("request");
+        return (
+          <Panel
+            title="Organizasyon ve vardiya talepleri"
+            extra={action("request", {}, "Yeni talep")}
+          >
+            {no(requests)}
+            {requests.map((r) => {
+              const children = list("shift", r.id);
+              return (
+                <Line
+                  key={r.id}
+                  name={r.data.venue ?? "Vardiya talebi"}
+                  state={r.state}
+                  info={
+                    children.length +
+                    " vardiya · " +
+                    children.reduce((n, x) => n + (x.data.capacity ?? 0), 0) +
+                    " kişilik talep"
+                  }
+                >
+                  {r.state === "draft" && action("submit", r, "Onaya gönder")}
+                  {hr &&
+                    ["draft", "pending"].includes(r.state) &&
+                    action("publish", r, "Yayınla")}
+                  {action("repeatRequest", r, "Şablondan tekrar oluştur")}
+                  <button className="quiet" onClick={() => go("shifts")}>
+                    Vardiyalara git
+                  </button>
+                </Line>
+              );
+            })}
+          </Panel>
+        );
+      }
       case "jobs":
+        return (
+          <WorkerJobs
+            key={c.site.id + ":" + jobRevision}
+            site={c.site.slug}
+            depts={c.depts}
+            listing={workerListing(pathname) ?? linkId}
+            apply={(r) => act("apply", r, "Başvur")}
+          />
+        );
       case "shifts":
         return (
           <>
             {tools}
+            <ShiftCalendar
+              rows={shown}
+              assignments={assignments}
+              now={c.now}
+              member={member}
+              mayMove={hr}
+              move={(r, change) =>
+                act(
+                  "editShift",
+                  r,
+                  "Vardiya tarihini değiştir",
+                  change
+                    ? { proposedStart: change.start, proposedEnd: change.end }
+                    : {},
+                )
+              }
+            />
             <Panel title={shown.length + " vardiya"}>
               {no(shown)}
-              {shown
-                .sort(
-                  (a, b) => Number(b.id === linkId) - Number(a.id === linkId),
-                )
-                .map(shiftLine)}
+              {shown.map(shiftLine)}
             </Panel>
           </>
         );
-      case "applications":
+      case "applications": {
+        const card = (a: Obj) => (
+          <Line
+            key={a.id}
+            tag={
+              editableApplication(a) ? (
+                <input
+                  type="checkbox"
+                  aria-label={member(a.worker)}
+                  checked={selected.includes(a.id)}
+                  onChange={(e) =>
+                    setSelected(
+                      e.target.checked
+                        ? [...selected, a.id]
+                        : selected.filter((id) => id !== a.id),
+                    )
+                  }
+                />
+              ) : null
+            }
+            name={member(a.worker)}
+            info={
+              get(a.parent)?.data.title + " · " + at(get(a.parent)?.data.start)
+            }
+            state={a.state}
+          >
+            <button className="quiet" onClick={() => contact(a)}>
+              Adaya mesaj
+            </button>
+            {editableApplication(a) && (
+              <>
+                {action("decide", a, "Teklif ver", { decision: "offer" }, true)}
+                {action("decide", a, "Yedek", { decision: "reserve" })}
+                {action("decide", a, "Reddet", { decision: "reject" })}
+              </>
+            )}
+            <button
+              className="quiet"
+              onClick={() =>
+                setCvApplication((id) => (id === a.id ? "" : a.id))
+              }
+            >
+              {cvApplication === a.id
+                ? "Kariyer profilini kapat"
+                : "Kariyer profili"}
+            </button>
+          </Line>
+        );
+        const columns = [
+          { name: "İnceleme", states: ["pending", "expired"] },
+          { name: "Yedekler", states: ["reserve"] },
+          { name: "Teklif ve teyit", states: ["offered", "confirmed"] },
+          {
+            name: "Kapananlar",
+            states: ["cancel", "declined", "reject", "absent", "withdrawn"],
+          },
+        ];
         return (
           <>
+            {tools}
             <Panel
               title="Aday değerlendirme"
               extra={
-                selected.length > 0 &&
-                action(
-                  "bulk",
-                  {},
-                  "Toplu teklif",
-                  { ids: selected, decision: "offer" },
-                  true,
-                )
+                <button
+                  className="quiet"
+                  type="button"
+                  aria-pressed={kanban}
+                  onClick={() => setKanban(!kanban)}
+                >
+                  {kanban ? "Liste görünümü" : "Pano görünümü"}
+                </button>
               }
             >
-              {no(applicant)}
-              {applicant.map((a) => (
-                <Line
-                  key={a.id}
-                  tag={
-                    <input
-                      type="checkbox"
-                      aria-label={member(a.worker)}
-                      checked={selected.includes(a.id)}
-                      onChange={(e) =>
-                        setSelected(
-                          e.target.checked
-                            ? [...selected, a.id]
-                            : selected.filter((i) => i !== a.id),
-                        )
-                      }
-                    />
-                  }
-                  name={member(a.worker)}
-                  info={
-                    get(a.parent)?.data.title +
-                    " · " +
-                    at(get(a.parent)?.data.start)
-                  }
-                  state={a.state}
-                >
-                  {action(
-                    "decide",
-                    a,
-                    "Teklif ver",
-                    { decision: "offer" },
-                    true,
-                  )}
-                  {action("decide", a, "Yedek", { decision: "reserve" })}
-                  {action("decide", a, "Reddet", { decision: "reject" })}
-                </Line>
-              ))}
+              <div className="career-actions">
+                <label>
+                  Başvuru durumu
+                  <select
+                    value={filter}
+                    onChange={(e) => setFilter(e.target.value)}
+                  >
+                    <option value="">Tümü</option>
+                    {[...new Set(list("application").map((r) => r.state))].map(
+                      (k) => (
+                        <option key={k} value={k}>
+                          {states[k] ?? k}
+                        </option>
+                      ),
+                    )}
+                  </select>
+                </label>
+                {selected.length > 0 && (
+                  <>
+                    <span>{selected.length} başvuru seçildi</span>
+                    {action(
+                      "bulk",
+                      {},
+                      "Toplu teklif",
+                      { ids: selected, decision: "offer" },
+                      true,
+                    )}
+                    {action(
+                      "bulk",
+                      {},
+                      "Toplu yedeğe al",
+                      { ids: selected, decision: "reserve" },
+                      true,
+                    )}
+                  </>
+                )}
+              </div>
+              {kanban ? (
+                <div className="hr-kanban">
+                  {columns.map((col) => {
+                    const rows = applicant.filter((r) =>
+                      col.states.includes(r.state),
+                    );
+                    return (
+                      <section key={col.name} aria-label={col.name}>
+                        <h3>
+                          {col.name} · {rows.length}
+                        </h3>
+                        {no(rows)}
+                        {rows.map(card)}
+                      </section>
+                    );
+                  })}
+                </div>
+              ) : (
+                <>
+                  {no(applicant)}
+                  {applicant.map(card)}
+                </>
+              )}
             </Panel>
+            {bulkResults.length > 0 && (
+              <Panel title="Toplu işlem sonuçları">
+                {bulkResults.map((r, i) => (
+                  <Line
+                    key={i}
+                    name={member(get(r.id)?.worker)}
+                    state={r.ok ? "approved" : "reject"}
+                    info={r.error ?? "İşlendi"}
+                  />
+                ))}
+              </Panel>
+            )}
+            {cvApplication && (
+              <Career key={cvApplication} application={cvApplication} />
+            )}
             <Panel title="Teklif geçmişi">
               {no(list("offer"))}
               {list("offer").map((o) => (
@@ -772,33 +935,118 @@ function App() {
                 />
               ))}
             </Panel>
+            <Panel title="Vardiya davetleri">
+              {no(list("invitation"))}
+              {list("invitation").map((r) => (
+                <Line
+                  key={r.id}
+                  name={member(r.worker)}
+                  state={
+                    r.state === "sent" && r.data.deadline <= c.now
+                      ? "expired"
+                      : r.state
+                  }
+                  info={r.data.title + " · " + at(r.data.deadline)}
+                />
+              ))}
+            </Panel>
           </>
         );
+      }
       case "profile":
       case "pool":
         return (
           <>
-            <Panel
-              title={worker ? "Bilgilerim" : "Personel havuzu"}
-              extra={
-                !access?.preview &&
-                worker &&
-                action("profile", list("profile")[0] ?? {}, "Profili düzenle")
-              }
-            >
-              {no(list("profile"))}
-              {list("profile").map((r) => (
-                <Line
-                  key={r.id}
-                  name={r.data.name}
-                  info={r.data.experience + " · " + r.data.availability}
-                  state={r.state}
-                >
-                  {hr && action("review", r, "İK kontrolü", { approve: true })}
-                  {hr && action("review", r, "İade et", { approve: false })}
-                </Line>
-              ))}
-            </Panel>
+            {worker && !access?.preview && <RecoveryCode />}
+            {worker && list("profile").length > 0 && (
+              <Career
+                revision={careerRevision}
+                appeal={(r) =>
+                  act("appealEvaluation", r, "Değerlendirmeye itiraz et")
+                }
+              />
+            )}
+            {hr && (
+              <Panel title="Değerlendirme itirazları">
+                {no(list("evaluation").filter((r) => r.state === "contested"))}
+                {list("evaluation")
+                  .filter((r) => r.state === "contested")
+                  .map((r) => (
+                    <Line
+                      key={r.id}
+                      name={member(r.worker)}
+                      state={r.state}
+                      info={r.data.appeal}
+                    >
+                      {r.data.author !== c.user.id && (
+                        <>
+                          {action(
+                            "resolveEvaluation",
+                            r,
+                            "Değerlendirmeyi geri al",
+                            { approve: true },
+                          )}
+                          {action(
+                            "resolveEvaluation",
+                            r,
+                            "Değerlendirmeyi koru",
+                            { approve: false },
+                          )}
+                        </>
+                      )}
+                    </Line>
+                  ))}
+              </Panel>
+            )}
+
+            {worker && !access?.preview && !list("profile").length && (
+              <Onboarding
+                done={() => {
+                  setMsg("Profil İK incelemesine gönderildi.");
+                  void load();
+                }}
+              />
+            )}
+
+            {hr ? (
+              <TalentPool
+                revision={c.now + talentRevision}
+                edit={(r) =>
+                  act("talentEdit", { id: r.id, data: r }, "İK notu ve grup")
+                }
+                invite={(r, choices) =>
+                  act(
+                    "inviteWorker",
+                    { id: r.id, data: { ...r, choices } },
+                    "Vardiyaya davet et",
+                  )
+                }
+                review={(r) => (
+                  <>
+                    {action("review", r, "İK kontrolü", { approve: true })}
+                    {action("review", r, "İade et", { approve: false })}
+                  </>
+                )}
+              />
+            ) : (
+              <Panel
+                title="Bilgilerim"
+                extra={
+                  !access?.preview &&
+                  action("profile", list("profile")[0] ?? {}, "Profili düzenle")
+                }
+              >
+                {no(list("profile"))}
+                {list("profile").map((r) => (
+                  <Line
+                    key={r.id}
+                    name={r.data.name}
+                    info={r.data.experience + " · " + r.data.availability}
+                    state={r.state}
+                  />
+                ))}
+              </Panel>
+            )}
             <Panel
               title="Belgeler"
               extra={
@@ -865,27 +1113,71 @@ function App() {
             )}
           </>
         );
-      case "mine":
+      case "myApplications":
+        return applicationId ? (
+          <ApplicationDetail
+            contact={(r) => contact(r)}
+            id={applicationId}
+            revision={jobRevision}
+            withdraw={(r) =>
+              act("withdrawApplication", r, "Başvuruyu geri çek")
+            }
+          />
+        ) : (
+          <ApplicationList rows={list("application")} shift={get} />
+        );
+      case "myOffers":
+        return (
+          <OfferHistory
+            offers={list("offer")}
+            now={c.now}
+            respond={(r, accept) =>
+              act("respond", r, accept ? "Kabul et" : "Reddet", { accept })
+            }
+          />
+        );
+      case "mine": {
+        const period = (a: Obj) =>
+          a.state === "cancel"
+            ? "cancel"
+            : a.data.start > c.now && a.state === "active"
+              ? "upcoming"
+              : a.data.end > c.now && a.state === "active"
+                ? "active"
+                : "past";
+        const visibleShifts = assignments
+          .filter((a) => shiftPeriod === "all" || period(a) === shiftPeriod)
+          .sort((a, b) => a.data.start - b.data.start);
         return (
           <>
             <Panel title="Teklifler">
               {no(offers)}
               {workOffers}
             </Panel>
-            <Panel title="Başvurularım">
-              {no(list("application"))}
-              {list("application").map((a) => (
-                <Line
-                  key={a.id}
-                  name={get(a.parent)?.data.title}
-                  state={a.state}
-                />
-              ))}
-            </Panel>
-            <Panel title="Vardiyalar">
-              {no(assignments)}
-              {assignments.map((a) => {
+            <Panel
+              title="Vardiya takvimim"
+              extra={
+                <label>
+                  Dönem
+                  <select
+                    value={shiftPeriod}
+                    onChange={(e) => setShiftPeriod(e.target.value)}
+                  >
+                    <option value="all">Tümü</option>
+                    <option value="active">Devam eden</option>
+                    <option value="upcoming">Gelecek</option>
+                    <option value="past">Geçmiş</option>
+                    <option value="cancel">İptal</option>
+                  </select>
+                </label>
+              }
+            >
+              {no(visibleShifts)}
+              {visibleShifts.map((a) => {
                 const h = list("sheet", a.id)[0];
+                const marks = list("event", a.id);
+                const breakStart = marks.find((r) => r.state === "breakStart");
+                const breakEnd = marks.find((r) => r.state === "breakEnd");
                 return (
                   <Line
                     key={a.id}
@@ -899,13 +1191,35 @@ function App() {
                           at(h.data.rawOut, "HH:mm") +
                           " · " +
                           (h.data.payable ?? "—") +
-                          " dk"
+                          " dk · Mola " +
+                          (h.data.pause ??
+                            (breakStart && !breakEnd ? "sürüyor" : "—"))
                         : "")
                     }
                     state={h?.state ?? a.state}
                   >
-                    {a.state === "active" && !h?.data.rawOut && (
-                      <button onClick={() => scan(a)}>QR okut</button>
+                    {a.state === "active" &&
+                      !h?.data.rawOut &&
+                      qrEligible(a) && (
+                        <button onClick={() => scan(a)}>QR okut</button>
+                      )}
+                    {h?.data.rawIn &&
+                      !h.data.rawOut &&
+                      !breakEnd &&
+                      qrEligible(a) && (
+                        <button
+                          className="quiet"
+                          onClick={() =>
+                            scan(a, breakStart ? "breakEnd" : "breakStart")
+                          }
+                        >
+                          {breakStart ? "Molayı bitir" : "Molaya başla"}
+                        </button>
+                      )}
+                    {a.state === "active" && (
+                      <button className="quiet" onClick={() => contact(a)}>
+                        Vardiya hakkında mesaj
+                      </button>
                     )}
                     {!h &&
                       a.state === "active" &&
@@ -928,21 +1242,122 @@ function App() {
             </Panel>
           </>
         );
+      }
+      case "messages":
+        return (
+          <Inbox
+            role={role}
+            site={c.site.id}
+            active={conversationLink(pathname)}
+            open={openConversation}
+            onUpdate={setMessageCount}
+          />
+        );
       case "notice":
         return (
-          <Panel title="Gelen kutusu">
-            {no(unread)}
-            {unread.map((n) => (
-              <Line key={n.id} name={n.data.message} info={at(n.created)} />
-            ))}
-          </Panel>
+          <>
+            <Panel title="Vardiya davetlerim">
+              {no(list("invitation"))}
+              {list("invitation").map((r) => {
+                const open = r.state === "sent" && r.data.deadline > c.now;
+                return (
+                  <Line
+                    key={r.id}
+                    name={r.data.title}
+                    info={
+                      r.data.venue +
+                      " · " +
+                      when(r.data) +
+                      " · Son başvuru " +
+                      at(r.data.deadline)
+                    }
+                    state={!open && r.state === "sent" ? "expired" : r.state}
+                  >
+                    {open && (
+                      <>
+                        {action("respondInvite", r, "Daveti kabul et", {
+                          accept: true,
+                        })}
+                        {action("respondInvite", r, "Daveti reddet", {
+                          accept: false,
+                        })}
+                      </>
+                    )}
+                  </Line>
+                );
+              })}
+            </Panel>
+            <Panel
+              title="Gelen kutusu"
+              extra={
+                <button className="quiet" onClick={() => go("messages")}>
+                  Mesajlar
+                </button>
+              }
+            >
+              {no(list("notice"))}
+              {list("notice").map((n) => (
+                <Line
+                  key={n.id}
+                  name={n.data.message}
+                  info={at(n.created)}
+                  state={n.state}
+                >
+                  {n.state === "new" && (
+                    <button
+                      className="quiet"
+                      onClick={() =>
+                        void run(async () => {
+                          await api("act", { action: "noticeRead", id: n.id });
+                          await load();
+                        })
+                      }
+                    >
+                      Okundu işaretle
+                    </button>
+                  )}
+                  {list("offer").some((o) => o.id === n.parent) && (
+                    <button className="quiet" onClick={() => go("myOffers")}>
+                      Tekliflere git
+                    </button>
+                  )}
+                  {list("pay").some((p) => p.id === n.parent) ||
+                  list("transfer").some((t) => t.id === n.parent) ? (
+                    <button className="quiet" onClick={() => go("earnings")}>
+                      Kazanca git
+                    </button>
+                  ) : null}
+                </Line>
+              ))}
+            </Panel>
+          </>
         );
       case "attendance": {
-        const filtered = assignments.filter(
+        const status = (r: Obj) => {
+          const d = list("sheet", r.id)[0]?.data;
+          if (r.state === "absent") return "absent";
+          if (d?.rawOut) return "out";
+          if (d?.rawIn) return d.rawIn > r.data.start ? "late" : "inside";
+          return r.state === "active" && c.now > r.data.start
+            ? "missing"
+            : "waiting";
+        };
+        const scoped = assignments.filter(
           (r) =>
             shown.some((x) => x.id === r.parent) &&
             (!filter || r.parent === filter),
         );
+        const filtered = scoped.filter(
+          (r) => !attendanceFilter || status(r) === attendanceFilter,
+        );
+        const labels = {
+          inside: "İçeride",
+          late: "Geç giriş",
+          out: "Çıkmış",
+          absent: "Gelmedi",
+          missing: "Giriş eksik",
+          waiting: "Bekleniyor",
+        };
         return (
           <>
             {tools}
@@ -958,7 +1373,42 @@ function App() {
                 </option>
               ))}
             </select>
-            <Panel title="Kapı hareketleri">
+            <Panel
+              title="Canlı giriş ve çıkış"
+              extra={
+                <label>
+                  Puantaj durumu
+                  <select
+                    value={attendanceFilter}
+                    onChange={(e) => setAttendanceFilter(e.target.value)}
+                  >
+                    <option value="">Tümü</option>
+                    {Object.entries(labels).map(([k, v]) => (
+                      <option key={k} value={k}>
+                        {v}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              }
+            >
+              <div className="hotel-figures">
+                {Object.entries(labels).map(([k, v]) => (
+                  <button
+                    className="hotel-metric"
+                    aria-pressed={attendanceFilter === k}
+                    key={k}
+                    onClick={() =>
+                      setAttendanceFilter(attendanceFilter === k ? "" : k)
+                    }
+                  >
+                    <span>{v}</span>
+                    <strong>
+                      {scoped.filter((r) => status(r) === k).length}
+                    </strong>
+                  </button>
+                ))}
+              </div>
               {no(filtered)}
               {filtered.map((a) => {
                 const h = list("sheet", a.id)[0],
@@ -985,6 +1435,16 @@ function App() {
                       </>
                     }
                   >
+                    {hr &&
+                      d?.rawOut &&
+                      h.state === "approved" &&
+                      !list("evaluation", a.id).length &&
+                      action("evaluateWorker", a, "Çalışanı değerlendir")}
+                    {lead && (
+                      <button className="quiet" onClick={() => contact(a)}>
+                        Çalışana mesaj
+                      </button>
+                    )}
                     {lead &&
                       a.state === "active" &&
                       !d?.rawOut &&
@@ -1032,6 +1492,7 @@ function App() {
           </Panel>
         );
       case "earnings":
+        return <Earnings revision={c.now} />;
       case "payroll":
         return (
           <>
@@ -1076,7 +1537,41 @@ function App() {
                 })}
               </Panel>
             )}
-            <Panel title={worker ? "Ödeme dökümü" : "Bordro satırları"}>
+            <Panel
+              title="Bordro satırları"
+              extra={
+                <div className="career-actions">
+                  <label>
+                    Durum
+                    <select
+                      value={financeStatus}
+                      onChange={(e) => setFinanceStatus(e.target.value)}
+                    >
+                      <option value="">Tümü</option>
+                      {[...new Set(payments.map((r) => r.state))].map((k) => (
+                        <option key={k} value={k}>
+                          {states[k] ?? k}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Departman
+                    <select
+                      value={financeDept}
+                      onChange={(e) => setFinanceDept(e.target.value)}
+                    >
+                      <option value="">Tümü</option>
+                      {c.depts.map((r: Obj) => (
+                        <option key={r.id} value={r.id}>
+                          {r.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+              }
+            >
               {!c.estimates.length && no(payments)}
               {c.estimates.map((e: Obj) => (
                 <Line
@@ -1086,46 +1581,52 @@ function App() {
                   state="estimate"
                 />
               ))}
-              {payments.map((p) => {
-                const d = p.data,
-                  t = transfers.find(
-                    (t) => t.parent === p.id && t.state !== "retry",
+              {payments
+                .filter(
+                  (r) =>
+                    (!financeStatus || r.state === financeStatus) &&
+                    (!financeDept || r.dept === financeDept),
+                )
+                .map((p) => {
+                  const d = p.data,
+                    t = transfers.find(
+                      (t) => t.parent === p.id && t.state !== "retry",
+                    );
+                  return (
+                    <Line
+                      key={p.id}
+                      name={
+                        (worker ? "" : member(p.worker) + " · ") +
+                        d.title +
+                        " · " +
+                        money(d.net ?? d.total)
+                      }
+                      info={
+                        <>
+                          {when(d)} · {d.minutes} dk
+                          <br />
+                          Brüt {money(d.gross)} · Ek{" "}
+                          {money(d.premium + d.addition)} · Kesinti{" "}
+                          {money(d.deduction)} · Net {money(d.net)}
+                          {finance && " · Maliyet " + money(d.cost)}
+                          <br />
+                          {t && (
+                            <>
+                              Test bankası · {t.data.masked} · {t.data.ref}
+                            </>
+                          )}
+                        </>
+                      }
+                      state={
+                        t?.state === "sent"
+                          ? "Bankaya gönderildi"
+                          : (t?.state ?? p.state)
+                      }
+                    >
+                      {file("slip", p, "Döküm")}
+                    </Line>
                   );
-                return (
-                  <Line
-                    key={p.id}
-                    name={
-                      (worker ? "" : member(p.worker) + " · ") +
-                      d.title +
-                      " · " +
-                      money(d.net ?? d.total)
-                    }
-                    info={
-                      <>
-                        {when(d)} · {d.minutes} dk
-                        <br />
-                        Brüt {money(d.gross)} · Ek{" "}
-                        {money(d.premium + d.addition)} · Kesinti{" "}
-                        {money(d.deduction)} · Net {money(d.net)}
-                        {finance && " · Maliyet " + money(d.cost)}
-                        <br />
-                        {t && (
-                          <>
-                            Test bankası · {t.data.masked} · {t.data.ref}
-                          </>
-                        )}
-                      </>
-                    }
-                    state={
-                      t?.state === "sent"
-                        ? "Bankaya gönderildi"
-                        : (t?.state ?? p.state)
-                    }
-                  >
-                    {file("slip", p, "Döküm")}
-                  </Line>
-                );
-              })}
+                })}
             </Panel>
             {finance && (
               <Panel title="Fark kayıtları">
@@ -1314,6 +1815,34 @@ function App() {
         );
       }
       case "settings":
+        if (role === "platform")
+          return (
+            <PlatformOverview
+              revision={platformRevision}
+              openCompany={
+                !access?.preview
+                  ? () => act("openSite", {}, "Şirket ve tesis oluştur")
+                  : undefined
+              }
+              tier={(r) =>
+                act(
+                  "platformTier",
+                  { id: r.id, data: r },
+                  "Pilot paketi değiştir",
+                )
+              }
+              review={(r) =>
+                act(
+                  "platformReview",
+                  { id: r.id, data: r },
+                  "Pilot başvurusunu incele",
+                )
+              }
+              bulletin={(sites) =>
+                act("platformBulletin", { data: { sites } }, "Sistem duyurusu")
+              }
+            />
+          );
         return (
           <>
             <Panel
@@ -1401,73 +1930,90 @@ function App() {
     }
   }
   const navigation = tabs[role];
-  return (
-    <div className={"shell " + (worker ? "worker" : "")}>
-      <nav className={menu ? "open" : ""}>
-        <header>
-          <Logo />
+  const navigationView = (mobile: boolean) => (
+    <nav
+      className={mobile ? "drawer-nav" : "desktop-nav"}
+      aria-label="Çalışma alanı"
+    >
+      <header>
+        <Logo />
+        {mobile && (
           <button
             className="mobile icon"
             aria-label="Menüyü kapat"
-            onClick={() => setMenu(false)}
+            onClick={closeMenu}
           >
             <X />
           </button>
-        </header>
-        <div className="tenant">
-          <Building2 />
-          <div>
-            {c.site.name}
-            <small>
-              {c.site.policy.brand} · {roles[role]}
-            </small>
-          </div>
-        </div>
-        <small className="caption">
-          {finance ? "FİNANS" : worker ? "ÇALIŞAN" : "OPERASYON"}
-        </small>
-        {navigation.map((p: string) => {
-          const Icon = icons[p];
-          return (
-            <button
-              key={p}
-              aria-current={page === p ? "page" : undefined}
-              onClick={() => go(p)}
-            >
-              <Icon />
-              {pages[p]}
-              {p === "applications" && pending.length > 0 && (
-                <b>{pending.length}</b>
-              )}
-            </button>
-          );
-        })}
-        <footer>
-          {c.other
-            .filter((x: Obj) => x.slug !== c.site.slug || x.role !== role)
-            .map((x: Obj) => (
-              <button
-                key={x.slug + x.role}
-                onClick={() => act("context", {}, "Tesis değiştir", x)}
-              >
-                {x.name} · {roles[x.role]}
-              </button>
-            ))}
+        )}
+      </header>
+      <div className="tenant">
+        <Building2 />
+        <div>
+          {c.site.name}
           <small>
-            {access.preview ? "Önizleme" : "Yerel pilot"} · Test verisi
+            {c.site.policy.brand} · {roles[role]}
           </small>
-          <button onClick={logout}>
-            <LogOut />
-            Çıkış yap
+        </div>
+      </div>
+      <small className="caption">
+        {finance ? "FİNANS" : worker ? "ÇALIŞAN" : "OPERASYON"}
+      </small>
+      {navigation.map((p: string) => {
+        const Icon = icons[p];
+        return (
+          <button
+            key={p}
+            aria-current={page === p ? "page" : undefined}
+            onClick={() => go(p)}
+          >
+            <Icon />
+            {pages[p]}
+            {p === "messages" && messageCount > 0 && <b>{messageCount}</b>}
+            {p === "applications" && pending.length > 0 && (
+              <b>{pending.length}</b>
+            )}
           </button>
-        </footer>
-      </nav>
-      <main>
+        );
+      })}
+      <footer>
+        {c.other
+          .filter((x: Obj) => x.slug !== c.site.slug || x.role !== role)
+          .map((x: Obj) => (
+            <button
+              key={x.slug + x.role}
+              onClick={() => act("context", {}, "Tesis değiştir", x)}
+            >
+              {x.name} · {roles[x.role]}
+            </button>
+          ))}
+        <small>
+          {access.preview ? "Önizleme" : "Yerel pilot"} · Test verisi
+        </small>
+        <button onClick={logout}>
+          <LogOut />
+          Çıkış yap
+        </button>
+      </footer>
+    </nav>
+  );
+  return (
+    <div className={"shell " + (worker ? "worker" : "")}>
+      <a className="skip" href="#main-content">
+        İçeriğe geç
+      </a>
+      {navigationView(false)}
+      {menu && <NavDrawer close={closeMenu}>{navigationView(true)}</NavDrawer>}
+      <main id="main-content" tabIndex={-1}>
         <header className="top">
           <button
             className="mobile icon"
             aria-label="Menü"
-            onClick={() => setMenu(!menu)}
+            id="mobile-menu-trigger"
+            aria-haspopup="dialog"
+            aria-expanded={menu}
+            aria-controls={menu ? "mobile-navigation" : undefined}
+            onClick={() => setMenu(true)}
           >
             <Menu />
           </button>
@@ -1480,6 +2026,11 @@ function App() {
           <span>{roles[role]}</span>
         </header>
         <div className="inner">
+          {c.bulletins?.map((b: Obj) => (
+            <p className="test" key={b.id}>
+              Sistem duyurusu: {b.body}
+            </p>
+          ))}
           {access.preview && (
             <p className="test">
               Korumalı önizleme · Yalnızca sentetik test verisi kullanın.
@@ -1490,7 +2041,9 @@ function App() {
               <small>
                 {at(c.now, "d LLLL yyyy, cccc")} · {c.site.zone}
               </small>
-              <h1>{headline}</h1>
+              <h1 id="page-heading" tabIndex={-1}>
+                {headline}
+              </h1>
             </div>
             {(hr || lead) && ["home", "shifts"].includes(page) && (
               <button onClick={() => act("request", {}, "Yeni talep")}>
@@ -1501,8 +2054,11 @@ function App() {
             {prepare &&
               page === "payroll" &&
               action("period", {}, "Dönem oluştur", {}, true)}
-            {worker && (
-              <button className="desktop" onClick={() => scan()}>
+            {worker && qrEligible(upcoming) && (
+              <button
+                className={page !== "home" ? "" : "desktop"}
+                onClick={() => scan()}
+              >
                 <QrCode />
                 QR okut
               </button>
@@ -1511,19 +2067,29 @@ function App() {
           {finance || page === "earnings" ? (
             <p className="test">Test bankası · Para transferi yapılmaz.</p>
           ) : null}
+          {offline && (
+            <p role="status" className="test">
+              Bağlantı yok. Görünen bilgiler son yüklemeye aittir; yeni işlemler
+              onaylanmaz.
+            </p>
+          )}
           {error && <p role="alert">{error}</p>}
           {content()}
         </div>
       </main>
       {worker && (
-        <div className="dock">
-          {["home", "jobs", "scan", "mine", "earnings"].map((p) => {
+        <div
+          className="dock"
+          role="navigation"
+          aria-label="Çalışan kısayolları"
+        >
+          {["home", "jobs", "mine", "earnings", "profile"].map((p) => {
             const Icon = icons[p] ?? QrCode;
             return (
               <button
                 key={p}
                 aria-current={page === p ? "page" : undefined}
-                onClick={() => (p === "scan" ? scan() : go(p))}
+                onClick={() => go(p)}
               >
                 <Icon />
                 {p === "home" ? "Ana sayfa" : pages[p]}
@@ -1534,7 +2100,7 @@ function App() {
       )}
       {dialog}
       {(msg || busy) && (
-        <output>
+        <output role="status" aria-live="polite">
           {busy ? (
             "Hazırlanıyor…"
           ) : (

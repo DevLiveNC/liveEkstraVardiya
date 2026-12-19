@@ -1,0 +1,42 @@
+name: Synthetic pilot verification
+on:
+  pull_request:
+  push:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: pilot
+          POSTGRES_PASSWORD: local_ci_only
+          POSTGRES_DB: livestaff_ci
+        ports:
+          - 55372:5432
+        options: >-
+          --health-cmd "pg_isready -U pilot -d livestaff_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Generate isolated test configuration
+        shell: bash
+        run: |
+          umask 077
+          printf 'DATABASE_URL=postgres://pilot:local_ci_only@127.0.0.1:55372/livestaff_ci\nAPP_KEY=%s\nDEMO_PASSWORD=%s\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 16)" > .env
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build:vercel
+      - run: npm test && npm run test:ui && npm run test:vercel && npm run test:ops
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser

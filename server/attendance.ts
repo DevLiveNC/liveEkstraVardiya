@@ -26,6 +26,7 @@ export async function kiosk(s: Scope) {
   ].join(".");
   const code = content + "." + sign(content);
   return {
+    issued: s.now,
     expires,
     code,
     image: await QRCode.toDataURL(code, {
@@ -75,6 +76,19 @@ function record(s: Scope, a: Row, dir: string, at: number, source: string) {
   const entry = events.find((r) => r.state === "in");
   check(dir === "in" || entry, "Giriş kaydı bulunamadı.");
   const sheet = s.list("sheet", a.id)[0];
+  const breakStart = events.find((r) => r.state === "breakStart");
+  const breakEnd = events.find((r) => r.state === "breakEnd");
+  if (dir === "breakStart" || dir === "breakEnd") {
+    check(
+      sheet && entry && !sheet.data.rawOut && entry.data.at <= at,
+      "Mola için açık bir giriş kaydı gerekiyor.",
+    );
+    check(
+      dir === "breakStart" || (breakStart && at >= breakStart.data.at),
+      "Önce molayı başlatın.",
+    );
+    return s.add("event", dir, { at, source }, a);
+  }
   if (dir === "in")
     s.add(
       "sheet",
@@ -84,10 +98,16 @@ function record(s: Scope, a: Row, dir: string, at: number, source: string) {
     );
   else {
     check(sheet && entry && entry.data.at <= at, "Çıkış girişten önce olamaz.");
+    check(
+      !breakStart || (breakEnd && at >= breakEnd.data.at),
+      "Çıkıştan önce açık molayı bitirin.",
+    );
     const pause =
-      Math.floor((at - entry.data.at) / minute) < a.data.break
-        ? 0
-        : a.data.break;
+      breakStart && breakEnd
+        ? Math.floor((breakEnd.data.at - breakStart.data.at) / minute)
+        : Math.floor((at - entry.data.at) / minute) < a.data.break
+          ? 0
+          : a.data.break;
     const times = minutes(a, entry.data.at, at, pause);
     const flag = [
       sheet.data.flag,
@@ -99,6 +119,10 @@ function record(s: Scope, a: Row, dir: string, at: number, source: string) {
       .join(" · ");
     s.update(sheet, flag ? "review" : "waiting", {
       ...times,
+      breakSource: breakStart ? "qr" : "planned",
+      ...(breakStart && breakEnd
+        ? { breakFrom: breakStart.data.at, breakUntil: breakEnd.data.at }
+        : {}),
       rawOut: at,
       flag,
     });
@@ -110,7 +134,7 @@ export async function attendance(s: Scope, b: Body) {
     case "scan": {
       s.allow("worker");
       const a = s.get("assignment", b.id, ["active"]),
-        dir = z.enum(["in", "out"]).parse(b.dir);
+        dir = z.enum(["in", "out", "breakStart", "breakEnd"]).parse(b.dir);
       const prior = s.list("event", a.id).find((r) => r.state === dir);
       if (prior) return prior;
       await scan(s, b.code);

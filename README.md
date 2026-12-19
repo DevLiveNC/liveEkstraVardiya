@@ -80,3 +80,9 @@ Yerel test veritabanı üzerinde iki betik de kendilerine rastgele, geçici bir 
 İşveren modeli, sözleşme, işe giriş/çıkış, çalışma izni ve belge politikasını; vardiya iptali, gece/tatil/mola kurallarını; kesinti doğrulama ve banka dosya sözleşmesini yetkili taraflarla doğrulayın. Örnek adaptörü gerçek transfer için kullanmayın. KVKK, yerel gereklilikler, veri işleme ve barındırma konumu, yasal saklama/istisna süreleri, itirazlar ve yetki matrisi netleşmeli. Anonimleştirme yalnız uygun, bekleme süresi dolan ve operasyon geçmişi olmayan tesis profilleri içindir; finansal geçmişli talepler ek incelemeye kalır.
 
 Fark kaydı açılır ancak sonraki dönem ile otomatik mahsup edilmez. Tam muhasebe/puantaj içe aktarımı yerine pilot kesinti CSV’si vardır. Tesis değişikliği yeni tesis ilanı ve ayrı profil gerektirir. Destek için ayrıcalıklı taklit oturumu yoktur. Belgeler için özel nesne deposu ve tarama, MFA/SSO, otomatik dış e-posta/teslim izleme, bağımsız güvenlik incelemesi, HTTPS, tam cihaz ve erişilebilirlik testi, yedekten dönüş tatbikatı olmadan gerçek veri kullanmayın. API 250 satırlık sayfalar döndürür; pilotta kapsamlı kayıt kümesi işlemde belleğe alınır, birleşik günlük ekranları sayfaları birleştirir. Büyük ölçek için SQL tabanlı filtre, kademeli yükleme ve yük testleri gerekir.
+
+## 00–15 geliştirme paketi
+
+[Faz ve ilerleme kaydı](docs/liveStaff-progress.md) · [Test raporu](docs/liveStaff-test-report.md) · [Son kabul](docs/liveStaff-son-kabul.md) · [Bilinen pilot sınırları](KNOWN_ISSUES.md).
+
+İK ekranından organizasyon, ilan, aday havuzu ve teklif; çalışan ekranından profil, ilan, başvuru, mesaj ve kazanç kullanılabilir. Kayıt/sentetik demo girişinden canlı para veya dış servis çağrısı yapılmaz. Platform ekranı yalnız pilot başvuru, toplu kullanım, paket, sistem duyurusu ve sağlık durumuna erişir; çalışan belgelerine, bordroya veya sohbet içeriğine erişmez. Kurulum sonrası kontroller için [TESTING.md](TESTING.md).

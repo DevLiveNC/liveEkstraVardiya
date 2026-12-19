@@ -1,3 +1,4 @@
+import { legacyListing } from "./routes";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { DateTime } from "luxon";
 import { ArrowRight, ChevronRight, Clock3, MapPin, X } from "lucide-react";
@@ -187,6 +188,18 @@ export function ShiftInfo({ d }: { d: Obj }) {
           Mola: d.break + " dk",
           Kıyafet: d.dress,
           Servis: d.shuttle,
+          Yemek:
+            d.meal === true
+              ? "Sağlanır"
+              : d.meal === false
+                ? "Sağlanmaz"
+                : "Belirtilmedi",
+          Deneyim:
+            d.experience === "entry"
+              ? "İlk vardiyaya açık"
+              : d.experience === "experienced"
+                ? "Deneyim isteniyor"
+                : "Belirtilmedi",
           Buluşma: d.meeting,
           Belge: d.document || "Tesis politikasına göre",
           "İptal ve koşullar": d.terms,
@@ -208,18 +221,27 @@ export function Login({
   onLogin: () => void;
   preview: boolean;
 }) {
-  const path = location.pathname.split("/");
-  const [slug, setSlug] = useState(path[1] === "ilan" ? path[2] : "kiyi");
-  const [error, setError] = useState(""),
-    [register, setRegister] = useState(false),
-    [listing, setListing] = useState<Obj>();
+  const target = legacyListing(location.pathname);
+  const [slug, setSlug] = useState(target?.site ?? "kiyi");
+  const [error, setError] = useState("");
+  const [register, setRegister] = useState(
+    !preview && location.pathname === "/kayit",
+  );
+  const [listing, setListing] = useState<Obj>();
   useEffect(() => {
-    if (path[1] === "ilan")
-      api("portal/" + slug)
-        .then((r) =>
-          setListing(r.shifts.find((s: Obj) => s.id === path[3])?.data),
-        )
-        .catch((e) => setError(e.message));
+    let current = true;
+    setListing(undefined);
+    if (target && slug === target.site)
+      api("portal/" + encodeURIComponent(slug) + "?listing=" + target.id)
+        .then((r) => {
+          if (current) setListing(r?.shifts[0]?.data);
+        })
+        .catch((e) => {
+          if (current) setError(e.message);
+        });
+    return () => {
+      current = false;
+    };
   }, [slug]);
   return (
     <section className="login">
@@ -284,6 +306,9 @@ export function Login({
           {register ? "Kaydol" : "Devam et"}
           <ArrowRight />
         </button>
+        {!preview && !register && (
+          <a href="/parola">Pilot kurtarma kodum var</a>
+        )}
         {!preview && (
           <button
             type="button"
