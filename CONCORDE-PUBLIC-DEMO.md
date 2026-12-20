@@ -5,7 +5,7 @@ Bu yüzey bağımsız, kurgusal bir liveStaff ürün turudur. Concorde Luxury Re
 ## İki ayrı giriş
 
 - **İlanlar:** `/` ve `/concorde-demo/` anahtar ve oturum olmadan örnek ilanları gösterir.
-- **Aday:** `/concorde-demo/aday/` misafire otomatik üretilen örnek aday kodu verir. Bu kodu saklayıp aynı tarayıcıda tekrar giriş yapılabilir. Örnek profil hazırlanıp giriş yapılmadan başvuru kabul edilmez.
+- **Aday:** `/concorde-demo/aday/` misafire otomatik üretilen örnek aday kodu verir. Bu kodu saklayıp aynı tarayıcıda tekrar giriş yapılabilir. Örnek departman tercihi, temsili deneyim ve vardiya uygunluğu alanları doldurulup aday giriş yapmadan başvuru kabul edilmez. Kişisel bilgi girmeye açık alan yoktur; İK yalnız başvuruya eklenen temsili seçimleri görür.
 - **Yönetim:** `/concorde-demo/yonetim/` ayrı örnek İK ve kapı oturumu sunar. Demo İK yetkilisi **Test Yetkilisi**. Ekrandaki hazır hesaplar yalnız bu ürün turunda geçerlidir; gerçek veya korumalı pilot hesabı değillerdir.
 - **Eski pilot:** `/pilot` ve `/giris` ayrı kalır. Önizleme anahtarı, rol sistemi ve mevcut `/api/*` koruması değişmez.
 

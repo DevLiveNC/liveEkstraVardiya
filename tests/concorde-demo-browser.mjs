@@ -175,6 +175,30 @@ try {
     ).status,
     409,
   );
+  assert.equal(
+    (
+      await post(
+        { action: "profile", sequence: 1, department: "etkinlik" },
+        cookie,
+      )
+    ).status,
+    400,
+  );
+  assert.equal(
+    (
+      await post(
+        {
+          action: "profile",
+          sequence: 1,
+          department: "serbest metin",
+          experience: "bir-sezon",
+          availability: "aksam",
+        },
+        cookie,
+      )
+    ).status,
+    400,
+  );
   const credentials = (await a.json()).receipt;
   assert.equal(
     (
@@ -251,7 +275,16 @@ try {
       assert.ok(issued);
       await card.getByRole("button", { name: "Başvur" }).click();
       await page.getByText("Önce örnek aday profilini tamamlayın.").waitFor();
-      await btn("Örnek adayı hazırla").click();
+      assert.equal(
+        await page
+          .locator('form[data-form="profile"] select[required]')
+          .count(),
+        3,
+      );
+      await page.getByLabel("Örnek departman tercihi").selectOption("etkinlik");
+      await page.getByLabel("Temsili deneyim").selectOption("bir-sezon");
+      await page.getByLabel("Örnek vardiya uygunluğu").selectOption("aksam");
+      await btn("Örnek profili kaydet").click();
       await page.getByText("Örnek profil hazır").waitFor();
       await card.getByRole("button", { name: "Başvur" }).click();
       await card.getByText("Yeni başvuru").waitFor();
@@ -259,6 +292,9 @@ try {
       await btn("İK hesabını kullan").click();
       await heading("Genel bakış").waitFor();
       await btn("Başvurular").click();
+      await card
+        .getByText("Örnek profil: Etkinlik ekibi · Bir sezon · Akşam")
+        .waitFor();
       await card.getByRole("button", { name: "Başvuruyu incele" }).click();
       await card.getByRole("button", { name: "Teklif gönder" }).click();
       await card.getByText("Teklif gönderildi").waitFor();

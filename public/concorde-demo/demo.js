@@ -72,10 +72,50 @@ const announce = () =>
   `<p id="feedback" aria-live="${err ? "assertive" : "polite"}" data-error="${Boolean(err)}">${escape(err || message)}</p>`;
 const roleName = () =>
   ({ candidate: "Aday", hr: "İK", gate: "Kapı" })[state.actor] ?? "Misafir";
+const profileFields = {
+  department: [
+    "Örnek departman tercihi",
+    {
+      banket: "Banket ve servis",
+      mutfak: "Mutfak",
+      kat: "Kat hizmetleri",
+      etkinlik: "Etkinlik ekibi",
+    },
+  ],
+  experience: [
+    "Temsili deneyim",
+    {
+      baslangic: "Başlangıç",
+      "bir-sezon": "Bir sezon",
+      "iki-sezon": "İki sezon veya üzeri",
+    },
+  ],
+  availability: [
+    "Örnek vardiya uygunluğu",
+    { gunduz: "Gündüz", aksam: "Akşam", esnek: "Esnek" },
+  ],
+};
+const profileSummary = () =>
+  state.profile
+    ? `<p class="meta">Örnek profil: ${Object.entries(profileFields)
+        .map(([field, [, labels]]) => escape(labels[state.profile[field]]))
+        .join(" · ")}</p>`
+    : "";
 const profile = () =>
-  state.ready
-    ? '<span class="tag">Örnek profil hazır</span>'
-    : button("profile", "Örnek adayı hazırla");
+  state.profile
+    ? '<p><span class="tag">Örnek profil hazır</span></p>' + profileSummary()
+    : `<form class="form-pane" data-form="profile"><h3>Başvurudan önce örnek profil</h3><p class="meta">Yalnız kurgusal seçeneklerden üçünü seçin. Ad, iletişim bilgisi veya belge istenmez.</p><div class="fields">
+    ${Object.entries(profileFields)
+      .map(
+        ([field, [label, values]]) =>
+          `<label>${label}<select name="${field}" required><option value="">Seçin</option>${Object.entries(
+            values,
+          )
+            .map(([key, text]) => `<option value="${key}">${text}</option>`)
+            .join("")}</select></label>`,
+      )
+      .join("")}</div>
+    <div class="actions"><button type="submit" class="btn">Örnek profili kaydet</button></div></form>`;
 const curr = () => state.jobs.filter((r) => !r.closed);
 function publicLanding() {
   const list = curr().filter(
@@ -109,7 +149,8 @@ function candidate() {
           : "";
   return `${heading("Aday çalışma alanı", "Örnek hesabınızla profil, başvuru, teklif ve test yoklamasını yönetebilirsiniz.")}${announce()}
  ${receipt.login && receipt.code ? `<aside class="form-pane"><h3>Örnek aday hesabınızı saklayın</h3><p>Kullanıcı: <code>${escape(receipt.login)}</code> · Kod: <code>${escape(receipt.code)}</code></p><p>Yalnız bu tarayıcıya ait demo şifresidir. Çıkış sonrası tekrar girişte kullanılır.</p></aside>` : ""}
- <div class="actor-line"><strong>${escape(state.display)}</strong>${profile()}${button("logout", "Çıkış yap", null, true)}</div>
+ <div class="actor-line"><strong>${escape(state.display)}</strong>${button("logout", "Çıkış yap", null, true)}</div>
+ ${profile()}
  ${job ? `<h3>Seçtiğiniz örnek vardiya</h3>${cards([job], cardAction)}` : ""}
  <h3>Başvurularım ve tekliflerim</h3>${cards(
    marked.filter((j) => j.id !== wanted),
@@ -167,11 +208,12 @@ function management() {
     section = cards(
       state.jobs.filter((j) => j.phase >= 1),
       (j) =>
-        j.phase === 1
+        profileSummary() +
+        (j.phase === 1
           ? actions(button("review", "Başvuruyu incele", j.id))
           : j.phase === 2
             ? actions(button("offer", "Teklif gönder", j.id))
-            : "",
+            : ""),
     );
   } else if (pane === "pay") {
     section = `<p class="support">Altı saat × örnek ücret. Gerçek bordro veya ödeme oluşturulmaz.</p>${cards(
@@ -366,6 +408,14 @@ root.addEventListener("submit", (event) => {
       .trim()
       .toLocaleLowerCase("tr");
     render(true);
+    return;
+  }
+  if (kind === "profile") {
+    void run(kind, {
+      department: data.get("department"),
+      experience: data.get("experience"),
+      availability: data.get("availability"),
+    });
     return;
   }
   if (kind === "publish") {

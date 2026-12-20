@@ -20,6 +20,13 @@ const ROLE_USERS = {
   },
 } as const;
 type Actor = keyof typeof ROLE_USERS | "candidate" | null;
+const PROFILE = {
+  department: ["banket", "mutfak", "kat", "etkinlik"],
+  experience: ["baslangic", "bir-sezon", "iki-sezon"],
+  availability: ["gunduz", "aksam", "esnek"],
+} as const;
+type Profile = { [K in keyof typeof PROFILE]: (typeof PROFILE)[K][number] };
+
 type Job = {
   id: number;
   role: number;
@@ -34,7 +41,7 @@ type Room = {
   expires: number;
   sequence: number;
   actor: Actor;
-  candidate: { login: string; proof: string; ready: boolean } | null;
+  candidate: { login: string; proof: string; profile: Profile | null } | null;
   jobs: Job[];
 };
 const seed = (): Job[] => [
@@ -173,7 +180,10 @@ function display(room: Room | null) {
         : actor
           ? ROLE_USERS[actor].display
           : null,
-    ready: actor === "candidate" && room?.candidate?.ready === true,
+    profile:
+      actor === "candidate" || (actor === "hr" && jobs.some((j) => j.phase > 0))
+        ? (room?.candidate?.profile ?? null)
+        : null,
     registered: room?.candidate != null,
     jobs,
   };
@@ -315,7 +325,7 @@ export async function concordeDemo(
       room.candidate = {
         login,
         proof: mac(key, "candidate:" + room.id + ":" + code),
-        ready: false,
+        profile: null,
       };
       receipt = { login, code };
     } else if (action === "candidateLogin") {
@@ -362,13 +372,29 @@ export async function concordeDemo(
       room.candidate = null;
       room.jobs = seed();
     } else if (action === "profile") {
-      only(b);
+      only(b, ["department", "experience", "availability"]);
       requireValue(
         room.actor === "candidate" && room.candidate,
         401,
         "Örnek aday hesabınıza giriş yapın.",
       );
-      room.candidate.ready = true;
+      requireValue(
+        !room.candidate.profile,
+        409,
+        "Örnek aday profili zaten hazır.",
+      );
+      requireValue(
+        PROFILE.department.some((n) => n === b.department) &&
+          PROFILE.experience.some((n) => n === b.experience) &&
+          PROFILE.availability.some((n) => n === b.availability),
+        400,
+        "Üç örnek profil seçeneğini de doldurun.",
+      );
+      room.candidate.profile = {
+        department: b.department,
+        experience: b.experience,
+        availability: b.availability,
+      } as Profile;
     } else if (action === "publish") {
       only(b, ["role", "slot", "seats"]);
       requireValue(
@@ -463,7 +489,7 @@ export async function concordeDemo(
       requireValue(job.phase === before, 409, "Önce önceki adımı tamamlayın.");
       if (action === "apply")
         requireValue(
-          room.candidate?.ready,
+          room.candidate?.profile,
           409,
           "Önce örnek aday profilini tamamlayın.",
         );
