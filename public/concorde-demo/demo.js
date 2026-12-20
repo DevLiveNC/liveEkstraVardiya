@@ -95,12 +95,25 @@ const profileFields = {
     { gunduz: "Gündüz", aksam: "Akşam", esnek: "Esnek" },
   ],
 };
-const profileSummary = () =>
-  state.profile
+const profileSummary = (data = state.profile) =>
+  data && data.department
     ? `<p class="meta">Örnek profil: ${Object.entries(profileFields)
-        .map(([field, [, labels]]) => escape(labels[state.profile[field]]))
+        .map(([field, [, labels]]) => escape(labels[data[field]]))
         .join(" · ")}</p>`
     : "";
+const hrApplications = () =>
+  state.field ? state.applications : state.jobs.filter((j) => j.phase >= 1);
+const managed = (j, action, label) =>
+  state.field
+    ? `<button type="button" class="btn" data-action="${action}" data-id="${j.id}" data-application="${escape(j.application)}">${label}</button>`
+    : button(action, label, j.id);
+let stopCamera,
+  cameraGeneration = 0;
+function closeCamera() {
+  cameraGeneration++;
+  stopCamera?.();
+  stopCamera = undefined;
+}
 const profile = () =>
   state.profile
     ? '<p><span class="tag">Örnek profil hazır</span></p>' + profileSummary()
@@ -128,11 +141,16 @@ function publicLanding() {
  ${cards(list, (j) => actions(`<a class="btn alt" href="${paths.candidate}#ilan-${j.id}" data-route="candidate" data-wanted="${j.id}">İlanı incele ve başvur</a>`))}`;
 }
 function candidateLogin() {
-  return `${heading("Aday girişi", "Bu tarayıcı için örnek aday hesabı oluşturun veya mevcut örnek hesapla giriş yapın.")}${announce()}
+  return `${heading(
+    "Aday girişi",
+    state.field
+      ? "Bu ayrık saha ortamında örnek aday hesabı açabilir veya oluşturduğunuz kodu diğer test cihazınızda kullanabilirsiniz."
+      : "Bu tarayıcı için örnek aday hesabı oluşturun veya mevcut örnek hesapla giriş yapın.",
+  )}${announce()}
  ${!state.registered ? actions(button("register", "Örnek aday hesabı oluştur")) : ""}
  <form class="form-pane" data-form="candidateLogin"><h3>Örnek aday hesabıyla giriş</h3><div class="fields two">
- <label>Örnek kullanıcı adı<input name="login" required autocomplete="off" placeholder="aday-000000" pattern="aday-[0-9a-f]{6}" maxlength="11"></label>
- <label>Örnek aday kodu<input type="password" name="code" required autocomplete="off" placeholder="TEST-…" maxlength="17"></label></div>
+ <label>Örnek kullanıcı adı<input name="login" required autocomplete="off" placeholder="aday-000000" pattern="aday-[0-9a-f]{${state.field ? 12 : 6}}" maxlength="${state.field ? 17 : 11}"></label>
+ <label>Örnek aday kodu<input type="password" name="code" required autocomplete="off" placeholder="TEST-…" maxlength="${state.field ? 21 : 17}"></label></div>
  <div class="actions"><button type="submit" class="btn">Aday girişi yap</button></div></form>`;
 }
 function candidate() {
@@ -145,11 +163,14 @@ function candidate() {
       : j.phase === 3
         ? actions(button("accept", "Teklifi kabul et", j.id))
         : j.phase === 4 || j.phase === 5
-          ? `<form class="gate-form" data-form="${j.phase === 4 ? "in" : "out"}" data-id="${j.id}"><label>Kapı test kodu<input name="code" value="${escape(copiedCode)}" required autocomplete="off" maxlength="48" placeholder="BAFRA-…"></label><div class="actions"><button type="submit" class="btn">${j.phase === 4 ? "Girişi kaydet" : "Çıkışı kaydet"}</button></div></form>`
+          ? `<form class="gate-form" data-form="${j.phase === 4 ? "in" : "out"}" data-id="${j.id}"><label>Kapı test kodu<input name="code" value="${escape(copiedCode)}" required autocomplete="off" maxlength="95" placeholder="BAFRA-…"></label>
+          ${state.field ? `<div data-camera-box class="scanner" hidden><video muted playsinline aria-label="QR kamera önizlemesi"></video><p role="status" data-camera-status></p></div>` : ""}
+          <div class="actions"><button type="submit" class="btn">${j.phase === 4 ? "Girişi kaydet" : "Çıkışı kaydet"}</button>
+          ${state.field ? button("scanCamera", "Kamerayla QR okut", j.id, true) : ""}</div></form>`
           : "";
   return `${heading("Aday çalışma alanı", "Örnek hesabınızla profil, başvuru, teklif ve test yoklamasını yönetebilirsiniz.")}${announce()}
- ${receipt.login && receipt.code ? `<aside class="form-pane"><h3>Örnek aday hesabınızı saklayın</h3><p>Kullanıcı: <code>${escape(receipt.login)}</code> · Kod: <code>${escape(receipt.code)}</code></p><p>Yalnız bu tarayıcıya ait demo şifresidir. Çıkış sonrası tekrar girişte kullanılır.</p></aside>` : ""}
- <div class="actor-line"><strong>${escape(state.display)}</strong>${button("logout", "Çıkış yap", null, true)}</div>
+ ${receipt.login && receipt.code ? `<aside class="form-pane"><h3>Örnek aday hesabınızı saklayın</h3><p>Kullanıcı: <code>${escape(receipt.login)}</code> · Kod: <code>${escape(receipt.code)}</code></p><p>${state.field ? "Bu örnek aday kodu başka bir test cihazında da kullanılabilir. Kodu güvenli yerde saklayın." : "Yalnız bu tarayıcıya ait demo şifresidir. Çıkış sonrası tekrar girişte kullanılır."}</p></aside>` : ""}
+ <div class="actor-line"><strong>${escape(state.display)}</strong>${button("logout", "Çıkış yap", null, true)}${state.field ? button("refresh", "Durumu yenile", null, true) : ""}</div>
  ${profile()}
  ${job ? `<h3>Seçtiğiniz örnek vardiya</h3>${cards([job], cardAction)}` : ""}
  <h3>Başvurularım ve tekliflerim</h3>${cards(
@@ -162,6 +183,14 @@ function candidate() {
  )}`;
 }
 function managerLogin() {
+  if (state.field)
+    return `${heading("Tesis yönetimi girişi", "Bu ayrık saha ortamında Test Yetkilisi, İstasyon 1 ve İstasyon 2 için yetkili test hesapları kullanılır. Tesis test kodunu yalnız yetkili ekipten alın.")}${announce()}
+    <div class="cards"><article class="card"><small class="card-kicker">İK</small><h3>Test Yetkilisi</h3><p>İlan, başvuru, teklif ve örnek bordro · <code>saha.hr</code></p></article>
+    <article class="card"><small class="card-kicker">PERSONEL KAPISI</small><h3>İstasyon 1 ve İstasyon 2</h3><p>Bağımsız QR oturumları · <code>saha.kapi1</code> / <code>saha.kapi2</code></p></article></div>
+    <form class="form-pane" data-form="managerLogin"><h3>Yetkili saha hesabıyla giriş</h3><div class="fields two">
+    <label>Saha kullanıcı adı<input name="login" required autocomplete="off" maxlength="24"></label>
+    <label>Saha test kodu<input type="password" name="code" required autocomplete="off" maxlength="64" pattern="[a-fA-F0-9]{64}"></label></div>
+    <div class="actions"><button class="btn" type="submit">Tesis hesabına giriş yap</button></div></form>`;
   return `${heading("Tesis yönetimi girişi", "Bu giriş yalnız bu tarayıcının örnek test alanına açılır. Korumalı pilot veya gerçek tesise erişim sağlamaz.")}${announce()}
  <div class="cards">${Object.entries(info)
    .map(
@@ -185,7 +214,11 @@ function management() {
   const gate = state.actor === "gate",
     title = gate ? "Vardiya ve yoklama" : (hrTabs[pane] ?? hrTabs.overview);
   let section = "";
-  if (gate) {
+  if (gate && state.field) {
+    section = `<p class="support">17.00–17.15 · hedef 120 temsili çalışan · 2 QR noktası. Açık istasyon: <strong>${state.station}</strong>.</p>
+      ${receipt.image && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(receipt.image) ? `<div class="form-pane"><img width="260" height="260" alt="İstasyon ${receipt.station} için saha QR kodu" src="${receipt.image}"><p>Kamera çalışmıyorsa: <code>${escape(receipt.code)}</code></p><p class="meta">Bu kısa ömürlü kod, ekran açıkken otomatik yenilenir.</p></div>` : ""}
+      ${actions(button("issueField", receipt.image ? "İstasyon kodunu yenile" : "İstasyon QR kodunu oluştur"))}`;
+  } else if (gate) {
     section = `<p class="support">Yoğunluk senaryosu: 17.00–17.15 · 120 temsili çalışan · 2 QR noktası.</p>
    ${receipt.code && receipt.image && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(receipt.image) ? `<aside class="form-pane"><img width="260" height="260" alt="İstasyon ${receipt.station} için örnek kapı QR kodu" src="${receipt.image}"><p>Kod: <code>${escape(receipt.code)}</code> · Geçici kod</p>${actions(button("copyCode", "Kodu aday ekranına taşı"))}</aside>` : ""}
    ${cards(
@@ -201,33 +234,39 @@ function management() {
     section = `<form class="form-pane" data-form="publish"><h3>Yeni örnek ilan</h3><div class="fields">
     <label>Görev<select name="role">${options(roles)}</select></label>
     <label>Vardiya<select name="slot">${options(slots)}</select></label>
-    <label>Kontenjan<select name="seats">${[1, 2, 3, 4, 5, 6, 8, 10].map((i) => `<option>${i}</option>`).join("")}</select></label></div>
+    <label>Kontenjan<select name="seats">${(state.field ? [1, 2, 4, 8, 16, 24, 40, 60, 90, 120, 160] : [1, 2, 3, 4, 5, 6, 8, 10]).map((i) => `<option>${i}</option>`).join("")}</select></label></div>
     <div class="actions"><button type="submit" class="btn">İlanı demo içinde yayımla</button></div></form>
     ${cards(state.jobs, (j) => (!j.closed && j.phase === 0 ? actions(button("close", "İlanı kapat", j.id, true)) : ""))}`;
   } else if (pane === "applications") {
     section = cards(
-      state.jobs.filter((j) => j.phase >= 1),
+      hrApplications(),
       (j) =>
-        profileSummary() +
+        (state.field
+          ? `<p>Örnek aday: <strong>${escape(j.applicant)}</strong></p>`
+          : "") +
+        profileSummary(state.field ? j : state.profile) +
         (j.phase === 1
-          ? actions(button("review", "Başvuruyu incele", j.id))
+          ? actions(managed(j, "review", "Başvuruyu incele"))
           : j.phase === 2
-            ? actions(button("offer", "Teklif gönder", j.id))
+            ? actions(managed(j, "offer", "Teklif gönder"))
             : ""),
     );
   } else if (pane === "pay") {
     section = `<p class="support">Altı saat × örnek ücret. Gerçek bordro veya ödeme oluşturulmaz.</p>${cards(
-      state.jobs.filter((j) => j.phase >= 6),
+      hrApplications().filter((j) => j.phase >= 6),
       (j) =>
-        j.phase === 6
-          ? actions(button("calculate", "Örnek bordroyu hesapla", j.id))
-          : `<p><strong>Örnek tutar: ${lira.format(rates[j.role] * 6)}</strong> · Transfer yapılmadı.</p>`,
+        (state.field
+          ? `<p>Örnek aday: <strong>${escape(j.applicant)}</strong> · Giriş istasyonu: ${j.in_station} · Çıkış istasyonu: ${j.out_station}</p>`
+          : "") +
+        (j.phase === 6
+          ? actions(managed(j, "calculate", "Örnek bordroyu hesapla"))
+          : `<p><strong>Örnek tutar: ${lira.format(rates[j.role] * 6)}</strong> · Transfer yapılmadı.</p>`),
     )}`;
   } else {
-    section = `<div class="stats"><div class="stat"><strong>${curr().length}</strong><span>Yayındaki örnek ilan</span></div><div class="stat"><strong>${state.jobs.filter((j) => j.phase >= 1).length}</strong><span>Temsili başvuru</span></div><div class="stat"><strong>${state.jobs.filter((j) => j.phase >= 4).length}</strong><span>Kabul edilen teklif</span></div></div><h3>Bir vardiyayı baştan sona dene</h3><ol class="flow"><li>İlanı yayımla</li><li>Aday hesabıyla başvur</li><li>İK olarak incele ve teklif gönder</li><li>Aday olarak kabul et, kapı koduyla giriş ve çıkış yap</li><li>Örnek bordroyu hesapla</li></ol>`;
+    section = `<div class="stats"><div class="stat"><strong>${curr().length}</strong><span>Yayındaki örnek ilan</span></div><div class="stat"><strong>${hrApplications().length}</strong><span>Temsili başvuru</span></div><div class="stat"><strong>${hrApplications().filter((j) => j.phase >= 4).length}</strong><span>Kabul edilen teklif</span></div></div><h3>Bir vardiyayı baştan sona dene</h3><ol class="flow"><li>İlanı yayımla</li><li>Aday hesabıyla başvur</li><li>İK olarak incele ve teklif gönder</li><li>Aday olarak kabul et, kapı koduyla giriş ve çıkış yap</li><li>Örnek bordroyu hesapla</li></ol>`;
   }
   return `${heading(title, escape(state.display) + " · " + roleName() + " test alanı")}${announce()}
-  <div class="actor-line">${button("logout", "Hesap değiştir", null, true)}${links("candidate", "Aday alanına git")}</div>
+  <div class="actor-line">${button("logout", "Hesap değiştir", null, true)}${links("candidate", "Aday alanına git")}${state.field ? button("refresh", "Durumu yenile", null, true) : ""}</div>
   ${
     gate
       ? ""
@@ -243,6 +282,13 @@ function management() {
   ${section}`;
 }
 function render(focus = false) {
+  closeCamera();
+  const fieldFooter = document.querySelector("[data-field-footer]");
+  const localFooter = document.querySelector("[data-local-footer]");
+  if (fieldFooter) fieldFooter.hidden = !state?.field;
+  if (localFooter) localFooter.hidden = Boolean(state?.field);
+  const badge = document.querySelector("[data-demo-badge]");
+  if (badge && state?.field) badge.textContent = "AYRIK BULUT SAHA TESTİ";
   document
     .querySelectorAll(".mast [data-route]")
     .forEach((a) =>
@@ -259,7 +305,7 @@ function render(focus = false) {
   document.title = title + " · Concorde Bafra demosu";
   root.innerHTML = state
     ? `<section class="stage" aria-labelledby="stage-heading">${route === "landing" ? publicLanding() : route === "candidate" ? candidate() : management()}
-  <div class="demo-reset"><button class="btn alt" type="button" data-action="reset">Örnek odayı sıfırla</button></div>
+  ${state.field ? "" : '<div class="demo-reset"><button class="btn alt" type="button" data-action="reset">Örnek odayı sıfırla</button></div>'}
  </section>`
     : `<section class="stage">${heading("Demo yüklenemedi", "Oturum verisine ulaşılamadı. Biraz sonra yeniden deneyin.")}${announce()}${button("retry", "Yeniden dene")}</section>`;
   if (focus) root.querySelector("#stage-heading")?.focus();
@@ -369,8 +415,108 @@ document.addEventListener("click", (event) => {
     render(true);
     return;
   }
-  const { action, id } = target.dataset;
+  const { action, id, application } = target.dataset;
+  if (action === "refresh") {
+    void updateField(false);
+    return;
+  }
+  if (action === "issueField") {
+    void run("issue", { station: state.station });
+    return;
+  }
+  if (action === "scanCamera") {
+    void activateCamera(target);
+    return;
+  }
+  if (application && id) {
+    void run(action, { id: Number(id), application });
+    return;
+  }
   if (action === "retry") {
+    async function activateCamera(trigger) {
+      const form = trigger.closest("form"),
+        box = form?.querySelector("[data-camera-box]");
+      if (!box) return;
+      if (stopCamera) {
+        closeCamera();
+        box.hidden = true;
+        trigger.textContent = "Kamerayla QR okut";
+        return;
+      }
+      box.hidden = false;
+      const status = box.querySelector("[data-camera-status]");
+      status.textContent = "Kamera açılıyor…";
+      const requestId = ++cameraGeneration;
+      try {
+        const { openConcordeCamera } =
+          await import("/concorde-demo/field-camera.js");
+        const cleanup = await openConcordeCamera(
+          box.querySelector("video"),
+          (data) => {
+            if (requestId !== cameraGeneration) return;
+            form.elements.code.value = data;
+            closeCamera();
+            box.hidden = true;
+            trigger.textContent = "Kamerayla QR okut";
+            document.querySelector("#feedback").textContent =
+              "Kod kamera ile alındı. İşlemi kaydetmeyi onaylayın.";
+            form.querySelector('button[type="submit"]').focus();
+          },
+        );
+        if (requestId !== cameraGeneration) {
+          cleanup();
+          return;
+        }
+        stopCamera = cleanup;
+        status.textContent = "Kamerayı istasyonun QR koduna yöneltin.";
+        trigger.textContent = "Kamerayı kapat";
+      } catch {
+        if (requestId !== cameraGeneration) return;
+        status.textContent =
+          "Kamera açılamadı. İstasyon ekranındaki test kodunu elle girebilirsiniz.";
+      }
+    }
+    async function updateField(silent = true) {
+      if (!state?.field || busy || stopCamera || (silent && document.hidden))
+        return;
+      if (silent && document.activeElement?.matches("input,select,textarea"))
+        return;
+      try {
+        if (
+          state.actor === "gate" &&
+          receipt.image &&
+          receipt.expires - Date.now() < 9500
+        ) {
+          await run("issue", { station: state.station });
+          return;
+        }
+        const response = await fetch("/concorde-demo-api/state", {
+          cache: "no-store",
+        });
+        if (!response.ok) throw Error();
+        const snapshot = await response.json();
+        if (busy) return;
+        const { receipt: ignored, ...previous } = state;
+        if (JSON.stringify(previous) !== JSON.stringify(snapshot)) {
+          state = snapshot;
+          render();
+        }
+        if (!silent) {
+          message = "Saha durumu yenilendi.";
+          err = "";
+          render(true);
+        }
+      } catch {
+        if (!silent) {
+          err = "Saha sunucusuna ulaşılamadı. Tekrar deneyin.";
+          render(true);
+        }
+      }
+    }
+    window.addEventListener("pagehide", closeCamera);
+    window.setInterval(() => {
+      void updateField();
+    }, 8000);
     void initial();
     return;
   }
@@ -438,4 +584,88 @@ root.addEventListener("submit", (event) => {
     code: String(data.get("code") ?? "").trim(),
   });
 });
+async function activateCamera(trigger) {
+  const form = trigger.closest("form"),
+    box = form?.querySelector("[data-camera-box]");
+  if (!box) return;
+  if (stopCamera) {
+    closeCamera();
+    box.hidden = true;
+    trigger.textContent = "Kamerayla QR okut";
+    return;
+  }
+  box.hidden = false;
+  const status = box.querySelector("[data-camera-status]");
+  status.textContent = "Kamera açılıyor…";
+  const requestId = ++cameraGeneration;
+  try {
+    const { openConcordeCamera } =
+      await import("/concorde-demo/field-camera.js");
+    const cleanup = await openConcordeCamera(
+      box.querySelector("video"),
+      (data) => {
+        if (requestId !== cameraGeneration) return;
+        form.elements.code.value = data;
+        closeCamera();
+        box.hidden = true;
+        trigger.textContent = "Kamerayla QR okut";
+        document.querySelector("#feedback").textContent =
+          "Kod kamera ile alındı. İşlemi kaydetmeyi onaylayın.";
+        form.querySelector('button[type="submit"]').focus();
+      },
+    );
+    if (requestId !== cameraGeneration) {
+      cleanup();
+      return;
+    }
+    stopCamera = cleanup;
+    status.textContent = "Kamerayı istasyonun QR koduna yöneltin.";
+    trigger.textContent = "Kamerayı kapat";
+  } catch {
+    if (requestId !== cameraGeneration) return;
+    status.textContent =
+      "Kamera açılamadı. İstasyon ekranındaki test kodunu elle girebilirsiniz.";
+  }
+}
+async function updateField(silent = true) {
+  if (!state?.field || busy || stopCamera || (silent && document.hidden))
+    return;
+  if (silent && document.activeElement?.matches("input,select,textarea"))
+    return;
+  try {
+    if (
+      state.actor === "gate" &&
+      receipt.image &&
+      receipt.expires - Date.now() < 9500
+    ) {
+      await run("issue", { station: state.station });
+      return;
+    }
+    const response = await fetch("/concorde-demo-api/state", {
+      cache: "no-store",
+    });
+    if (!response.ok) throw Error();
+    const snapshot = await response.json();
+    if (busy) return;
+    const { receipt: ignored, ...previous } = state;
+    if (JSON.stringify(previous) !== JSON.stringify(snapshot)) {
+      state = snapshot;
+      render();
+    }
+    if (!silent) {
+      message = "Saha durumu yenilendi.";
+      err = "";
+      render(true);
+    }
+  } catch {
+    if (!silent) {
+      err = "Saha sunucusuna ulaşılamadı. Tekrar deneyin.";
+      render(true);
+    }
+  }
+}
+window.addEventListener("pagehide", closeCamera);
+window.setInterval(() => {
+  void updateField();
+}, 8000);
 void initial();

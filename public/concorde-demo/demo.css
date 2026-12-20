@@ -489,3 +489,19 @@ footer {
     grid-template-columns: 1fr;
   }
 }
+.scanner {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.5rem;
+}
+.scanner[hidden] {
+  display: none;
+}
+.scanner video {
+  display: block;
+  width: min(100%, 22rem);
+  aspect-ratio: 4/3;
+  object-fit: cover;
+  background: #172521;
+  border-radius: 0.55rem;
+}

@@ -1,8 +1,8 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { concordeDemo } from "./concorde-demo.ts";
+import { concordeEndpoint } from "./concorde-endpoint.ts";
 
 export = (req: IncomingMessage, res: ServerResponse) =>
-  concordeDemo(
+  concordeEndpoint(
     req,
     res,
     new URL(req.url ?? "/", "http://local.invalid").searchParams.get(

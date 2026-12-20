@@ -31,6 +31,16 @@ await mkdir(dir, { recursive: true });
 await mkdir(demo, { recursive: true });
 const json = async (path, data) =>
   writeFile(path, JSON.stringify(data, null, 2));
+await build({
+  entryPoints: ["src/concorde-field-camera.ts"],
+  platform: "browser",
+  target: "es2020",
+  outfile: "dist/concorde-demo/field-camera.js",
+  format: "esm",
+  bundle: true,
+  minify: true,
+  legalComments: "eof",
+});
 await cp("dist", output + "/static", { recursive: true });
 await build({
   entryPoints: ["server/function.cts"],
@@ -57,6 +67,7 @@ await build({
   outfile: demo + "/index.cjs",
   format: "cjs",
   bundle: true,
+  external: ["pg-native"],
   legalComments: "eof",
 });
 await json(demo + "/.vc-config.json", {
@@ -64,7 +75,7 @@ await json(demo + "/.vc-config.json", {
   launcherType: "Nodejs",
   handler: "index.cjs",
   shouldAddHelpers: false,
-  maxDuration: 10,
+  maxDuration: 25,
 });
 await json(output + "/config.json", {
   version: 3,
@@ -113,6 +124,9 @@ for (const entry of names) {
   for (const name of [
     "APP_KEY",
     "CONCORDE_DEMO_SECRET",
+    "CONCORDE_FIELD_DATABASE_URL",
+    "CONCORDE_FIELD_SECRET",
+    "CONCORDE_FIELD_STAFF_KEY",
     "PREVIEW_ACCESS_KEY",
     "DATABASE_URL",
     "DIRECT_URL",

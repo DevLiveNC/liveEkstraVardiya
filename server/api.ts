@@ -58,7 +58,7 @@ import {
   type Row,
 } from "./core.ts";
 import { lockPreview } from "./preview.ts";
-import { concordeDemo } from "./concorde-demo.ts";
+import { concordeEndpoint } from "./concorde-endpoint.ts";
 import { workforce, tick } from "./work.ts";
 import { kiosk, attendance } from "./attendance.ts";
 import { finance, csv, compute } from "./finance.ts";
@@ -304,7 +304,7 @@ export function application(clock = Date.now) {
   );
   if (!settings.preview)
     app.all("/concorde-demo-api/:operation", (req, res) =>
-      concordeDemo(req, res, req.params.operation),
+      concordeEndpoint(req, res, req.params.operation),
     );
   app.use(
     "/api",
