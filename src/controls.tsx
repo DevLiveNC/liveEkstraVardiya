@@ -319,7 +319,7 @@ export function Login({
             {privateConcorde ? (
               <>
                 <h1>Concorde Luxury Resort</h1>
-                <p>Bafra–İskele, KKTC · Özel test alanı</p>
+                <p>Bafra–İskele, Kuzey Kıbrıs · Özel test alanı</p>
               </>
             ) : (
               <>

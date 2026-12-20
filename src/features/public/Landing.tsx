@@ -38,7 +38,7 @@ const copy: Record<string, [string, string]> = {
   ],
   "/hakkimizda": [
     "liveStaff hakkında",
-    "liveDevelopment Software LTD. tarafından geliştirilen, KKTC’deki tesislerin vardiya akışlarını sentetik verilerle denemek için tasarlanmış bir pilot.",
+    "liveDevelopment Software LTD. tarafından geliştirilen, Kuzey Kıbrıs’taki tesislerin vardiya akışlarını sentetik verilerle denemek için tasarlanmış bir pilot.",
   ],
   "/sss": [
     "Sık sorulan sorular",
@@ -158,7 +158,7 @@ function Home({ privateConcorde = false }: { privateConcorde?: boolean }) {
             <span />{" "}
             {privateConcorde
               ? "BAFRA TURİZM BÖLGESİ · ÖZEL TEST"
-              : "KKTC · OTEL VE ETKİNLİK VARDİYALARI"}
+              : "KUZEY KIBRIS · OTEL VE ETKİNLİK VARDİYALARI"}
           </small>
           <h1>
             {privateConcorde ? (
@@ -175,7 +175,7 @@ function Home({ privateConcorde = false }: { privateConcorde?: boolean }) {
           </h1>
           <p>
             {privateConcorde
-              ? "Bafra–İskele, KKTC. İlan, başvuru ve personel kapısı işlemlerini yalnız test verileriyle dene."
+              ? "Bafra–İskele, Kuzey Kıbrıs. İlan, başvuru ve personel kapısı işlemlerini yalnız test verileriyle dene."
               : "Otel ve etkinliklerdeki açık vardiyaları keşfet. Ücreti, saati ve tesisi gör; sana uyan göreve başvur."}
           </p>
           <div className="staff-hero-links">
@@ -196,7 +196,7 @@ function Home({ privateConcorde = false }: { privateConcorde?: boolean }) {
             fetchPriority="high"
           />
           <figcaption>
-            <span>01</span> <span>KKTC / KONAKLAMA &amp; ETKİNLİK</span>
+            <span>01</span> <span>KUZEY KIBRIS / KONAKLAMA &amp; ETKİNLİK</span>
           </figcaption>
         </figure>
         <PortalSearch privateConcorde={privateConcorde} />
@@ -309,6 +309,30 @@ export function Landing({
             <small>liveStaff pilotu</small>
             <h1>{text[0]}</h1>
             <p>{text[1]}</p>
+            {route === "/nasil-calisir" && (
+              <ol className="public-flow">
+                <li>
+                  <span>01</span>
+                  <strong>İlan yayımlanır</strong>
+                  <p>İK ilanı yayımlar.</p>
+                </li>
+                <li>
+                  <span>02</span>
+                  <strong>Başvuru ve teklif</strong>
+                  <p>Çalışan başvurur ve teklifi teyit eder.</p>
+                </li>
+                <li>
+                  <span>03</span>
+                  <strong>Kapı kaydı</strong>
+                  <p>Personel kapısında QR ile giriş ve çıkış kaydedilir.</p>
+                </li>
+                <li>
+                  <span>04</span>
+                  <strong>Puantaj incelemesi</strong>
+                  <p>Yetkili ekip puantajı inceler.</p>
+                </li>
+              </ol>
+            )}
             {route === "/sss" && (
               <>
                 <details>

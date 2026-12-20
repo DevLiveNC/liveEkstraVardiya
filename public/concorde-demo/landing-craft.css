@@ -1,0 +1,286 @@
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/concorde-demo/fonts/manrope-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/concorde-demo/fonts/manrope-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+.landing-shell {
+  --ls-ink: #14233c;
+  --ls-muted: #4c5d74;
+  --ls-dark: #17325c;
+  --ls-blue: #2a4d7c;
+  --ls-line: #d7e0ea;
+  --ls-paper: #f6f3ee;
+  --ls-blue-soft: #e7eef6;
+  background: var(--ls-paper);
+  color: var(--ls-ink);
+  font-family: "Manrope", "Segoe UI", sans-serif;
+}
+.landing-shell .ls-section::before,
+.landing-shell .ls-explorer::before {
+  content: none;
+  background: none;
+  mask-image: none;
+}
+.landing-shell .mast {
+  min-height: 4.75rem;
+  border-bottom: 1px solid var(--ls-line);
+}
+.landing-shell .brand {
+  font-weight: 760;
+  letter-spacing: -0.045em;
+}
+.landing-shell .brand svg {
+  color: #17325c;
+}
+.landing-shell .brand span {
+  color: #2c4d78;
+}
+.ls-nav-jump a,
+.landing-shell .ls-account a {
+  font-size: 0.84rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.landing-shell .ls-account .ls-panel-link {
+  border-radius: 0.4rem;
+  background: #17325c;
+  color: #f7f4ee;
+  padding: 0.62rem 0.85rem;
+}
+.landing-shell .ls-account .ls-panel-link:hover {
+  background: #102544;
+  text-decoration: none;
+}
+.landing-shell .ls-hero::before {
+  background:
+    linear-gradient(to bottom, transparent 65%, #f6f3ee 100%),
+    url("/concorde-demo/lobby-light.webp") 50% 46% / cover no-repeat;
+}
+.ls-hero h1 {
+  font-weight: 740;
+  letter-spacing: -0.06em;
+}
+.ls-hero-lede,
+.ls-caption {
+  color: #3d4f68;
+}
+.ls-action {
+  border-radius: 0.4rem;
+  font-weight: 700;
+}
+.ls-action-primary {
+  background: #17325c;
+  color: #f7f4ee;
+}
+.ls-action-secondary {
+  background: #f7f4ee;
+  color: #17325c;
+  border: 1px solid #c9d5e4;
+}
+.ls-facilities h2 {
+  font-size: 1.05rem;
+  letter-spacing: -0.03em;
+}
+.ls-facilities p {
+  color: #4c5d74;
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+.landing-shell .ls-section {
+  padding-block: clamp(2.4rem, 5vw, 4.4rem);
+}
+.ls-editorial-head h2,
+.ls-workflow-head h2 {
+  font-weight: 740;
+  letter-spacing: -0.05em;
+}
+.ls-editorial-head .ls-editorial-label,
+.ls-workflow-label {
+  color: #3d5674;
+  letter-spacing: 0.12em;
+}
+.ls-departments .ls-editorial-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  border-top: 1px solid var(--ls-line);
+}
+.ls-departments .ls-editorial-grid .ls-editorial-tile,
+.ls-departments .ls-editorial-grid .ls-editorial-tile:nth-child(2n) {
+  grid-template-columns: 3.2rem minmax(0, 1fr) 16.5rem;
+  grid-template-rows: auto;
+  min-height: 0;
+  padding: 1.05rem 0.2rem;
+  gap: 0.35rem 1.4rem;
+  border: 0;
+  border-bottom: 1px solid var(--ls-line);
+  border-radius: 0;
+  background: transparent;
+}
+.ls-departments .ls-editorial-grid .ls-editorial-tile:hover {
+  background: #efeae3;
+  border-color: var(--ls-line);
+}
+.ls-editorial-tile .ls-tile-index {
+  grid-area: 1 / 1;
+  align-self: center;
+  color: #5a6d84;
+}
+.ls-editorial-tile .ls-editorial-copy {
+  grid-area: 1 / 2;
+  align-content: center;
+}
+.ls-editorial-tile .ls-editorial-copy strong {
+  max-width: none;
+  font-size: clamp(1.35rem, 2.2vw, 1.9rem);
+  font-weight: 720;
+}
+.ls-editorial-tile .ls-role-visual {
+  grid-area: 1 / 3;
+  width: 16.5rem;
+  max-height: 8.6rem;
+  object-fit: contain;
+  justify-self: end;
+}
+.ls-workboard-tools {
+  padding: 1rem 0 0.2rem;
+  border: 0;
+  border-top: 1px solid var(--ls-line);
+  border-radius: 0;
+  background: transparent;
+}
+.ls-workboard-form select,
+.ls-workboard .ls-workboard-form input {
+  border-radius: 0.35rem;
+  border-color: #c5d2e0;
+  background: #fffdf9;
+}
+.ls-filter {
+  border-radius: 0.35rem;
+  background: transparent;
+  border: 1px solid #d3deea;
+  color: #1c3558;
+}
+.ls-filter[aria-pressed="true"] {
+  background: #17325c;
+  border-color: #17325c;
+  color: #f7f4ee;
+}
+.ls-workboard .ls-job-list {
+  border-block-color: var(--ls-line);
+}
+.ls-workboard .ls-job {
+  background: transparent;
+}
+.ls-workboard .ls-job:hover,
+.ls-workboard .ls-job:focus-within {
+  background: #efeae3;
+}
+.ls-workflow-body {
+  border-radius: 0.55rem;
+  background: #fffdf9;
+  border-color: var(--ls-line);
+}
+.ls-workflow-nav {
+  background: var(--ls-blue-soft);
+  border-radius: 0.55rem 0 0 0.55rem;
+}
+.ls-workflow-detail {
+  background: #fffdf9;
+  border-radius: 0 0.55rem 0.55rem 0;
+}
+.ls-workflow .ls-workflow-roles {
+  border-radius: 0.4rem;
+  background: #fffdf9;
+}
+.ls-workflow .ls-workflow-roles button {
+  border-radius: 0.28rem;
+}
+.ls-close {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) auto;
+  gap: 1.2rem 2rem;
+  align-items: end;
+  border-top: 1px solid var(--ls-line);
+}
+.ls-close h2 {
+  margin: 0.3rem 0 0.45rem;
+  font-size: clamp(1.7rem, 3vw, 2.5rem);
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+}
+.ls-close p {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--ls-muted);
+}
+.ls-close-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+.landing-shell footer {
+  border-top: 1px solid var(--ls-line);
+  padding-block: 1.6rem 2rem;
+}
+.ls-footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) auto;
+  gap: 1rem 2rem;
+  align-items: start;
+}
+.ls-footer p,
+.ls-footer small {
+  color: var(--ls-muted);
+}
+.ls-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem 1.1rem;
+}
+.ls-footer small {
+  grid-column: 1 / -1;
+}
+@media (max-width: 760px) {
+  .ls-departments .ls-editorial-grid .ls-editorial-tile,
+  .ls-departments .ls-editorial-grid .ls-editorial-tile:nth-child(2n) {
+    grid-template-columns: 2.4rem minmax(0, 1fr);
+  }
+  .ls-editorial-tile .ls-role-visual {
+    display: none;
+  }
+  .ls-close,
+  .ls-footer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ls-workflow-nav {
+    border-radius: 0.55rem 0.55rem 0 0;
+  }
+  .ls-workflow-detail {
+    border-radius: 0 0 0.55rem 0.55rem;
+  }
+}
+@media (max-width: 930px) {
+  .landing-shell .ls-facilities {
+    background: #e7eef6;
+  }
+  .landing-shell .mast {
+    grid-template-columns: auto 1fr;
+  }
+  .ls-nav-jump {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+}
