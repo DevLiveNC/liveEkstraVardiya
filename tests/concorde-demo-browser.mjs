@@ -1,12 +1,16 @@
 /* global document, innerWidth */
 import assert from "node:assert/strict";
 import { once } from "node:events";
+import process from "node:process";
+import console from "node:console";
+import { URL } from "node:url";
 import { randomBytes } from "node:crypto";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { chromium } from "playwright";
 
+const fetch = globalThis.fetch;
 const from = createRequire(import.meta.url);
 const build = ".vercel/output/";
 const declared = JSON.parse(

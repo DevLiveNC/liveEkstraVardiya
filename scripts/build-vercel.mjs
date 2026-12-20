@@ -97,7 +97,7 @@ await json(output + "/config.json", {
       headers: { "Cache-Control": "private, no-store" },
     },
     {
-      src: "^/(?:concorde-demo(?:/(?:aday|yonetim))?\/?)?$",
+      src: "^/(?:concorde-demo(?:/(?:aday|yonetim))?/?)?$",
       dest: "/concorde-demo/index.html",
       headers: { "Cache-Control": "no-cache" },
     },
