@@ -6,7 +6,7 @@ import console from "node:console";
 import { URL } from "node:url";
 import { randomBytes } from "node:crypto";
 import { createServer } from "node:http";
-import { readFile } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { chromium } from "playwright";
 
@@ -48,6 +48,7 @@ if (!origin) {
     css: "text/css; charset=utf-8",
     js: "application/javascript; charset=utf-8",
     svg: "image/svg+xml",
+    webp: "image/webp",
   };
   server = createServer(async (req, res) => {
     for (const [key, value] of Object.entries(headers))
@@ -252,10 +253,64 @@ try {
       assert.equal(start.status(), 200);
       await heading("Açık vardiya ilanları").waitFor();
       await heading("Banket servis görevlisi").waitFor();
+      await page.locator("#landing-title").waitFor();
+      assert.match(
+        await page.locator("#landing-title").innerText(),
+        /Doğru vardiya/,
+      );
+      const artwork = page.getByRole("img", {
+        name: /Bafra kıyısından esinlenen/,
+      });
+      await artwork.waitFor();
+      assert.equal(await artwork.evaluate((img) => img.naturalWidth), 1400);
       assert.equal(await page.getByLabel("Önizleme anahtarı").count(), 0);
+      await checks();
+      if (process.env.DEMO_SCREENSHOTS) {
+        await mkdir(process.env.DEMO_SCREENSHOTS, { recursive: true });
+        await page.screenshot({
+          path:
+            process.env.DEMO_SCREENSHOTS +
+            "/livestaff-landing-" +
+            width +
+            ".png",
+          fullPage: true,
+        });
+      }
+      const search = page.getByRole("search", { name: "Örnek vardiyada ara" });
+      await search
+        .getByRole("searchbox", { name: "Göreve göre ara" })
+        .fill("MUTFAK");
+      await search.getByRole("button", { name: "İlanları ara" }).click();
+      await heading("Mutfak destek görevlisi").waitFor();
+      assert.equal(await heading("Banket servis görevlisi").count(), 0);
+      await page.getByRole("button", { name: /04.*Etkinlik ekibi/ }).click();
+      await page
+        .getByText("Bu seçimle eşleşen örnek ilan yok.", { exact: true })
+        .waitFor();
+      assert.equal(
+        await page
+          .getByRole("group", { name: "Vardiya alanı" })
+          .getByRole("button", { name: "Etkinlik ekibi", exact: true })
+          .getAttribute("aria-pressed"),
+        "true",
+      );
+      await btn("Filtreleri temizle").click();
+      await heading("Banket servis görevlisi").waitFor();
+      await heading("Mutfak destek görevlisi").waitFor();
+      await btn("Tesis akışı").click();
+      await page.getByText("Başvuruyu değerlendir", { exact: true }).waitFor();
+      assert.match(
+        await link("Tesis yönetimine git").getAttribute("href"),
+        /yonetim/,
+      );
+      await btn("Aday akışı").click();
+      await page.getByText("Örnek hesapla başvur", { exact: true }).waitFor();
+      assert.match(await link("Aday hesabını aç").getAttribute("href"), /aday/);
       await checks();
       await link("Tesis paneli").click();
       await heading("Tesis yönetimi girişi").waitFor();
+      assert.equal(await page.locator("#landing-title").isVisible(), false);
+      assert.equal(await page.locator("#demo-title").isVisible(), true);
       await btn("İK hesabını kullan").click();
       await heading("Genel bakış").waitFor();
       await btn("İlan yönetimi").click();
