@@ -123,7 +123,20 @@ async function visit(
   );
 }
 test("Derleme: statik dosyalar, ilan derin bağlantısı, uygulama ve API ayrımı", () => {
-  assert.equal(destination("/"), "/index.html");
+  assert.equal(destination("/"), "/concorde-demo/index.html");
+  assert.equal(destination("/pilot"), "/index.html");
+  assert.equal(
+    destination("/concorde-demo/aday/"),
+    "/concorde-demo/index.html",
+  );
+  assert.equal(
+    destination("/concorde-demo/yonetim/"),
+    "/concorde-demo/index.html",
+  );
+  assert.equal(
+    destination("/concorde-demo-api/action"),
+    "/concorde-demo-api?__concorde_op=action",
+  );
   assert.equal(destination("/ilan/kiyi/abc"), "/index.html");
   assert.equal(
     destination("/api/portal/kiyi"),

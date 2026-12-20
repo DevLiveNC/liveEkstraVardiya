@@ -420,3 +420,72 @@ footer {
     gap: 0.35rem;
   }
 }
+.mast nav,
+.actor-line,
+.demo-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 0.85rem;
+}
+.mast nav a[aria-current="page"] {
+  text-decoration: none;
+  font-weight: 850;
+}
+#workspace.single {
+  display: block;
+}
+.actor-line,
+.demo-tabs {
+  margin: 0.75rem 0 1rem;
+}
+.demo-tabs [aria-current="page"] {
+  background: var(--soft);
+  border-color: #6a9786;
+}
+.fields.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.5rem;
+  margin-block: 1.2rem;
+}
+.search label {
+  flex: 1 1 11rem;
+  max-width: 23rem;
+}
+.demo-reset {
+  border-top: 1px solid var(--line);
+  margin-top: 1.2rem;
+  padding-top: 1rem;
+}
+.form-pane img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto 0.8rem;
+}
+.form-pane p {
+  margin-block: 0.4rem;
+}
+.gate-form {
+  margin-top: 0.7rem;
+}
+.stage .empty {
+  margin-block: 0.7rem;
+}
+@media (max-width: 520px) {
+  .mast nav {
+    justify-content: flex-end;
+    gap: 0.25rem 0.55rem;
+  }
+  .mast nav a {
+    font-size: 0.77rem;
+  }
+  .fields.two {
+    grid-template-columns: 1fr;
+  }
+}

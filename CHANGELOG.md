@@ -18,3 +18,5 @@
 ## Concorde Bafra temsili yoğunluk senaryosu
 
 - Demo İK rolü: Test Yetkilisi. 17.00–17.15 arası 120 temsili çalışan ve iki QR noktası; sunucuya istek veya gerçek hesap oluşturma yok.
+
+- Concorde anahtarsız ürün turu: ziyaretçiye ilan listesi, ayrı örnek aday ve tesis girişleri, sunucu doğrulamalı başvuru/teklif/QR takibi. Korumalı pilot korunur.

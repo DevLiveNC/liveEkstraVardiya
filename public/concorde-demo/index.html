@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow, noarchive" />
     <meta name="theme-color" content="#f6f7f2" />
-    <title>Concorde Bafra · liveStaff demosu</title>
+    <title>Concorde Bafra · liveStaff ürün demosu</title>
     <link rel="icon" href="/mark.svg" />
     <link rel="stylesheet" href="/concorde-demo/demo.css" />
     <script type="module" src="/concorde-demo/demo.js"></script>
@@ -13,8 +13,18 @@
   <body>
     <a class="skip" href="#workspace">İçeriğe geç</a>
     <header class="mast">
-      <a class="brand" href="/">live<span>Staff</span></a>
-      <a class="back" href="/giris">Pilot girişine dön</a>
+      <a class="brand" href="/concorde-demo/" data-route="landing"
+        >live<span>Staff</span></a
+      >
+      <nav aria-label="Demo alanları">
+        <a class="back" href="/concorde-demo/" data-route="landing">İlanlar</a>
+        <a class="back" href="/concorde-demo/aday/" data-route="candidate"
+          >Aday girişi</a
+        >
+        <a class="back" href="/concorde-demo/yonetim/" data-route="manager"
+          >Tesis paneli</a
+        >
+      </nav>
     </header>
     <main>
       <section class="intro" aria-labelledby="demo-title">
@@ -24,8 +34,8 @@
           <p class="lede">Bafra, KKTC için temsili otel vardiya senaryosu.</p>
           <p class="notice">
             Bu, liveStaff’ın bağımsız ürün demosudur. Otelle resmî bağlantısı
-            yoktur. İlanlar, kişiler ve tutarlar örnektir; hiçbir işlem sunucuya
-            gönderilmez.
+            yoktur. İlanlar, kişiler ve tutarlar örnektir; gerçek aday bilgisi
+            girmeyin.
           </p>
         </div>
         <div class="stamp" aria-hidden="true">
@@ -38,14 +48,16 @@
         </div>
       </section>
       <div id="workspace" tabindex="-1">
+        <p class="support" role="status">Demo hazırlanıyor…</p>
         <noscript
-          >Bu anahtarsız demo için JavaScript’i etkinleştirin. Pilot girişine
-          yukarıdaki bağlantıdan dönebilirsiniz.</noscript
+          >İlanları ve test panellerini görmek için JavaScript’i
+          etkinleştirin.</noscript
         >
       </div>
     </main>
     <footer>
-      liveStaff · Bu sekme yenilendiğinde demo başlangıç durumuna döner.
+      liveStaff · Örnek oturum iki saat geçerlidir ve bu tarayıcıya aittir.
+      <a href="/giris">Korumalı pilot girişi</a>
     </footer>
   </body>
 </html>

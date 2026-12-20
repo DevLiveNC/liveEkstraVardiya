@@ -1,37 +1,25 @@
 const root = document.querySelector("#workspace");
+const paths = {
+  landing: "/concorde-demo/",
+  candidate: "/concorde-demo/aday/",
+  manager: "/concorde-demo/yonetim/",
+};
 const roles = [
   "Banket servis görevlisi",
   "Mutfak destek görevlisi",
   "Kat hizmetleri görevlisi",
   "Etkinlik kurulum görevlisi",
 ];
-const demoHr = "Test Yetkilisi";
-const peak = { start: "17.00", end: "17.15", staff: 120, stations: 2 };
-const peakLabel = () => `Yoğunluk senaryosu: ${peak.start}–${peak.end} · ${peak.staff} temsili çalışan · ${peak.stations} QR noktası.`;
 const rates = [135, 140, 130, 145];
 const slots = [
   "Örnek gün 1 · 14.00–20.00",
   "Örnek gün 2 · 09.00–15.00",
   "Örnek gün 3 · 17.00–23.00",
 ];
-const views = [
-  ["overview", "Genel bakış"],
-  ["recruit", "İlan yönetimi"],
-  ["candidate", "Aday görünümü"],
-  ["applications", "Başvurular"],
-  ["gate", "Vardiya ve yoklama"],
-  ["pay", "Örnek bordro"],
-];
-const steps = [
-  ["recruit", "İK olarak ilan yayımla"],
-  ["candidate", "Temsili aday hesabıyla başvur"],
-  ["applications", "Teklif gönder ve aday ekranında kabul et"],
-  ["gate", "Örnek yoklama koduyla giriş ve çıkış yap"],
-  ["pay", "Örnek bordroyu hesapla"],
-];
 const statuses = [
-  "Başvuru yok",
+  "Yayında",
   "Yeni başvuru",
+  "İK inceledi",
   "Teklif gönderildi",
   "Teklif kabul edildi",
   "Giriş kaydedildi",
@@ -43,199 +31,361 @@ const lira = new Intl.NumberFormat("tr-TR", {
   currency: "TRY",
   maximumFractionDigits: 0,
 });
-const seed = () => [
-  { id: 1, role: 0, slot: 0, seats: 4, phase: 0 },
-  { id: 2, role: 1, slot: 1, seats: 2, phase: 0 },
-];
-let jobs = seed();
-let view = "overview";
-const options = (values) =>
-  values.map((value, i) => `<option value="${i}">${value}</option>`).join("");
-const btn = (act, label, index, alt = false) =>
-  `<button class="btn${alt ? " alt" : ""}" type="button" data-action="${act}"${index ? ` data-id="${index}"` : ""}>${label}</button>`;
-const tag = (text) => `<span class="tag">${text}</span>`;
-const empty = (text, action, label) =>
-  `<div class="empty"><p>${text}</p>${action ? `<div class="actions">${btn(action, label, null, true)}</div>` : ""}</div>`;
-const card = (j, contents) =>
-  `<article class="card"><small class="card-kicker">DEMO İLANI · ${String(j.id).padStart(2, "0")}</small><h3>${roles[j.role]}</h3><div class="tags">${tag(slots[j.slot])}${tag(statuses[j.phase])}</div><p>6 saat · ${j.seats} kontenjan · ${lira.format(rates[j.role])}/saat</p>${contents}</article>`;
-const cards = (list, contents) =>
-  `<div class="cards">${list.map((j) => card(j, contents(j))).join("")}</div>`;
+const format = (where) =>
+  Object.keys(paths).find(
+    (id) => paths[id].replace(/\/$/, "") === where.replace(/\/$/, ""),
+  ) ?? "landing";
+const escape = (raw) =>
+  String(raw ?? "").replace(
+    /[&<>"']/g,
+    (x) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        x
+      ],
+  );
+let state,
+  route = format(location.pathname),
+  pane = "overview",
+  wanted = null,
+  busy = false,
+  err = "",
+  message = "",
+  receipt = {},
+  filtering = "",
+  copiedCode = "";
+const info = { hr: ["demo.hr", "ORNEK-IK"], gate: ["demo.kapi", "ORNEK-KAPI"] };
+const links = (name, label, primary = false) =>
+  `<a class="btn ${primary ? "" : "alt"}" href="${paths[name]}" data-route="${name}">${label}</a>`;
+const button = (action, label, id, alt = false) =>
+  `<button type="button" class="btn ${alt ? "alt" : ""}" data-action="${action}"${id ? ` data-id="${id}"` : ""}>${label}</button>`;
 const actions = (...buttons) =>
   `<div class="actions">${buttons.join("")}</div>`;
-const choices = (values) =>
-  values.map((value) => `<option>${value}</option>`).join("");
-const head = () => views.find(([id]) => id === view)[1];
-const gateCode = (job) => `BAFRA-${String(job.id).padStart(2, "0")}`;
-const snippets = {
-  overview:
-    () => `<p class="support">Demo İK yetkilisi: <strong>${demoHr}</strong>. Gerçek hesap oluşturulmaz.</p>
-    <div class="stats"><div class="stat"><strong>${jobs.length}</strong><span>Yayındaki örnek ilan</span></div><div class="stat"><strong>${jobs.filter((j) => j.phase >= 1).length}</strong><span>Temsili başvuru</span></div><div class="stat"><strong>${jobs.filter((j) => j.phase >= 3).length}</strong><span>Kabul edilen teklif</span></div></div>
-    <p class="support">${peakLabel()} Bu sayılar gerçek tesis verisi değildir.</p>
-    <h3>Bir vardiyayı baştan sona dene</h3><ol class="flow">${steps.map(([, title]) => `<li>${title}</li>`).join("")}</ol>
-    ${actions(btn("recruit", "İlan yönetimine git"), btn("candidate", "Aday ilanlarını gör", null, true))}`,
-  recruit:
-    () => `<p class="support">Demo İK yetkilisi: <strong>${demoHr}</strong>. Örnek görev, saat ve kontenjan seç. İlan yalnız bu sekmenin aday görünümünde yayımlanır.</p>
-    <form id="publish" class="form-pane"><h3>Yeni örnek ilan</h3><div class="fields">
+const cards = (list, contents) =>
+  list.length
+    ? `<div class="cards">${list.map((j) => `<article class="card"><small class="card-kicker">ÖRNEK VARDİYA · ${String(j.id).padStart(2, "0")}</small><h3>${roles[j.role]}</h3><div class="tags"><span class="tag">${slots[j.slot]}</span><span class="tag">${j.closed ? "Kapalı" : statuses[j.phase]}</span></div><p>Bafra · ${j.seats} kontenjan · ${lira.format(rates[j.role])}/saat</p>${contents(j)}</article>`).join("")}</div>`
+    : `<p class="empty">Bu bölümde henüz gösterilecek örnek kayıt yok.</p>`;
+const options = (values) =>
+  values.map((value, i) => `<option value="${i}">${value}</option>`).join("");
+const heading = (head, sub) =>
+  `<p class="card-kicker">LIVE STAFF · CONCORDE BAFRA</p><h2 tabindex="-1" id="stage-heading">${head}</h2><p class="support">${sub}</p>`;
+const announce = () =>
+  `<p id="feedback" aria-live="${err ? "assertive" : "polite"}" data-error="${Boolean(err)}">${escape(err || message)}</p>`;
+const roleName = () =>
+  ({ candidate: "Aday", hr: "İK", gate: "Kapı" })[state.actor] ?? "Misafir";
+const profile = () =>
+  state.ready
+    ? '<span class="tag">Örnek profil hazır</span>'
+    : button("profile", "Örnek adayı hazırla");
+const curr = () => state.jobs.filter((r) => !r.closed);
+function publicLanding() {
+  const list = curr().filter(
+    (j) =>
+      !filtering || roles[j.role].toLocaleLowerCase("tr").includes(filtering),
+  );
+  return `${heading("Açık vardiya ilanları", "İlanlara giriş yapmadan bakabilirsiniz. Başvuru, yalnız örnek aday hesabınızla açılır.")}${announce()}
+ ${actions(links("candidate", "Aday hesabını aç", true), links("manager", "Tesis yönetimine git"))}
+ <form class="search" data-form="search"><label>Göreve göre ara<input type="search" name="query" maxlength="60" value="${escape(filtering)}" placeholder="Örn. banket veya mutfak"></label><button class="btn alt" type="submit">İlanları ara</button></form>
+ ${cards(list, (j) => actions(`<a class="btn alt" href="${paths.candidate}#ilan-${j.id}" data-route="candidate" data-wanted="${j.id}">İlanı incele ve başvur</a>`))}`;
+}
+function candidateLogin() {
+  return `${heading("Aday girişi", "Bu tarayıcı için örnek aday hesabı oluşturun veya mevcut örnek hesapla giriş yapın.")}${announce()}
+ ${!state.registered ? actions(button("register", "Örnek aday hesabı oluştur")) : ""}
+ <form class="form-pane" data-form="candidateLogin"><h3>Örnek aday hesabıyla giriş</h3><div class="fields two">
+ <label>Örnek kullanıcı adı<input name="login" required autocomplete="off" placeholder="aday-000000" pattern="aday-[0-9a-f]{6}" maxlength="11"></label>
+ <label>Örnek aday kodu<input type="password" name="code" required autocomplete="off" placeholder="TEST-…" maxlength="17"></label></div>
+ <div class="actions"><button type="submit" class="btn">Aday girişi yap</button></div></form>`;
+}
+function candidate() {
+  if (state.actor !== "candidate") return candidateLogin();
+  const job = state.jobs.find((j) => j.id === wanted);
+  const marked = state.jobs.filter((j) => j.phase > 0);
+  const cardAction = (j) =>
+    j.phase === 0
+      ? actions(button("apply", "Başvur", j.id))
+      : j.phase === 3
+        ? actions(button("accept", "Teklifi kabul et", j.id))
+        : j.phase === 4 || j.phase === 5
+          ? `<form class="gate-form" data-form="${j.phase === 4 ? "in" : "out"}" data-id="${j.id}"><label>Kapı test kodu<input name="code" value="${escape(copiedCode)}" required autocomplete="off" maxlength="48" placeholder="BAFRA-…"></label><div class="actions"><button type="submit" class="btn">${j.phase === 4 ? "Girişi kaydet" : "Çıkışı kaydet"}</button></div></form>`
+          : "";
+  return `${heading("Aday çalışma alanı", "Örnek hesabınızla profil, başvuru, teklif ve test yoklamasını yönetebilirsiniz.")}${announce()}
+ ${receipt.login && receipt.code ? `<aside class="form-pane"><h3>Örnek aday hesabınızı saklayın</h3><p>Kullanıcı: <code>${escape(receipt.login)}</code> · Kod: <code>${escape(receipt.code)}</code></p><p>Yalnız bu tarayıcıya ait demo şifresidir. Çıkış sonrası tekrar girişte kullanılır.</p></aside>` : ""}
+ <div class="actor-line"><strong>${escape(state.display)}</strong>${profile()}${button("logout", "Çıkış yap", null, true)}</div>
+ ${job ? `<h3>Seçtiğiniz örnek vardiya</h3>${cards([job], cardAction)}` : ""}
+ <h3>Başvurularım ve tekliflerim</h3>${cards(
+   marked.filter((j) => j.id !== wanted),
+   cardAction,
+ )}
+ <h3>Başvuruya açık diğer ilanlar</h3>${cards(
+   curr().filter((j) => j.phase === 0 && j.id !== wanted),
+   cardAction,
+ )}`;
+}
+function managerLogin() {
+  return `${heading("Tesis yönetimi girişi", "Bu giriş yalnız bu tarayıcının örnek test alanına açılır. Korumalı pilot veya gerçek tesise erişim sağlamaz.")}${announce()}
+ <div class="cards">${Object.entries(info)
+   .map(
+     ([role, [login, code]]) =>
+       `<article class="card"><span class="card-kicker">HAZIR DENEYİM HESABI</span><h3>${role === "hr" ? "Test Yetkilisi" : "Test Kapı Görevlisi"}</h3><p>Hesap: <code>${login}</code><br>Demo kodu: <code>${code}</code></p>${actions(button(role + "Login", role === "hr" ? "İK hesabını kullan" : "Kapı hesabını kullan", null, role !== "hr"))}</article>`,
+   )
+   .join("")}</div>
+ <form class="form-pane" data-form="managerLogin"><h3>Örnek tesis hesabıyla giriş</h3><div class="fields two">
+ <label>Demo kullanıcı adı<input name="login" required autocomplete="off" maxlength="18"></label>
+ <label>Demo kodu<input type="password" name="code" required autocomplete="off" maxlength="18"></label></div>
+ <div class="actions"><button class="btn" type="submit">Tesis hesabına giriş yap</button></div></form>`;
+}
+const hrTabs = {
+  overview: "Genel bakış",
+  recruit: "İlan yönetimi",
+  applications: "Başvurular",
+  pay: "Örnek bordro",
+};
+function management() {
+  if (state.actor !== "hr" && state.actor !== "gate") return managerLogin();
+  const gate = state.actor === "gate",
+    title = gate ? "Vardiya ve yoklama" : (hrTabs[pane] ?? hrTabs.overview);
+  let section = "";
+  if (gate) {
+    section = `<p class="support">Yoğunluk senaryosu: 17.00–17.15 · 120 temsili çalışan · 2 QR noktası.</p>
+   ${receipt.code && receipt.image && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(receipt.image) ? `<aside class="form-pane"><img width="260" height="260" alt="İstasyon ${receipt.station} için örnek kapı QR kodu" src="${receipt.image}"><p>Kod: <code>${escape(receipt.code)}</code> · Geçici kod</p>${actions(button("copyCode", "Kodu aday ekranına taşı"))}</aside>` : ""}
+   ${cards(
+     state.jobs.filter((j) => [4, 5].includes(j.phase)),
+     (j) =>
+       actions(
+         button("issue1", "1. istasyon QR", j.id),
+         button("issue2", "2. istasyon QR", j.id, true),
+       ),
+   )}
+   <p class="meta">Aynı tarayıcı odasında aday hesabınıza geçip kodu girin. Fiziksel kamera veya ikinci cihaz bağlantısı bu sürümde yoktur.</p>`;
+  } else if (pane === "recruit") {
+    section = `<form class="form-pane" data-form="publish"><h3>Yeni örnek ilan</h3><div class="fields">
     <label>Görev<select name="role">${options(roles)}</select></label>
     <label>Vardiya<select name="slot">${options(slots)}</select></label>
-    <label>Kontenjan<select name="seats">${choices([1, 2, 3, 4, 5, 6, 8, 10])}</select></label></div>
-    <div class="actions"><button class="btn" type="submit"${jobs.length >= 12 ? " disabled" : ""}>İlanı demo içinde yayımla</button></div>
-    ${jobs.length >= 12 ? '<p class="meta">En fazla 12 örnek ilan açılabilir. Yeni bir tur için demoyu sıfırla.</p>' : ""}</form>
-    ${cards(jobs, () => "")}`,
-  candidate:
-    () => `<p class="support">Örnek aday hesabı: Aday 01. Profil, CV ve kişisel bilgi girmeye gerek yok.</p>
-    ${cards(jobs, (j) => (j.phase === 0 ? actions(btn("apply", "Başvur", j.id)) : j.phase === 2 ? actions(btn("accept", "Teklifi kabul et", j.id)) : ""))}`,
-  applications:
-    () => `<p class="support"><strong>${demoHr}</strong> yalnız bu sekmede oluşan örnek başvuruları görür.</p>
-    ${
-      jobs.some((j) => j.phase >= 1)
-        ? cards(
-            jobs.filter((j) => j.phase >= 1),
-            (j) =>
-              `<p>Temsili başvuran: <strong>Aday 01</strong></p>${j.phase === 1 ? actions(btn("offer", "Teklif gönder", j.id)) : j.phase === 2 ? actions(btn("candidate", "Aday görünümüne geç", null, true)) : ""}`,
+    <label>Kontenjan<select name="seats">${[1, 2, 3, 4, 5, 6, 8, 10].map((i) => `<option>${i}</option>`).join("")}</select></label></div>
+    <div class="actions"><button type="submit" class="btn">İlanı demo içinde yayımla</button></div></form>
+    ${cards(state.jobs, (j) => (!j.closed && j.phase === 0 ? actions(button("close", "İlanı kapat", j.id, true)) : ""))}`;
+  } else if (pane === "applications") {
+    section = cards(
+      state.jobs.filter((j) => j.phase >= 1),
+      (j) =>
+        j.phase === 1
+          ? actions(button("review", "Başvuruyu incele", j.id))
+          : j.phase === 2
+            ? actions(button("offer", "Teklif gönder", j.id))
+            : "",
+    );
+  } else if (pane === "pay") {
+    section = `<p class="support">Altı saat × örnek ücret. Gerçek bordro veya ödeme oluşturulmaz.</p>${cards(
+      state.jobs.filter((j) => j.phase >= 6),
+      (j) =>
+        j.phase === 6
+          ? actions(button("calculate", "Örnek bordroyu hesapla", j.id))
+          : `<p><strong>Örnek tutar: ${lira.format(rates[j.role] * 6)}</strong> · Transfer yapılmadı.</p>`,
+    )}`;
+  } else {
+    section = `<div class="stats"><div class="stat"><strong>${curr().length}</strong><span>Yayındaki örnek ilan</span></div><div class="stat"><strong>${state.jobs.filter((j) => j.phase >= 1).length}</strong><span>Temsili başvuru</span></div><div class="stat"><strong>${state.jobs.filter((j) => j.phase >= 4).length}</strong><span>Kabul edilen teklif</span></div></div><h3>Bir vardiyayı baştan sona dene</h3><ol class="flow"><li>İlanı yayımla</li><li>Aday hesabıyla başvur</li><li>İK olarak incele ve teklif gönder</li><li>Aday olarak kabul et, kapı koduyla giriş ve çıkış yap</li><li>Örnek bordroyu hesapla</li></ol>`;
+  }
+  return `${heading(title, escape(state.display) + " · " + roleName() + " test alanı")}${announce()}
+  <div class="actor-line">${button("logout", "Hesap değiştir", null, true)}${links("candidate", "Aday alanına git")}</div>
+  ${
+    gate
+      ? ""
+      : `<nav class="demo-tabs" aria-label="İK bölümleri">${Object.entries(
+          hrTabs,
+        )
+          .map(
+            ([id, label]) =>
+              `<button class="btn alt" type="button" data-pane="${id}" ${pane === id ? 'aria-current="page"' : ""}>${label}</button>`,
           )
-        : empty("Henüz örnek başvuru yok.", "candidate", "Aday ilanlarına git")
-    }`,
-  gate: () => `<p class="support">QR yerine test koduyla giriş ve çıkışı canlandırır. Kamera açılmaz, gerçek yoklama tutulmaz.</p>
-    <div class="stats" aria-label="Temsili akşam yoğunluğu"><div class="stat"><strong>${peak.start}–${peak.end}</strong><span>Yoğunluk aralığı</span></div><div class="stat"><strong>${peak.staff}</strong><span>Temsili çalışan</span></div><div class="stat"><strong>${peak.stations}</strong><span>Örnek QR noktası</span></div></div>
-    <p class="support">Bunlar demo senaryosu değerleridir; bu ekran toplu istek göndermez.</p>
-    ${
-      jobs.some((j) => j.phase >= 3)
-        ? cards(
-            jobs.filter((j) => j.phase >= 3),
-            (j) =>
-              j.phase > 4
-                ? "<p>Altı saatlik temsili vardiya tamamlandı.</p>"
-                : `<form data-gate="${j.id}"><p>Örnek kod: <code>${gateCode(j)}</code></p><label>Yoklama kodu<input name="code" maxlength="24" autocomplete="off" required placeholder="Örnek kodu yaz"></label><div class="actions"><button class="btn" type="submit">${j.phase === 3 ? "Girişi kaydet" : "Çıkışı kaydet"}</button></div></form>`,
-          )
-        : empty(
-            "Yoklama için bir adayın vardiya teklifini kabul etmesi gerekiyor.",
-            "applications",
-            "Başvuruları aç",
-          )
-    }`,
-  pay: () => `<p class="support">Altı saat × örnek saat ücreti. Vergi, kesinti ve banka transferi uygulanmaz; bu resmî bordro değildir.</p>
-    ${
-      jobs.some((j) => j.phase >= 5)
-        ? cards(
-            jobs.filter((j) => j.phase >= 5),
-            (j) =>
-              j.phase === 5
-                ? actions(btn("calculate", "Örnek bordroyu hesapla", j.id))
-                : `<p><strong>Örnek tutar: ${lira.format(rates[j.role] * 6)}</strong> · Transfer yapılmadı.</p>`,
-          )
-        : empty(
-            "Bordro örneği için yoklamada giriş ve çıkışı tamamla.",
-            "gate",
-            "Yoklamaya git",
-          )
-    }`,
-};
-function render(message = "", error = false, focusHeading = false) {
+          .join("")}</nav>`
+  }
+  ${section}`;
+}
+function render(focus = false) {
+  document
+    .querySelectorAll(".mast [data-route]")
+    .forEach((a) =>
+      a.dataset.route === route
+        ? a.setAttribute("aria-current", "page")
+        : a.removeAttribute("aria-current"),
+    );
+  root.classList.toggle("single", true);
+  const title = {
+    landing: "Açık örnek ilanlar",
+    candidate: "Aday girişi",
+    manager: "Tesis yönetimi",
+  }[route];
+  document.title = title + " · Concorde Bafra demosu";
+  root.innerHTML = state
+    ? `<section class="stage" aria-labelledby="stage-heading">${route === "landing" ? publicLanding() : route === "candidate" ? candidate() : management()}
+  <div class="demo-reset"><button class="btn alt" type="button" data-action="reset">Örnek odayı sıfırla</button></div>
+ </section>`
+    : `<section class="stage">${heading("Demo yüklenemedi", "Oturum verisine ulaşılamadı. Biraz sonra yeniden deneyin.")}${announce()}${button("retry", "Yeniden dene")}</section>`;
+  if (focus) root.querySelector("#stage-heading")?.focus();
+}
+function navigate(id, hash = "", replace = false) {
+  route = id;
+  pane = "overview";
+  err = "";
+  message = "";
+  if (!receipt.login) receipt = {};
+  wanted = Number(/^#ilan-(\d+)$/.exec(hash)?.[1]) || null;
+  history[replace ? "replaceState" : "pushState"](null, "", paths[id] + hash);
+  render(true);
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+window.addEventListener("popstate", () =>
+  navigate(format(location.pathname), location.hash, true),
+);
+async function initial() {
+  try {
+    const result = await fetch("/concorde-demo-api/state", {
+      cache: "no-store",
+    });
+    if (!result.ok) throw Error("Demo hizmetine ulaşılamadı.");
+    state = await result.json();
+    err = "";
+  } catch (e) {
+    err = e.message;
+  }
+  wanted = Number(/^#ilan-(\d+)$/.exec(location.hash)?.[1]) || null;
+  render();
+}
+async function run(action, inputs = {}) {
+  if (busy || !state) return;
+  busy = true;
+  err = "";
+  message = "";
   const active = document.activeElement;
-  const previous =
-    active instanceof HTMLElement && active.dataset.action
-      ? { action: active.dataset.action, id: active.dataset.id }
+  root
+    .querySelectorAll("button,input,select")
+    .forEach((control) => (control.disabled = true));
+  root.setAttribute("aria-busy", "true");
+  try {
+    const response = await fetch("/concorde-demo-api/action", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-LiveStaff-Demo": "1" },
+      body: JSON.stringify({ action, sequence: state.sequence, ...inputs }),
+      signal: AbortSignal.timeout(10000),
+    });
+    const data = await response.json();
+    if (!response.ok) throw Error(data.message || "Örnek işlem kaydedilemedi.");
+    state = data;
+    receipt = data.receipt ?? {};
+    if (action === "reset" || action === "in" || action === "out")
+      copiedCode = "";
+    if (action === "managerLogin" || action === "reset") pane = "overview";
+    if (action === "reset") wanted = null;
+    message = data.receipt?.duplicate
+      ? "Bu işlem daha önce kaydedildi."
+      : action === "logout"
+        ? "Örnek oturum kapatıldı."
+        : "Örnek işlem sunucu tarafından kaydedildi.";
+  } catch (e) {
+    err =
+      e.name === "TimeoutError"
+        ? "Sunucu onayı alınamadı. Sayfayı yenileyip örnek durumu kontrol edin."
+        : e.message;
+  } finally {
+    root.removeAttribute("aria-busy");
+    busy = false;
+    render(!err);
+    if (err && active instanceof HTMLButtonElement && active.dataset.action)
+      [...root.querySelectorAll("button")]
+        .find(
+          (button) =>
+            button.dataset.action === active.dataset.action &&
+            button.dataset.id === active.dataset.id,
+        )
+        ?.focus();
+  }
+}
+document.addEventListener("click", (event) => {
+  const target =
+    event.target instanceof Element
+      ? event.target.closest("[data-route],[data-action],[data-pane]")
       : null;
-  root.innerHTML = `<aside class="rail"><p class="card-kicker">ÇALIŞMA ALANI</p><nav aria-label="Demo bölümleri">
-    ${views.map(([id, title], i) => `<button type="button" data-action="${id}"${view === id ? ' aria-current="page"' : ""}><span class="index" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>${title}</button>`).join("")}</nav></aside>
-    <section class="stage" aria-labelledby="stage-heading"><div class="stage-head"><div><p class="card-kicker">LIVE STAFF · ÜRÜN TURU</p><h2 tabindex="-1" id="stage-heading">${head()}</h2></div>${btn("reset", "Demoyu sıfırla", null, true)}</div>
-    <p id="feedback" aria-live="${error ? "assertive" : "polite"}" data-error="${error}"></p>${snippets[view]()}</section>`;
-  const previousControl = previous
-    ? [...root.querySelectorAll("button[data-action]")].find(
-        (item) =>
-          item.dataset.action === previous.action &&
-          item.dataset.id === previous.id,
-      )
-    : null;
-  if (focusHeading || (previous && !previousControl))
-    root.querySelector("#stage-heading").focus();
-  else if (previousControl) previousControl.focus();
-  root.querySelector("#feedback").textContent = message;
-}
-function feedback(message) {
-  const node = root.querySelector("#feedback");
-  node.dataset.error = "true";
-  node.setAttribute("aria-live", "assertive");
-  node.textContent = message;
-}
-const transitions = {
-  apply: [0, "Örnek başvuru alındı. İK ekranından teklif verebilirsin."],
-  offer: [1, "Teklif gönderildi. Aday görünümünden kabul edebilirsin."],
-  accept: [2, "Örnek vardiya kabul edildi; yoklama açıldı."],
-  calculate: [5, "Örnek bordro hesaplandı. Ödeme yapılmadı."],
-};
-root.addEventListener("click", (event) => {
-  const control =
-    event.target instanceof Element &&
-    event.target.closest("button[data-action]");
-  if (!control) return;
-  const { action, id } = control.dataset;
-  if (views.some(([key]) => key === action)) {
-    view = action;
-    render("", false, true);
+  if (!target) return;
+  if (target.dataset.route) {
+    if (
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    )
+      return;
+    event.preventDefault();
+    const id = target.dataset.wanted;
+    navigate(target.dataset.route, id ? "#ilan-" + id : "");
     return;
   }
-  if (action === "reset") {
-    jobs = seed();
-    view = "overview";
-    render("Demo başlangıç durumuna döndü.", false, true);
+  if (target.dataset.pane) {
+    pane = target.dataset.pane;
+    receipt = {};
+    err = "";
+    message = "";
+    render(true);
     return;
   }
-  if (!Object.hasOwn(transitions, action)) return;
-  const job = jobs.find((item) => item.id === Number(id));
-  const [from, success] = transitions[action];
-  if (!job || job.phase !== from) return;
-  job.phase++;
-  render(success, false, true);
+  const { action, id } = target.dataset;
+  if (action === "retry") {
+    void initial();
+    return;
+  }
+  if (action === "copyCode") {
+    copiedCode = receipt.code;
+    message =
+      "Kod aday alanındaki yoklama formuna taşındı. Aday hesabıyla giriş yapın.";
+    render(true);
+    return;
+  }
+  if (action === "hrLogin" || action === "gateLogin") {
+    const [login, code] = info[action === "hrLogin" ? "hr" : "gate"];
+    void run("managerLogin", { login, code });
+    return;
+  }
+  if (action === "issue1" || action === "issue2") {
+    void run("issue", { id: Number(id), station: Number(action.slice(-1)) });
+    return;
+  }
+  if (
+    action === "reset" &&
+    !confirm("Bu tarayıcıdaki örnek hesap ve vardiya işlemleri silinsin mi?")
+  )
+    return;
+  void run(action, id ? { id: Number(id) } : {});
 });
 root.addEventListener("submit", (event) => {
-  event.preventDefault();
   const form = event.target;
-  if (!(form instanceof HTMLFormElement)) return;
-  const data = new FormData(form);
-  if (form.id === "publish") {
-    const role = Number(data.get("role")),
-      slot = Number(data.get("slot")),
-      seats = Number(data.get("seats"));
-    if (
-      !Number.isInteger(role) ||
-      !roles[role] ||
-      !Number.isInteger(slot) ||
-      !slots[slot] ||
-      ![1, 2, 3, 4, 5, 6, 8, 10].includes(seats) ||
-      jobs.length >= 12
-    ) {
-      feedback("İlan seçeneklerini kontrol et.");
-      return;
-    }
-    jobs = [
-      {
-        id: Math.max(...jobs.map((j) => j.id)) + 1,
-        role,
-        slot,
-        seats,
-        phase: 0,
-      },
-      ...jobs,
-    ];
-    render("İlan bu demoda yayımlandı. Aday görünümünde hazır.", false, true);
+  if (!(form instanceof HTMLFormElement) || !form.dataset.form) return;
+  event.preventDefault();
+  const kind = form.dataset.form,
+    data = new FormData(form);
+  if (kind === "search") {
+    filtering = String(data.get("query") ?? "")
+      .trim()
+      .toLocaleLowerCase("tr");
+    render(true);
     return;
   }
-  const job = jobs.find((item) => item.id === Number(form.dataset.gate));
-  if (!job || ![3, 4].includes(job.phase)) return;
-  if (String(data.get("code")).trim().toUpperCase() !== gateCode(job)) {
-    feedback("Örnek kod eşleşmedi. Ekrandaki kodu yaz.");
-    form.querySelector("input").focus();
+  if (kind === "publish") {
+    void run(kind, {
+      role: Number(data.get("role")),
+      slot: Number(data.get("slot")),
+      seats: Number(data.get("seats")),
+    });
     return;
   }
-  job.phase++;
-  render(
-    job.phase === 4
-      ? "Örnek giriş kaydedildi."
-      : "Örnek çıkış kaydedildi; bordro örneği hazır.",
-    false,
-    true,
-  );
+  if (kind === "in" || kind === "out") {
+    void run(kind, {
+      id: Number(form.dataset.id),
+      code: String(data.get("code") ?? "").trim(),
+    });
+    return;
+  }
+  void run(kind, {
+    login: String(data.get("login") ?? "").trim(),
+    code: String(data.get("code") ?? "").trim(),
+  });
 });
-render();
+void initial();

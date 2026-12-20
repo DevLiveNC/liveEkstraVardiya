@@ -58,6 +58,7 @@ import {
   type Row,
 } from "./core.ts";
 import { lockPreview } from "./preview.ts";
+import { concordeDemo } from "./concorde-demo.ts";
 import { workforce, tick } from "./work.ts";
 import { kiosk, attendance } from "./attendance.ts";
 import { finance, csv, compute } from "./finance.ts";
@@ -301,6 +302,10 @@ export function application(clock = Date.now) {
       strictTransportSecurity: settings.preview ? { maxAge: 86400 } : false,
     }),
   );
+  if (!settings.preview)
+    app.all("/concorde-demo-api/:operation", (req, res) =>
+      concordeDemo(req, res, req.params.operation),
+    );
   app.use(
     "/api",
     (req, res, next) => {
@@ -658,6 +663,11 @@ export function application(clock = Date.now) {
     else res.json(result);
   });
   if (!settings.preview) {
+    const publicRoutes = ["/concorde-demo/aday", "/concorde-demo/yonetim"];
+    if (process.env.CONCORDE_PUBLIC_ROOT === "1") publicRoutes.push("/");
+    app.get(publicRoutes, (_req, res) =>
+      res.sendFile(resolve("dist/concorde-demo/index.html")),
+    );
     app.use(express.static("dist"));
     app.get("/{*path}", (req, res) => res.sendFile(resolve("dist/index.html")));
   } else

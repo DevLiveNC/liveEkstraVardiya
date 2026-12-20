@@ -331,8 +331,11 @@ function App() {
   if (!ctx && !access.preview && pathname === "/parola")
     return <ResetPassword />;
   if (!ctx)
-    return publicPath(pathname) ? (
-      <Landing path={pathname} preview={access.preview} />
+    return publicPath(pathname) || pathname === "/pilot" ? (
+      <Landing
+        path={pathname === "/pilot" ? "/" : pathname}
+        preview={access.preview}
+      />
     ) : (
       <Login onLogin={load} preview={access.preview} />
     );

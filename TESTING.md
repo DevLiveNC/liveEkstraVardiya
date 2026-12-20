@@ -19,4 +19,4 @@ Tüm DB testleri ayrı PostgreSQL 17 şemaları ve sentetik hesapla çalışır.
 
 ## Concorde Bafra tarayıcı demosu
 
-`DEMO_BASE_URL=http://127.0.0.1:4097 CHROMIUM_PATH=/usr/bin/chromium node tests/concorde-demo-browser.mjs`: 320 ve 1280 px; ilan–başvuru–teklif–kabul–yoklama–bordro, yanlış yoklama kodu, reset ve API izolasyonu. Adres Vercel üretim alan adıyla tekrarlanabilir; özel pilot verisi gerekmez.
+Önce `npm run build:vercel`. Sonra `CHROMIUM_PATH=/usr/bin/chromium node tests/concorde-demo-browser.mjs`: 320 ve 1280 px; kamuya açık ilanlar, örnek aday–başvuru–teklif–kabul, iki kapı istasyonu, örnek bordro, ayrı ziyaretçi odası, kötü istekler ve reset. Gerçek Vercel adresi için `DEMO_BASE_URL` verilebilir. [Detaylar](CONCORDE-PUBLIC-DEMO.md).
