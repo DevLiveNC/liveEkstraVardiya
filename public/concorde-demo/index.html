@@ -8,26 +8,202 @@
     <title>Concorde Bafra · liveStaff ürün demosu</title>
     <link rel="icon" href="/mark.svg" />
     <link rel="stylesheet" href="/concorde-demo/demo.css" />
+    <link rel="stylesheet" href="/concorde-demo/landing.css" />
+    <link rel="stylesheet" href="/concorde-demo/landing-editorial.css" />
+    <link rel="stylesheet" href="/concorde-demo/landing-process.css" />
     <script type="module" src="/concorde-demo/demo.js"></script>
   </head>
-  <body>
+  <body class="landing-shell">
     <a class="skip" href="#workspace">İçeriğe geç</a>
     <header class="mast">
-      <a class="brand" href="/concorde-demo/" data-route="landing"
-        >live<span>Staff</span></a
+      <a
+        class="brand"
+        href="/concorde-demo/"
+        data-route="landing"
+        aria-label="liveStaff ana sayfa"
       >
-      <nav aria-label="Demo alanları">
-        <a class="back" href="/concorde-demo/" data-route="landing">İlanlar</a>
+        <svg
+          data-landing
+          aria-hidden="true"
+          viewBox="0 0 32 32"
+          width="30"
+          height="30"
+        >
+          <rect width="32" height="32" rx="9" fill="currentColor" />
+          <path
+            d="M8 16h6l3-7v14l3-7h4"
+            fill="none"
+            stroke="#fff"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          /></svg
+        >live<span>Staff</span>
+      </a>
+      <nav class="ls-nav-jump" data-landing aria-label="Ana sayfa bölümleri">
+        <a href="#ilanlar">Açık ilanlar</a><a href="#is-alanlari">İş alanları</a
+        ><a href="#isleyis">Nasıl çalışır?</a>
+      </nav>
+      <nav class="ls-account" aria-label="Demo alanları">
+        <a class="back" data-inner href="/concorde-demo/" data-route="landing"
+          >İlanlar</a
+        >
         <a class="back" href="/concorde-demo/aday/" data-route="candidate"
           >Aday girişi</a
         >
-        <a class="back" href="/concorde-demo/yonetim/" data-route="manager"
+        <a
+          class="back ls-panel-link"
+          href="/concorde-demo/yonetim/"
+          data-route="manager"
           >Tesis paneli</a
         >
       </nav>
     </header>
     <main>
-      <section class="intro" aria-labelledby="demo-title">
+      <svg
+        class="ls-shape-defs"
+        xmlns="http://www.w3.org/2000/svg"
+        width="0"
+        height="0"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <defs>
+          <clipPath id="ls-left-wedge" clipPathUnits="objectBoundingBox">
+            <path
+              d="M.113 .029 C.32 .007 .67 .012 .864 .038 C.944 .051 .982 .097 .979 .17 C.972 .354 .895 .554 .796 .698 C.667 .887 .464 .974 .207 .982 C.064 .988 .014 .969 .013 .873 L.013 .164 C.013 .082 .043 .039 .113 .029Z"
+            />
+          </clipPath>
+          <clipPath id="ls-bridge-wedge" clipPathUnits="objectBoundingBox">
+            <path
+              d="M.045 .104 C.197 .065 .354 .027 .529 .032 C.726 .037 .89 .075 .952 .119 Q.995 .159 .995 .5 L.992 .673 Q.988 .928 .956 .954 C.737 .989 .277 .987 .045 .967 Q.005 .955 .005 .665 L.008 .398 Q.013 .149 .045 .104Z"
+            />
+          </clipPath>
+          <clipPath id="ls-middle-sweep" clipPathUnits="objectBoundingBox">
+            <path d="M.039 .804 C.096 .75 .14 .71 .173 .679 C.217 .638 .253 .579 .28 .527 C.316 .458 .346 .398 .372 .347 C.397 .298 .413 .257 .428 .214 C.453 .148 .465 .067 .487 .024 C.496 .006 .508 .008 .522 .025 C.548 .058 .564 .076 .579 .096 C.609 .135 .63 .184 .651 .23 C.672 .273 .697 .278 .715 .3 C.758 .355 .797 .449 .823 .501 C.855 .567 .88 .613 .903 .638 C.931 .671 .95 .716 .966 .759 C.994 .83 .998 .9 .963 .945 C.936 .98 .871 .993 .798 .993 L.205 .993 C.109 .991 .054 .978 .029 .934 C.008 .897 .017 .83 .039 .804Z" />
+          </clipPath>
+          <clipPath id="ls-picture-wedge" clipPathUnits="objectBoundingBox">
+            <path
+              d="M.087 .027 C.266 .021 .75 .027 .921 .027 C.973 .027 .996 .051 .982 .116 L.879 .849 C.867 .931 .844 .968 .788 .966 C.689 .962 .579 .897 .471 .804 C.316 .671 .186 .454 .064 .237 C-.017 .096 .014 .033 .087 .027Z"
+            />
+          </clipPath>
+        </defs>
+      </svg>
+      <section class="ls-hero" data-landing aria-labelledby="landing-title">
+        <div class="ls-copy-plane" aria-hidden="true"></div>
+        <div class="ls-hero-copy">
+          <h1 id="landing-title">
+            Otel vardiyaları.<br />
+            Tek yerde.
+          </h1>
+          <p class="ls-hero-lede">
+            Açık vardiyaları görün, uygun ilana başvurun. Otel ekipleri ilan,
+            teklif ve yoklamayı aynı akışta yönetsin.
+          </p>
+          <div class="ls-hero-actions">
+            <a class="ls-action ls-action-primary" href="#ilanlar"
+              >İlanlara göz at
+              <svg
+                aria-hidden="true"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  d="M4 12h15m-6-6 6 6-6 6"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                /></svg
+            ></a>
+            <a
+              class="ls-action ls-action-secondary"
+              href="/concorde-demo/yonetim/"
+              data-route="manager"
+              >Tesis panelini keşfet</a
+            >
+          </div>
+          <p class="ls-caption">
+            Bağımsız ürün demosu. Concorde Bafra senaryosu temsilidir; gerçek
+            işe alım değildir.
+          </p>
+        </div>
+        <figure class="ls-hero-visual">
+          <img
+            src="/concorde-demo/landing-livestaff.webp"
+            width="1400"
+            height="1050"
+            fetchpriority="high"
+            decoding="async"
+            alt="Bafra kıyısından esinlenen bir otel lobisinde vardiya ekibini anlatan illüstrasyon"
+          />
+        </figure>
+        <section class="ls-quick" data-quick-shifts hidden aria-labelledby="quick-shifts-heading">
+          <div class="ls-quick-art" aria-hidden="true"></div>
+          <div class="ls-quick-content">
+            <h2 id="quick-shifts-heading">Çalışma alanını seç</h2>
+            <div class="ls-quick-roles" role="group" aria-label="Örnek vardiyaları alana göre aç">
+              <button type="button" data-role-filter="0" data-filter-scroll="yes">Servis</button>
+              <button type="button" data-role-filter="1" data-filter-scroll="yes">Mutfak</button>
+              <button type="button" data-role-filter="2" data-filter-scroll="yes">Kat hizmetleri</button>
+            </div>
+          </div>
+        </section>
+        <section class="ls-facilities" aria-labelledby="facilities-heading">
+          <div class="ls-facilities-label">
+            <h2 id="facilities-heading">KKTC otel seçkisi</h2>
+            <p>
+              Logolar örnek tesisleri gösterir; iş ortaklığı veya açık ilan
+              anlamına gelmez.
+            </p>
+          </div>
+          <ul aria-label="Örnek tesis markaları">
+            <li class="ls-facility ls-merit">
+              <img
+                src="/concorde-demo/marks/merit.webp"
+                alt="Merit"
+                loading="lazy"
+                decoding="async"
+              />
+            </li>
+            <li class="ls-facility ls-chamada">
+              <img
+                src="/concorde-demo/marks/chamada.webp"
+                alt="Chamada"
+                loading="lazy"
+                decoding="async"
+              />
+            </li>
+            <li class="ls-facility ls-concorde">
+              <img
+                src="/concorde-demo/marks/concorde.webp"
+                alt="Concorde"
+                loading="lazy"
+                decoding="async"
+              />
+            </li>
+            <li class="ls-facility ls-elexus">
+              <img
+                src="/concorde-demo/marks/elexus.webp"
+                alt="Elexus"
+                loading="lazy"
+                decoding="async"
+              />
+            </li>
+            <li class="ls-facility ls-limak">
+              <img
+                src="/concorde-demo/marks/limak.webp"
+                alt="Limak Cyprus Deluxe"
+                loading="lazy"
+                decoding="async"
+              />
+            </li>
+          </ul>
+        </section>
+      </section>
+      <section class="intro" data-inner hidden aria-labelledby="demo-title">
         <div class="intro-copy">
           <p class="eyebrow"><span></span> ANAHTARSIZ ÜRÜN DEMOSU</p>
           <h1 id="demo-title">Concorde Bafra</h1>
@@ -56,8 +232,28 @@
       </div>
     </main>
     <footer>
-      liveStaff · Örnek oturum iki saat geçerlidir ve bu tarayıcıya aittir.
-      <a href="/giris">Korumalı pilot girişi</a>
+      <div data-landing class="ls-footer">
+        <div>
+          <a class="brand" href="/concorde-demo/" data-route="landing"
+            >live<span>Staff</span></a
+          >
+          <p>Konaklama ve etkinlik vardiyaları için ürün demosu.</p>
+        </div>
+        <nav aria-label="Diğer demo bağlantıları">
+          <a href="/concorde-demo/aday/" data-route="candidate">Aday girişi</a
+          ><a href="/concorde-demo/yonetim/" data-route="manager"
+            >Tesis paneli</a
+          ><a href="/giris">Korumalı pilot girişi</a>
+        </nav>
+        <small
+          >Concorde Bafra senaryosu temsili ve bağımsızdır. Gerçek başvuru
+          alınmaz.</small
+        >
+      </div>
+      <div data-inner hidden>
+        liveStaff · Örnek oturum iki saat geçerlidir ve bu tarayıcıya aittir.
+        <a href="/giris">Korumalı pilot girişi</a>
+      </div>
     </footer>
   </body>
 </html>

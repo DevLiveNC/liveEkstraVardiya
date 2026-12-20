@@ -6,7 +6,7 @@ import console from "node:console";
 import { URL } from "node:url";
 import { randomBytes } from "node:crypto";
 import { createServer } from "node:http";
-import { readFile } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { chromium } from "playwright";
 
@@ -48,6 +48,7 @@ if (!origin) {
     css: "text/css; charset=utf-8",
     js: "application/javascript; charset=utf-8",
     svg: "image/svg+xml",
+    webp: "image/webp",
   };
   server = createServer(async (req, res) => {
     for (const [key, value] of Object.entries(headers))
@@ -220,15 +221,49 @@ try {
     args: ["--no-sandbox"],
   });
   try {
-    for (const width of [320, 1280]) {
+    const staticPage = await browser.newPage({ javaScriptEnabled: false });
+    await staticPage.goto(origin + "/");
+    await staticPage
+      .getByRole("heading", { name: /Otel vardiyaları/ })
+      .waitFor();
+    assert.equal(
+      await staticPage
+        .getByRole("link", { name: "İlanlara göz at" })
+        .getAttribute("href"),
+      "#ilanlar",
+    );
+    await staticPage.close();
+    for (const width of (process.env.DEMO_WIDTHS ?? "320,1280")
+      .split(",")
+      .map(Number)) {
       const page = await browser.newPage({
         viewport: { width, height: 900 },
         serviceWorkers: "block",
+        reducedMotion: width === 320 ? "reduce" : "no-preference",
+      });
+      await page.addInitScript(() => {
+        globalThis.__landingFrames = [];
+        const started = globalThis.performance.now();
+        const sample = () => {
+          const hero = document.querySelector(".ls-hero");
+          const picture = hero?.querySelector(".ls-hero-visual");
+          if (hero?.dataset.motion === "playing" && picture) {
+            const transform = globalThis.getComputedStyle(picture).transform;
+            if (transform !== "none")
+              globalThis.__landingFrames.push(transform);
+          }
+          if (globalThis.performance.now() - started < 2500)
+            globalThis.requestAnimationFrame(sample);
+        };
+        globalThis.requestAnimationFrame(sample);
       });
       const observer = [];
+      const motionRequests = [];
       page.on("pageerror", (error) => observer.push(error.message));
       page.on("request", (r) => {
         const target = new URL(r.url());
+        if (target.pathname.endsWith("/landing-motion.js"))
+          motionRequests.push(target.pathname);
         if (target.origin !== origin || target.pathname.startsWith("/api/"))
           observer.push(r.url());
       });
@@ -252,10 +287,112 @@ try {
       assert.equal(start.status(), 200);
       await heading("Açık vardiya ilanları").waitFor();
       await heading("Banket servis görevlisi").waitFor();
+      await page.locator("#landing-title").waitFor();
+      assert.equal(await page.locator(".ls-hero .ls-facilities").count(), 1);
+      const surfaces = page.locator(
+        ".ls-copy-plane, .ls-hero-visual, .ls-facilities",
+      );
+      assert.equal(await surfaces.count(), 3);
+      assert.match(
+        await page.locator("#landing-title").innerText(),
+        /Otel vardiyaları/,
+      );
+      const artwork = page.getByRole("img", {
+        name: /Bafra kıyısından esinlenen/,
+      });
+      await artwork.waitFor();
+      assert.equal(await artwork.evaluate((img) => img.naturalWidth), 1400);
       assert.equal(await page.getByLabel("Önizleme anahtarı").count(), 0);
+      const marks = page.locator(".ls-facilities img");
+      assert.equal(await marks.count(), 5);
+      await marks.last().scrollIntoViewIfNeeded();
+      for (const mark of await marks.all()) {
+        await mark.evaluate((img) => img.decode());
+        assert.ok(await mark.evaluate((img) => img.naturalWidth > 0));
+      }
+      await page.evaluate(() => globalThis.scrollTo(0, 0));
+      if (width !== 320) {
+        const response = await page.request.get(
+          origin + "/concorde-demo/landing-motion.js",
+        );
+        assert.ok(response.ok());
+        assert.match(response.headers()["content-type"], /javascript/);
+        assert.ok((await response.body()).length < 100_000);
+        await page.waitForFunction(() =>
+          document.getAnimations().every((a) => a.playState !== "running"),
+        );
+        await page.locator('.ls-hero[data-motion="played"]').waitFor();
+        assert.ok(
+          await page.evaluate(
+            () => new Set(globalThis.__landingFrames).size >= 2,
+          ),
+        );
+        assert.equal(motionRequests.length, 1);
+      } else {
+        assert.equal(
+          await page.evaluate(() => globalThis.__landingFrames.length),
+          0,
+        );
+        assert.equal(motionRequests.length, 0);
+        assert.equal(
+          await page.locator(".ls-hero").getAttribute("data-motion"),
+          null,
+        );
+      }
+      await checks();
+      if (process.env.DEMO_SCREENSHOTS) {
+        await mkdir(process.env.DEMO_SCREENSHOTS, { recursive: true });
+        await page.screenshot({
+          path:
+            process.env.DEMO_SCREENSHOTS +
+            "/livestaff-landing-" +
+            width +
+            ".png",
+          fullPage: true,
+        });
+      }
+      const search = page.getByRole("search", { name: "Örnek vardiyada ara" });
+      await search
+        .getByRole("searchbox", { name: "Göreve göre ara" })
+        .fill("MUTFAK");
+      await search.getByRole("button", { name: "İlanları ara" }).click();
+      await heading("Mutfak destek görevlisi").waitFor();
+      assert.equal(await heading("Banket servis görevlisi").count(), 0);
+      await page.getByRole("button", { name: /Etkinlik ekibi Sahne/ }).click();
+      await page
+        .getByText("Bu seçimle eşleşen örnek ilan yok.", { exact: true })
+        .waitFor();
+      assert.equal(
+        await page
+          .getByRole("group", { name: "Vardiya alanı" })
+          .getByRole("button", { name: "Etkinlik ekibi", exact: true })
+          .getAttribute("aria-pressed"),
+        "true",
+      );
+      await btn("Filtreleri temizle").click();
+      await heading("Banket servis görevlisi").waitFor();
+      await heading("Mutfak destek görevlisi").waitFor();
+      await btn("Tesis akışı").focus();
+      await page.keyboard.press("Enter");
+      assert.equal(
+        await btn("Tesis akışı").evaluate(
+          (el) => document.activeElement === el,
+        ),
+        true,
+      );
+      await page.getByText("Başvuruyu değerlendir", { exact: true }).waitFor();
+      assert.match(
+        await link("Tesis yönetimine git").getAttribute("href"),
+        /yonetim/,
+      );
+      await btn("Aday akışı").click();
+      await page.getByText("Örnek hesapla başvur", { exact: true }).waitFor();
+      assert.match(await link("Aday hesabını aç").getAttribute("href"), /aday/);
       await checks();
       await link("Tesis paneli").click();
       await heading("Tesis yönetimi girişi").waitFor();
+      assert.equal(await page.locator("#landing-title").isVisible(), false);
+      assert.equal(await page.locator("#demo-title").isVisible(), true);
       await btn("İK hesabını kullan").click();
       await heading("Genel bakış").waitFor();
       await btn("İlan yönetimi").click();

@@ -1,3 +1,4 @@
+import { landingView } from "./landing-view.js";
 const root = document.querySelector("#workspace");
 const paths = {
   landing: "/concorde-demo/",
@@ -117,16 +118,6 @@ const profile = () =>
       .join("")}</div>
     <div class="actions"><button type="submit" class="btn">Örnek profili kaydet</button></div></form>`;
 const curr = () => state.jobs.filter((r) => !r.closed);
-function publicLanding() {
-  const list = curr().filter(
-    (j) =>
-      !filtering || roles[j.role].toLocaleLowerCase("tr").includes(filtering),
-  );
-  return `${heading("Açık vardiya ilanları", "İlanlara giriş yapmadan bakabilirsiniz. Başvuru, yalnız örnek aday hesabınızla açılır.")}${announce()}
- ${actions(links("candidate", "Aday hesabını aç", true), links("manager", "Tesis yönetimine git"))}
- <form class="search" data-form="search"><label>Göreve göre ara<input type="search" name="query" maxlength="60" value="${escape(filtering)}" placeholder="Örn. banket veya mutfak"></label><button class="btn alt" type="submit">İlanları ara</button></form>
- ${cards(list, (j) => actions(`<a class="btn alt" href="${paths.candidate}#ilan-${j.id}" data-route="candidate" data-wanted="${j.id}">İlanı incele ve başvur</a>`))}`;
-}
 function candidateLogin() {
   return `${heading("Aday girişi", "Bu tarayıcı için örnek aday hesabı oluşturun veya mevcut örnek hesapla giriş yapın.")}${announce()}
  ${!state.registered ? actions(button("register", "Örnek aday hesabı oluştur")) : ""}
@@ -242,7 +233,39 @@ function management() {
   }
   ${section}`;
 }
+let filterRole = "",
+  filterSlot = "",
+  sortOrder = "shift",
+  flow = "candidate",
+  flowStep = 0;
+let landingMotionPending = false;
+function syncShell() {
+  const landing = route === "landing";
+  document.body.classList.toggle("landing-shell", landing);
+  document.querySelectorAll("[data-landing]").forEach((node) => {
+    node.hidden = !landing;
+  });
+  document.querySelectorAll("[data-inner]").forEach((node) => {
+    node.hidden = landing;
+  });
+  if (
+    landing &&
+    !landingMotionPending &&
+    !matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    landingMotionPending = true;
+    void import("./landing-motion.js")
+      .then(({ startLandingMotion }) => startLandingMotion())
+      .catch(() => {
+        // A missing cosmetic bundle must not break browsing or role navigation.
+        document
+          .querySelector(".ls-hero")
+          ?.setAttribute("data-motion", "unavailable");
+      });
+  }
+}
 function render(focus = false) {
+  syncShell();
   document
     .querySelectorAll(".mast [data-route]")
     .forEach((a) =>
@@ -257,11 +280,31 @@ function render(focus = false) {
     manager: "Tesis yönetimi",
   }[route];
   document.title = title + " · Concorde Bafra demosu";
-  root.innerHTML = state
-    ? `<section class="stage" aria-labelledby="stage-heading">${route === "landing" ? publicLanding() : route === "candidate" ? candidate() : management()}
+  root.innerHTML =
+    state && route === "landing"
+      ? landingView({
+          jobs: curr(),
+          filtering,
+          filterRole,
+          filterSlot,
+          sortOrder,
+          flow,
+          flowStep,
+          roles,
+          slots,
+          rates,
+          lira,
+          paths,
+          escape,
+          notice: announce(),
+        })
+      : state
+        ? `<section class="stage" aria-labelledby="stage-heading">${route === "candidate" ? candidate() : management()}
   <div class="demo-reset"><button class="btn alt" type="button" data-action="reset">Örnek odayı sıfırla</button></div>
  </section>`
-    : `<section class="stage">${heading("Demo yüklenemedi", "Oturum verisine ulaşılamadı. Biraz sonra yeniden deneyin.")}${announce()}${button("retry", "Yeniden dene")}</section>`;
+        : `<section class="stage">${heading("Demo yüklenemedi", "Oturum verisine ulaşılamadı. Biraz sonra yeniden deneyin.")}${announce()}${button("retry", "Yeniden dene")}</section>`;
+  const quickShifts = document.querySelector("[data-quick-shifts]");
+  if (quickShifts) quickShifts.hidden = !state || route !== "landing";
   if (focus) root.querySelector("#stage-heading")?.focus();
 }
 function navigate(id, hash = "", replace = false) {
@@ -344,7 +387,9 @@ async function run(action, inputs = {}) {
 document.addEventListener("click", (event) => {
   const target =
     event.target instanceof Element
-      ? event.target.closest("[data-route],[data-action],[data-pane]")
+      ? event.target.closest(
+          "[data-route],[data-action],[data-pane],[data-role-filter],[data-flow],[data-flow-step]",
+        )
       : null;
   if (!target) return;
   if (target.dataset.route) {
@@ -361,6 +406,32 @@ document.addEventListener("click", (event) => {
     navigate(target.dataset.route, id ? "#ilan-" + id : "");
     return;
   }
+  if (target.dataset.roleFilter !== undefined) {
+    filterRole = target.dataset.roleFilter;
+    if (target.dataset.filterScroll === "yes") {
+      filtering = "";
+      filterSlot = "";
+    }
+    render(true);
+    return;
+  }
+  if (target.dataset.flowStep !== undefined) {
+    const step = Number(target.dataset.flowStep);
+    if (!Number.isInteger(step) || step < 0 || step > 2) return;
+    flowStep = step;
+    render();
+    root.querySelector('[data-flow-step="' + step + '"]')?.focus({ preventScroll: true });
+    return;
+  }
+  if (target.dataset.flow) {
+    flow = target.dataset.flow;
+    flowStep = 0;
+    render();
+    root
+      .querySelector('[data-flow="' + flow + '"]')
+      ?.focus({ preventScroll: true });
+    return;
+  }
   if (target.dataset.pane) {
     pane = target.dataset.pane;
     receipt = {};
@@ -370,6 +441,14 @@ document.addEventListener("click", (event) => {
     return;
   }
   const { action, id } = target.dataset;
+  if (action === "clearFilters") {
+    filtering = "";
+    filterRole = "";
+    filterSlot = "";
+    sortOrder = "shift";
+    render(true);
+    return;
+  }
   if (action === "retry") {
     void initial();
     return;
@@ -404,9 +483,11 @@ root.addEventListener("submit", (event) => {
   const kind = form.dataset.form,
     data = new FormData(form);
   if (kind === "search") {
-    filtering = String(data.get("query") ?? "")
-      .trim()
-      .toLocaleLowerCase("tr");
+    filtering = String(data.get("query") ?? "").trim().slice(0, 60);
+    const slot = String(data.get("slot") ?? "");
+    filterSlot = slots.some((_, i) => String(i) === slot) ? slot : "";
+    const order = data.get("order");
+    sortOrder = order === "pay" || order === "seats" ? order : "shift";
     render(true);
     return;
   }
@@ -438,4 +519,5 @@ root.addEventListener("submit", (event) => {
     code: String(data.get("code") ?? "").trim(),
   });
 });
+syncShell();
 void initial();

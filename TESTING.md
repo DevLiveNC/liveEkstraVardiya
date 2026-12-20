@@ -19,4 +19,46 @@ Tüm DB testleri ayrı PostgreSQL 17 şemaları ve sentetik hesapla çalışır.
 
 ## Concorde Bafra tarayıcı demosu
 
-Önce `npm run build:vercel`. Sonra `CHROMIUM_PATH=/usr/bin/chromium node tests/concorde-demo-browser.mjs`: 320 ve 1280 px; kamuya açık ilanlar, örnek aday–başvuru–teklif–kabul, iki kapı istasyonu, örnek bordro, ayrı ziyaretçi odası, kötü istekler ve reset. Gerçek Vercel adresi için `DEMO_BASE_URL` verilebilir. [Detaylar](CONCORDE-PUBLIC-DEMO.md).
+`DEMO_BASE_URL=http://127.0.0.1:4097 CHROMIUM_PATH=/usr/bin/chromium node tests/concorde-demo-browser.mjs`: 320 ve 1280 px; ilan–başvuru–teklif–kabul–yoklama–bordro, yanlış yoklama kodu, reset ve API izolasyonu. Adres Vercel üretim alan adıyla tekrarlanabilir; özel pilot verisi gerekmez.
+
+## Concorde private acceptance
+
+See [reproducible browser and QR load tests](CONCORDE-STAGING.md#reproduce-the-load-test). Counters cover concurrent duplicate receipts, tenant/role rejection, expiry and logout revocation; no real facility network has been tested.
+
+### Ana sayfa görsel düzenleme
+
+`npm run build:vercel` sonrasında `CHROMIUM_PATH=/path/to/chromium DEMO_WIDTHS=320,390,768,1280,1440 node tests/concorde-demo-browser.mjs`: örnek tesis logoları, azaltılmış hareket ve isteğe bağlı paketin varlığı, klavye ile rol değişimi, arama ve filtreler, örnek aday başvurusu/tesis/QR/bordro. Gerçek başvuru veya bordro yapılmaz. Hareket JS'i dev sunucusunda üretim derlemesi yoksa isteğe bağlı olarak devre dışı kalır.
+
+Vitrin logoları sunucudan yerel WebP olarak gelir ve ortaklık beyanı değildir. Varlık kaynakları: [Merit](https://www.merithotels.com/assets/front/img/logo.png), [Chamada](https://chamadahotels.com/uploads/prestige/1783160976795-Chamada-Prestige-beyaz.png), [Concorde](https://www.concordehotels.com/media/mxlendis/concorde-luxury.png), [Elexus](https://elexushotel.com.tr/assets/images/logo_en.png), [Limak](https://www.limakhotels.com/cyprus). GSAP 3.15.1 ve Framer Motion’un DOM paketi Motion 15.0.3 ayrı derlenir; animasyon paketi ~31.5 KB gzip ve ilk HTML/CSS isteğine eklenmez.
+
+#### Üç yüzeyli ana sayfa
+
+Tarayıcı regresyonu üç yüzey geometrisini, gerçek logoların decode edilmesini, klavye odağı ve rol değişimini, varsayılan hareket modunda GSAP tamamlanma durumunu ve azaltılmış harekette JS hareket isteğinin yokluğunu denetler. Hero hiçbir CSS/JS animasyonu bitene kadar gizlenmez. Vardiya akışları mevcut sentetik demo servisinde çalışır; veritabanı şeması ve üretim verisi değişmez.
+
+### Üç parçalı hero oranları
+
+- 320–1920 px aralığında başlık, logo şeridi, fotoğraf ve klavye odaklarını kontrol edin. Masaüstünde iki başlık satırı ve açık logo şeridi korunmalı; dar ekranda yüzeyler alt alta kalmalı.
+- Doğrulama: izole Chromium’da 320, 390, 768, 930, 931, 1024, 1280, 1440, 1634 ve 1920 px. Başlık iki satır; fotoğraf ve beş logo yükleniyor; yatay taşma yok. 1440 px’de klavye odağı ve Enter ile ilanlara geçiş doğrulandı. İlan durumu sentetiktir; üretim hesabına işlem gönderilmedi.
+
+### Hero panelleri arasında boşluk ve tam genişlikte otel seçkisi
+
+- İzole Chromium’da 320, 390, 768, 930, 931, 1024, 1280, 1440, 1634 ve 1920 px kontrol edildi. Paneller arasında ölçülen en dar boşluk 11 px; seçki hero genişliğini dolduruyor. Başlık iki satır, beş logo ve fotoğraf yükleniyor, yatay taşma veya sayfa hatası yok. 1440 px’de ilan bağlantısının klavye odağı ve Enter davranışı geçti.
+- Görsel kontrol: masaüstü ve 390 px telefon. API sentetik; veritabanı ve üretim sürümü değişmedi.
+
+### Hızlı vardiya keşfi ve ışık katmanları
+
+- Kısayol mevcut ilan filtrelerini kullanır, eski aramayı temizler ve odağı sonuç başlığına taşır. Demo durumu alınamazsa kontroller gösterilmez; mevcut yeniden deneme akışı korunur.
+- İzole Chromium: 320, 390, 620, 740, 768, 930, 931, 1239, 1240, 1280, 1440, 1665 ve 1920 px. Hedef boyutu, CTA açıklığı, tıklama, klavye odağı ve filtreli sonuçlar doğrulandı. 503 için yeniden deneme ekranı görünür ve kısayollar gizli. Test verisi sentetiktir, yazma isteği gönderilmedi.
+
+### Merkezi kıvrımlı yüzey ve ana sayfa ışığı
+
+- 320–1920 px aralığında 13 genişlikte izole Chromium ile ana CTA’ların ve üç çalışma alanı kısayolunun tıklanabilirliği, yatay taşma, klavye filtresi ve 503 davranışı kontrol edildi. Masaüstü ve 390 px telefon görselleri incelendi. API yanıtları sentetiktir, yazma isteği gönderilmedi.
+
+### Merkezi yüzeyin sadeleştirilmesi
+
+- Yalnızca orta yüzey değişti. Dar ve geniş ekranda alt kenar aralığını, başlık ve kısayolları, fotoğraf ve logo kuşağının yerleşimini kontrol edin. Klavyeyle seçilen alanın ilgili örnek ilanı listelediğini doğrulayın.
+
+### Editoryal iş alanları, ilan panosu ve işleyiş
+
+- Dört orijinal temsili fotoğraf/nesne çalışması WebP (toplam 122 KB); iş alanı kartları mevcut ilan filtrelerini açar. İlan panosunda Türkçe karakterden bağımsız, birden çok sözcükle arama; vardiya filtresi; örnek ücret ve kontenjan sıralaması; sıfırlama ve görev bilgisi ekleri kontrol edildi.
+- İzole Chromium: 320, 390, 620, 740, 768, 930, 1024, 1240, 1440, 1665, 1818 ve 1920 px. Kart→ilan, sonuç odağı, boş durum, doğru ilana bağlantı, aday/tesis adımları ve klavye odağı geçti. Görseller yükleniyor; yatay taşma, sayfa hatası veya yazma isteği yok. Sentetik veri kullanıldı, üretim ve saha veritabanı değişmedi.
