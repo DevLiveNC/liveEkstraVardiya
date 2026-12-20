@@ -241,6 +241,22 @@ try {
         serviceWorkers: "block",
         reducedMotion: width === 320 ? "reduce" : "no-preference",
       });
+      await page.addInitScript(() => {
+        globalThis.__landingFrames = [];
+        const started = globalThis.performance.now();
+        const sample = () => {
+          const hero = document.querySelector(".ls-hero");
+          const picture = hero?.querySelector(".ls-hero-visual");
+          if (hero?.dataset.motion === "playing" && picture) {
+            const transform = globalThis.getComputedStyle(picture).transform;
+            if (transform !== "none")
+              globalThis.__landingFrames.push(transform);
+          }
+          if (globalThis.performance.now() - started < 2500)
+            globalThis.requestAnimationFrame(sample);
+        };
+        globalThis.requestAnimationFrame(sample);
+      });
       const observer = [];
       const motionRequests = [];
       page.on("pageerror", (error) => observer.push(error.message));
@@ -272,6 +288,11 @@ try {
       await heading("Açık vardiya ilanları").waitFor();
       await heading("Banket servis görevlisi").waitFor();
       await page.locator("#landing-title").waitFor();
+      assert.equal(await page.locator(".ls-hero .ls-facilities").count(), 1);
+      const surfaces = page.locator(
+        ".ls-copy-plane, .ls-hero-visual, .ls-facilities",
+      );
+      assert.equal(await surfaces.count(), 3);
       assert.match(
         await page.locator("#landing-title").innerText(),
         /Otel vardiyaları/,
@@ -300,9 +321,23 @@ try {
         await page.waitForFunction(() =>
           document.getAnimations().every((a) => a.playState !== "running"),
         );
+        await page.locator('.ls-hero[data-motion="played"]').waitFor();
+        assert.ok(
+          await page.evaluate(
+            () => new Set(globalThis.__landingFrames).size >= 2,
+          ),
+        );
         assert.equal(motionRequests.length, 1);
       } else {
+        assert.equal(
+          await page.evaluate(() => globalThis.__landingFrames.length),
+          0,
+        );
         assert.equal(motionRequests.length, 0);
+        assert.equal(
+          await page.locator(".ls-hero").getAttribute("data-motion"),
+          null,
+        );
       }
       await checks();
       if (process.env.DEMO_SCREENSHOTS) {

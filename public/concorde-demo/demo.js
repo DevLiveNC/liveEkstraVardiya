@@ -235,6 +235,7 @@ function management() {
 }
 let filterRole = "",
   flow = "candidate";
+let landingMotionPending = false;
 function syncShell() {
   const landing = route === "landing";
   document.body.classList.toggle("landing-shell", landing);
@@ -244,6 +245,21 @@ function syncShell() {
   document.querySelectorAll("[data-inner]").forEach((node) => {
     node.hidden = landing;
   });
+  if (
+    landing &&
+    !landingMotionPending &&
+    !matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    landingMotionPending = true;
+    void import("./landing-motion.js")
+      .then(({ startLandingMotion }) => startLandingMotion())
+      .catch(() => {
+        // A missing cosmetic bundle must not break browsing or role navigation.
+        document
+          .querySelector(".ls-hero")
+          ?.setAttribute("data-motion", "unavailable");
+      });
+  }
 }
 function render(focus = false) {
   syncShell();
@@ -479,19 +495,3 @@ root.addEventListener("submit", (event) => {
 });
 syncShell();
 void initial();
-
-// The demo stays fully usable when the optional animation bundle is unavailable.
-if (
-  document.querySelector(".ls-hero:not([hidden])") &&
-  !matchMedia("(prefers-reduced-motion: reduce)").matches
-) {
-  const loadLandingMotion = () =>
-    void import("./landing-motion.js")
-      .then(({ startLandingMotion }) => startLandingMotion())
-      .catch(() => undefined);
-  if ("requestIdleCallback" in window) {
-    window.requestIdleCallback(loadLandingMotion, { timeout: 900 });
-  } else {
-    window.setTimeout(loadLandingMotion, 120);
-  }
-}

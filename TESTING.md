@@ -30,3 +30,7 @@ See [reproducible browser and QR load tests](CONCORDE-STAGING.md#reproduce-the-l
 `npm run build:vercel` sonrasında `CHROMIUM_PATH=/path/to/chromium DEMO_WIDTHS=320,390,768,1280,1440 node tests/concorde-demo-browser.mjs`: örnek tesis logoları, azaltılmış hareket ve isteğe bağlı paketin varlığı, klavye ile rol değişimi, arama ve filtreler, örnek aday başvurusu/tesis/QR/bordro. Gerçek başvuru veya bordro yapılmaz. Hareket JS'i dev sunucusunda üretim derlemesi yoksa isteğe bağlı olarak devre dışı kalır.
 
 Vitrin logoları sunucudan yerel WebP olarak gelir ve ortaklık beyanı değildir. Varlık kaynakları: [Merit](https://www.merithotels.com/assets/front/img/logo.png), [Chamada](https://chamadahotels.com/uploads/prestige/1783160976795-Chamada-Prestige-beyaz.png), [Concorde](https://www.concordehotels.com/media/mxlendis/concorde-luxury.png), [Elexus](https://elexushotel.com.tr/assets/images/logo_en.png), [Limak](https://www.limakhotels.com/cyprus). GSAP 3.15.1 ve Framer Motion’un DOM paketi Motion 15.0.3 ayrı derlenir; animasyon paketi ~31.5 KB gzip ve ilk HTML/CSS isteğine eklenmez.
+
+#### Üç yüzeyli ana sayfa
+
+Tarayıcı regresyonu üç yüzey geometrisini, gerçek logoların decode edilmesini, klavye odağı ve rol değişimini, varsayılan hareket modunda GSAP tamamlanma durumunu ve azaltılmış harekette JS hareket isteğinin yokluğunu denetler. Hero hiçbir CSS/JS animasyonu bitene kadar gizlenmez. Vardiya akışları mevcut sentetik demo servisinde çalışır; veritabanı şeması ve üretim verisi değişmez.

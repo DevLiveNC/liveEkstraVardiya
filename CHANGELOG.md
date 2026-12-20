@@ -22,3 +22,9 @@
 - Temsili vardiya sayfasındaki tekrar eden bant, rozet ve CTA’lar sadeleştirildi; ilan listesi ve aday/tesis adımları düzleştirildi.
 - Resmî kaynak görsellerinden oluşturulan, iş ortaklığı iddiası içermeyen KKTC otel seçkisi eklendi.
 - GSAP başlık hareketi ve Motion DOM odak/fare tepkileri yalnız ana sayfaya, boşta yüklenen yerel pakete alındı.
+
+### liveStaff ana sayfa — üç yüzeyli önizleme
+
+- Çizimden uyarlanan bağımsız metin, otel seçkisi ve fotoğraf yüzeyleri; küçük ekran için kesilmeyen dikey düzen.
+- İşlevsel vardiya arama panosu, görev/saat/kontenjan ayrımı ve aday/tesis adımları.
+- GSAP açılışı artık boşta kalma gecikmesine bağlı değil; görsel hareketi belirginleştirirken metin erişilebilir kaldı. Resmî otel iş ortaklığı iddiası, üretim yayını veya veri değişikliği yoktur.
