@@ -44,3 +44,8 @@ Tarayıcı regresyonu üç yüzey geometrisini, gerçek logoların decode edilme
 
 - İzole Chromium’da 320, 390, 768, 930, 931, 1024, 1280, 1440, 1634 ve 1920 px kontrol edildi. Paneller arasında ölçülen en dar boşluk 11 px; seçki hero genişliğini dolduruyor. Başlık iki satır, beş logo ve fotoğraf yükleniyor, yatay taşma veya sayfa hatası yok. 1440 px’de ilan bağlantısının klavye odağı ve Enter davranışı geçti.
 - Görsel kontrol: masaüstü ve 390 px telefon. API sentetik; veritabanı ve üretim sürümü değişmedi.
+
+### Hızlı vardiya keşfi ve ışık katmanları
+
+- Kısayol mevcut ilan filtrelerini kullanır, eski aramayı temizler ve odağı sonuç başlığına taşır. Demo durumu alınamazsa kontroller gösterilmez; mevcut yeniden deneme akışı korunur.
+- İzole Chromium: 320, 390, 620, 740, 768, 930, 931, 1239, 1240, 1280, 1440, 1665 ve 1920 px. Hedef boyutu, CTA açıklığı, tıklama, klavye odağı ve filtreli sonuçlar doğrulandı. 503 için yeniden deneme ekranı görünür ve kısayollar gizli. Test verisi sentetiktir, yazma isteği gönderilmedi.

@@ -852,11 +852,17 @@
   inset: -0.75rem -0.75rem -1.25rem;
   background:
     linear-gradient(to bottom, transparent 65%, #fffdf9 100%),
-    radial-gradient(ellipse at 82% 18%, #e6f0fa80 0, transparent 42%),
+    radial-gradient(ellipse at 55% 56%, #f4e3bf6b 0, transparent 43%),
+    radial-gradient(ellipse at 82% 18%, #e4effb9c 0, transparent 42%),
     url("/concorde-demo/lobby-light.webp") 50% 46% / cover no-repeat;
   border-radius: 2rem;
   opacity: 0.75;
   pointer-events: none;
+}
+.landing-shell main {
+  background:
+    radial-gradient(ellipse 32rem 18rem at 5% 39%, #edf4fa80, transparent 100%),
+    radial-gradient(ellipse 34rem 20rem at 98% 73%, #f5ebd971, transparent 100%);
 }
 .ls-copy-plane {
   grid-area: 1 / 1;
@@ -900,6 +906,111 @@
 }
 .ls-hero-visual img {
   object-position: 54% 46%;
+}
+.ls-lobby-lines {
+  position: absolute;
+  z-index: -1;
+  width: min(29%, 21rem);
+  height: auto;
+  inset: auto auto 15% 50%;
+  transform: translateX(-50%);
+  stroke: #859cb2;
+  stroke-width: 1;
+  opacity: 0.27;
+  mask-image: linear-gradient(transparent, #000 29% 78%, transparent);
+  pointer-events: none;
+}
+.ls-quick {
+  position: relative;
+  z-index: 4;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.65rem;
+  row-gap: 0.55rem;
+  align-items: center;
+  justify-self: center;
+  inline-size: min(100%, 19.25rem);
+  padding: 0.8rem 0.85rem;
+  border: 1px solid #d5dfeb;
+  border-radius: 1.65rem;
+  background: #fcfdff;
+  box-shadow: 0 8px 26px #17314f12;
+}
+.ls-quick[hidden] {
+  display: none;
+}
+.ls-quick-icon {
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0.45rem;
+  border-radius: 50%;
+  background: #e8f0f9;
+  stroke: #325583;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.ls-quick h2 {
+  margin: 0;
+  color: var(--ls-dark);
+  font-size: 1rem;
+  letter-spacing: -0.02em;
+}
+.ls-quick p {
+  margin: 0.14rem 0 0;
+  color: var(--ls-muted);
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+.ls-quick-roles {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: 0.3rem;
+}
+.ls-quick-roles button {
+  min-height: 44px;
+  padding: 0.25rem 0.62rem;
+  border: 1px solid #d9e3ef;
+  border-radius: 99px;
+  background: #f0f5fb;
+  color: #233e64;
+  font: inherit;
+  font-size: 0.73rem;
+  font-weight: 690;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+@media (hover: hover) {
+  .ls-quick-roles button:hover {
+    background: #e0edfc;
+    border-color: #9eb8d7;
+  }
+}
+.ls-quick-roles button:active {
+  background: #d3e2f4;
+}
+@media (min-width: 1240px) {
+  .ls-quick {
+    grid-area: 1 / 1 / 2 / -1;
+    align-self: end;
+    margin-bottom: clamp(0.9rem, 2cqw, 1.8rem);
+    margin-inline-start: 5%;
+  }
+}
+@media (max-width: 1239px) {
+  .ls-quick {
+    inline-size: 100%;
+    grid-template-columns: auto minmax(0, 1fr) minmax(15rem, auto);
+    padding-inline: clamp(0.8rem, 2vw, 1.4rem);
+  }
+  .ls-quick-roles { grid-column: 3; }
+  .ls-lobby-lines { display: none; }
+}
+@media (max-width: 620px) {
+  .ls-quick { grid-template-columns: auto minmax(0, 1fr); }
+  .ls-quick-roles { grid-column: 1 / -1; }
 }
 .ls-facilities {
   position: relative;

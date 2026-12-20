@@ -297,6 +297,8 @@ function render(focus = false) {
   <div class="demo-reset"><button class="btn alt" type="button" data-action="reset">Örnek odayı sıfırla</button></div>
  </section>`
         : `<section class="stage">${heading("Demo yüklenemedi", "Oturum verisine ulaşılamadı. Biraz sonra yeniden deneyin.")}${announce()}${button("retry", "Yeniden dene")}</section>`;
+  const quickShifts = document.querySelector("[data-quick-shifts]");
+  if (quickShifts) quickShifts.hidden = !state || route !== "landing";
   if (focus) root.querySelector("#stage-heading")?.focus();
 }
 function navigate(id, hash = "", replace = false) {
