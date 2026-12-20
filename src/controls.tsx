@@ -218,7 +218,7 @@ export const CONCORDE_DEMO_PATH = "/concorde-demo/";
 
 function ConcordeDemoLink() {
   return (
-    <a href={CONCORDE_DEMO_PATH}>
+    <a className="concorde-demo-link" href={CONCORDE_DEMO_PATH}>
       Concorde Bafra demosunu anahtarsız aç <ArrowRight size={16} aria-hidden />
     </a>
   );
@@ -465,12 +465,9 @@ export function PreviewAccess({ unlocked }: { unlocked: () => void }) {
           }
         }}
       >
-        <h2>Otel vardiya demosu</h2>
         <ConcordeDemoLink />
-        <p>
-          Örnek otel panelini anahtarsız deneyin. Korumalı pilot hesabınız
-          varsa aşağıdaki alanı kullanın.
-        </p>
+        <h2>Önizlemeyi aç</h2>
+        <p>Yalnızca test verisi kullanın. Kişisel bilgi girmeyin.</p>
         <Field
           name="key"
           label="Önizleme anahtarı"
