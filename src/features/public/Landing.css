@@ -1,12 +1,19 @@
 .public-pilot {
-  --staff-pine: #124a40;
-  --staff-pine-deep: #173a32;
-  --staff-paper: #faf8f1;
-  --staff-quiet: #54635a;
-  --staff-rule: #d7dbcf;
-  color: #17332d;
+  --staff-pine: #17325c;
+  --staff-pine-deep: #14233c;
+  --staff-paper: #f6f3ee;
+  --staff-quiet: #4c5d74;
+  --staff-rule: #d7e0ea;
+  color: #14233c;
   max-width: 1334px;
+  min-height: 100dvh;
+  margin-inline: auto;
   padding-inline: clamp(18px, 5vw, 72px);
+  display: flex;
+  flex-direction: column;
+}
+.public-pilot main {
+  flex: 1;
 }
 .public-pilot .public-top,
 .public-pilot .public-footer {
@@ -55,7 +62,7 @@
   align-items: center;
   gap: 7px;
   font-size: 11px;
-  color: #575e45;
+  color: #4c5d74;
   letter-spacing: 0.025em;
 }
 .staff-pilot-note > span,
@@ -63,7 +70,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #617456;
+  background: #17325c;
   flex: 0 0 7px;
 }
 .staff-hero {
@@ -80,14 +87,14 @@
   position: absolute;
   inset: 0 calc(-1 * clamp(18px, 4vw, 54px)) 64px;
   border-radius: 2px 2px 100px 2px;
-  background: #f0efe4;
+  background: #efeae3;
   z-index: -1;
 }
 .staff-kicker {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  color: #435b4c;
+  color: #3d5674;
   font-size: 10px;
   font-weight: 830;
   letter-spacing: 0.14em;
@@ -102,7 +109,7 @@
 }
 .staff-hero h1 em {
   color: var(--staff-pine);
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: "Manrope Variable", "Segoe UI", sans-serif;
   font-size: 1.03em;
   font-weight: 400;
   letter-spacing: -0.048em;
@@ -139,10 +146,10 @@
   text-decoration: none;
 }
 .public-pilot .staff-primary:hover {
-  background: #093b32;
+  background: #102544;
 }
 .public-pilot .staff-primary:active {
-  background: #0f332a;
+  background: #0d1d36;
 }
 .public-pilot .staff-text-link {
   color: var(--staff-pine);
@@ -150,11 +157,11 @@
 }
 .staff-hero-visual {
   margin: 0;
-  background: #d8ddce;
-  color: #203c31;
+  background: #e7eef6;
+  color: #14233c;
   overflow: hidden;
   border-radius: 3px 52px 3px 3px;
-  border: 1px solid #d5dacd;
+  border: 1px solid #d7e0ea;
 }
 .staff-hero-visual img {
   display: block;
@@ -169,7 +176,7 @@
   align-items: center;
   gap: 12px;
   padding: 11px 15px;
-  border-top: 1px solid #aeb9a8;
+  border-top: 1px solid #d7e0ea;
   font-size: 9px;
   letter-spacing: 0.13em;
   font-weight: 810;
@@ -204,7 +211,7 @@
 }
 .staff-search input,
 .staff-search select {
-  border-color: #b6c3b6;
+  border-color: #c5d2e0;
   border-radius: 5px;
   color: var(--staff-pine-deep);
 }
@@ -253,17 +260,18 @@
   align-items: center;
   padding: 7px 12px;
   color: var(--staff-pine);
-  border: 1px solid #aebfb6;
+  border: 1px solid #c5d2e0;
   border-radius: 4px;
   font-weight: 720;
   text-decoration: none;
 }
 .public-pilot .staff-filter-tabs a:hover {
-  background: #e4eee6;
+  background: #e7eef6;
 }
 .public-pilot .staff-filter-tabs a[aria-current] {
-  background: #d9e8df;
-  border-color: #5f8371;
+  background: #17325c;
+  border-color: #17325c;
+  color: #f7f4ee;
 }
 .staff-result-label {
   color: var(--staff-quiet);
@@ -282,8 +290,8 @@
   flex-direction: column;
   min-width: 0;
   border: 1px solid var(--staff-rule);
-  border-top: 3px solid #637e6b;
-  background: #fcfcf7;
+  border-top: 3px solid #17325c;
+  background: #fffdf9;
   border-radius: 6px;
   padding: 15px;
   overflow-wrap: anywhere;
@@ -303,7 +311,7 @@
 }
 .staff-card-top > small {
   color: var(--staff-pine-deep);
-  background: #e6eee4;
+  background: #e7eef6;
   border-radius: 4px;
   padding: 3px 6px;
 }
@@ -356,7 +364,7 @@
   text-decoration-thickness: 2px;
 }
 .staff-list-message {
-  background: #ecefe6;
+  background: #e7eef6;
   border: 1px solid var(--staff-rule);
   padding: 14px 18px;
   margin: 0 0 12px;
@@ -396,10 +404,10 @@
 }
 .staff-step-mark {
   font:
-    italic 22px/1 Georgia,
-    "Times New Roman",
-    serif;
-  color: #516e5b;
+    650 18px/1 "Manrope Variable",
+    "Segoe UI",
+    sans-serif;
+  color: #2a4d7c;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -428,8 +436,8 @@
   flex-wrap: wrap;
   gap: 14px 24px;
   padding: clamp(18px, 4vw, 35px);
-  background: #e4ece0;
-  border: 1px solid #c9d8c8;
+  background: #e7eef6;
+  border: 1px solid #d7e0ea;
   border-radius: 6px 6px 32px 6px;
 }
 .staff-hotel-callout h2 {

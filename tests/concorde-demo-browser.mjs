@@ -49,6 +49,7 @@ if (!origin) {
     js: "application/javascript; charset=utf-8",
     svg: "image/svg+xml",
     webp: "image/webp",
+    woff2: "font/woff2",
   };
   server = createServer(async (req, res) => {
     for (const [key, value] of Object.entries(headers))
@@ -353,19 +354,22 @@ try {
       }
       const search = page.getByRole("search", { name: "Örnek vardiyada ara" });
       await search
-        .getByRole("searchbox", { name: "Göreve göre ara" })
+        .getByRole("searchbox", { name: "Görev veya konum" })
         .fill("MUTFAK");
-      await search.getByRole("button", { name: "İlanları ara" }).click();
+      await search.getByRole("button", { name: "Sonuçları getir" }).click();
       await heading("Mutfak destek görevlisi").waitFor();
       assert.equal(await heading("Banket servis görevlisi").count(), 0);
-      await page.getByRole("button", { name: /Etkinlik ekibi Sahne/ }).click();
       await page
-        .getByText("Bu seçimle eşleşen örnek ilan yok.", { exact: true })
+        .getByRole("group", { name: "Vardiya alanı" })
+        .getByRole("button", { name: /Etkinlik ekibi/ })
+        .click();
+      await page
+        .getByText("Eşleşen örnek ilan yok.", { exact: true })
         .waitFor();
       assert.equal(
         await page
           .getByRole("group", { name: "Vardiya alanı" })
-          .getByRole("button", { name: "Etkinlik ekibi", exact: true })
+          .getByRole("button", { name: /Etkinlik ekibi/ })
           .getAttribute("aria-pressed"),
         "true",
       );
@@ -380,14 +384,14 @@ try {
         ),
         true,
       );
-      await page.getByText("Başvuruyu değerlendir", { exact: true }).waitFor();
+      await page.getByText("İlanı aç", { exact: true }).waitFor();
       assert.match(
-        await link("Tesis yönetimine git").getAttribute("href"),
+        await link("Tesis paneline git").getAttribute("href"),
         /yonetim/,
       );
       await btn("Aday akışı").click();
-      await page.getByText("Örnek hesapla başvur", { exact: true }).waitFor();
-      assert.match(await link("Aday hesabını aç").getAttribute("href"), /aday/);
+      await page.getByText("Vardiyayı incele", { exact: true }).waitFor();
+      assert.match(await link("Açık ilanlara dön").getAttribute("href"), /#ilanlar/);
       await checks();
       await link("Tesis paneli").click();
       await heading("Tesis yönetimi girişi").waitFor();
@@ -401,7 +405,7 @@ try {
       await btn("İlanı demo içinde yayımla").click();
       await card.waitFor();
       await link("İlanlar").click();
-      await card.getByRole("link", { name: "İlanı incele ve başvur" }).click();
+      await card.getByRole("link", { name: "İlanı incele" }).click();
       await heading("Aday girişi").waitFor();
       assert.equal(await card.count(), 0);
       await btn("Örnek aday hesabı oluştur").click();

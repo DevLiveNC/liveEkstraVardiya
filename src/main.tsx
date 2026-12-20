@@ -46,6 +46,7 @@ import {
 import { roles, pages, states } from "./tr";
 import { Actions, download } from "./Actions";
 import "./style.css";
+import "./craft.css";
 import {
   tabs,
   legacyListing,

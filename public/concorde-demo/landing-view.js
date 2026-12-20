@@ -16,7 +16,7 @@ export function selectLandingJobs(jobs, { query, role, slot, order, roles, slots
   const tokens = searchTokens(query);
   const matches = jobs.filter((job) => {
     const haystack = normalize([roles[job.role], categories[job.role]?.title,
-      slots[job.slot], "Concorde Bafra KKTC"].filter(Boolean).join(" "));
+      slots[job.slot], "Concorde Bafra Kuzey Kıbrıs KKTC"].filter(Boolean).join(" "));
     return (slot === "" || String(job.slot) === slot) && tokens.every((token) => haystack.includes(token));
   });
   const counts = categories.map((_, index) => matches.filter((job) => job.role === index).length);
@@ -81,5 +81,16 @@ export function landingView({
       <details class="ls-job-details"><summary>Görev ve başvuru bilgisi</summary><p>${categories[j.role]?.summary ?? ""} Bu ilan demo amaçlıdır. Başvuru akışında gerçek kişisel bilgi istenmez.</p></details>
     </article>`).join("")}</div>` : `<div class="ls-no-jobs"><strong>Eşleşen örnek ilan yok.</strong><p>Aramanı kısaltabilir veya farklı bir vardiya seçebilirsin.</p><button type="button" class="ls-action ls-action-secondary" data-action="clearFilters">Tüm ilanlara dön</button></div>`}
   </section>
-  ${landingProcess({ flow, paths, activeStep: flowStep })}`;
+  ${landingProcess({ flow, paths, activeStep: flowStep })}
+  <section class="ls-section ls-close" aria-labelledby="close-heading">
+    <div>
+      <p class="ls-editorial-label">Demo akışı</p>
+      <h2 id="close-heading">Örnek vardiyayı uçtan uca dene.</h2>
+      <p>Aday hesabı ve tesis paneli yalnız bu tarayıcıdaki örnek odaya açılır. Gerçek başvuru alınmaz.</p>
+    </div>
+    <div class="ls-close-actions">
+      <a class="ls-action ls-action-primary" href="${paths.candidate}" data-route="candidate">Aday girişini aç</a>
+      <a class="ls-action ls-action-secondary" href="${paths.manager}" data-route="manager">Tesis panelini aç</a>
+    </div>
+  </section>`;
 }
