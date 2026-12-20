@@ -19,6 +19,14 @@ Tüm DB testleri ayrı PostgreSQL 17 şemaları ve sentetik hesapla çalışır.
 
 ## Concorde Bafra tarayıcı demosu
 
-Önce `npm run build:vercel`. Sonra `CHROMIUM_PATH=/usr/bin/chromium node tests/concorde-demo-browser.mjs`: 320 ve 1280 px; kamuya açık ilanlar, örnek aday–başvuru–teklif–kabul, iki kapı istasyonu, örnek bordro, ayrı ziyaretçi odası, kötü istekler ve reset. Gerçek Vercel adresi için `DEMO_BASE_URL` verilebilir. [Detaylar](CONCORDE-PUBLIC-DEMO.md).
+`DEMO_BASE_URL=http://127.0.0.1:4097 CHROMIUM_PATH=/usr/bin/chromium node tests/concorde-demo-browser.mjs`: 320 ve 1280 px; ilan–başvuru–teklif–kabul–yoklama–bordro, yanlış yoklama kodu, reset ve API izolasyonu. Adres Vercel üretim alan adıyla tekrarlanabilir; özel pilot verisi gerekmez.
 
-Ana sayfa görsel regresyonu: `npm run build:vercel` sonrası `CHROMIUM_PATH=/path/to/chromium node tests/concorde-demo-browser.mjs` (320 ve 1280 px). Özgün hero resmi, ilan arama, iş alanı filtresi, boş sonuç, temizleme, aday/tesis adımları, doğru ilana giriş ve mevcut örnek süreç testlerinden geçer. `DEMO_SCREENSHOTS` isteğe bağlıdır.
+## Concorde private acceptance
+
+See [reproducible browser and QR load tests](CONCORDE-STAGING.md#reproduce-the-load-test). Counters cover concurrent duplicate receipts, tenant/role rejection, expiry and logout revocation; no real facility network has been tested.
+
+### Ana sayfa görsel düzenleme
+
+`npm run build:vercel` sonrasında `CHROMIUM_PATH=/path/to/chromium DEMO_WIDTHS=320,390,768,1280,1440 node tests/concorde-demo-browser.mjs`: örnek tesis logoları, azaltılmış hareket ve isteğe bağlı paketin varlığı, klavye ile rol değişimi, arama ve filtreler, örnek aday başvurusu/tesis/QR/bordro. Gerçek başvuru veya bordro yapılmaz. Hareket JS'i dev sunucusunda üretim derlemesi yoksa isteğe bağlı olarak devre dışı kalır.
+
+Vitrin logoları sunucudan yerel WebP olarak gelir ve ortaklık beyanı değildir. Varlık kaynakları: [Merit](https://www.merithotels.com/assets/front/img/logo.png), [Chamada](https://chamadahotels.com/uploads/prestige/1783160976795-Chamada-Prestige-beyaz.png), [Concorde](https://www.concordehotels.com/media/mxlendis/concorde-luxury.png), [Elexus](https://elexushotel.com.tr/assets/images/logo_en.png), [Limak](https://www.limakhotels.com/cyprus). GSAP 3.15.1 ve Framer Motion’un DOM paketi Motion 15.0.3 ayrı derlenir; animasyon paketi ~31.5 KB gzip ve ilk HTML/CSS isteğine eklenmez.

@@ -15,10 +15,10 @@
 - İK ve departman amiri için eylem odaklı işe alım görünümü; gruplu form, tutar ve tarih kontrolleri, taslak ve sunucu önizlemesi.
 - Yayın ve onay sonucu gerçek kayıt durumunu gösterir. Pilot kapısı ve SQL şeması değişmedi.
 
-## Concorde Bafra temsili yoğunluk senaryosu
+- Private Concorde local acceptance lane, no default credentials, ordinary isolated applicant/HR flows, and concurrent QR receipts with a synthetic load test. See [Concorde runbook](CONCORDE-STAGING.md).
 
-- Demo İK rolü: Test Yetkilisi. 17.00–17.15 arası 120 temsili çalışan ve iki QR noktası; sunucuya istek veya gerçek hesap oluşturma yok.
+### liveStaff ana sayfa tasarım önizlemesi — ikinci düzenleme
 
-- Concorde anahtarsız ürün turu: ziyaretçiye ilan listesi, ayrı örnek aday ve tesis girişleri, sunucu doğrulamalı başvuru/teklif/QR takibi. Korumalı pilot korunur.
-
-- Örnek Concorde ana sayfası: konaklama odaklı özgün görsel, iş alanı panosu, örnek ilan bulucu ve aday/İK akışı; korumalı pilot ve test hesaplarının davranışı değişmez.
+- Temsili vardiya sayfasındaki tekrar eden bant, rozet ve CTA’lar sadeleştirildi; ilan listesi ve aday/tesis adımları düzleştirildi.
+- Resmî kaynak görsellerinden oluşturulan, iş ortaklığı iddiası içermeyen KKTC otel seçkisi eklendi.
+- GSAP başlık hareketi ve Motion DOM odak/fare tepkileri yalnız ana sayfaya, boşta yüklenen yerel pakete alındı.

@@ -479,3 +479,19 @@ root.addEventListener("submit", (event) => {
 });
 syncShell();
 void initial();
+
+// The demo stays fully usable when the optional animation bundle is unavailable.
+if (
+  document.querySelector(".ls-hero:not([hidden])") &&
+  !matchMedia("(prefers-reduced-motion: reduce)").matches
+) {
+  const loadLandingMotion = () =>
+    void import("./landing-motion.js")
+      .then(({ startLandingMotion }) => startLandingMotion())
+      .catch(() => undefined);
+  if ("requestIdleCallback" in window) {
+    window.requestIdleCallback(loadLandingMotion, { timeout: 900 });
+  } else {
+    window.setTimeout(loadLandingMotion, 120);
+  }
+}
