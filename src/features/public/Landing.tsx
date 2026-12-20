@@ -7,7 +7,7 @@ import {
   ClipboardCheck,
   QrCode,
 } from "lucide-react";
-import { api, Logo } from "../../controls";
+import { api, CONCORDE_DEMO_PATH, Logo } from "../../controls";
 import { PortalSearch, PublicListings } from "./PublicListings";
 import "./Landing.css";
 const publicPaths = [
@@ -258,6 +258,7 @@ export function Landing({ path, preview }: { path: string; preview: boolean }) {
           >
             İşletmeler
           </a>
+          <a href={CONCORDE_DEMO_PATH}>Concorde Bafra demosu</a>
           <a className="staff-signin" href="/giris">
             Oturum aç <ArrowRight />
           </a>

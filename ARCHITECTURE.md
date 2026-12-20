@@ -10,3 +10,7 @@ liveStaff, React/Vite istemcisi, Express rol API'si ve PostgreSQL 17 kullanan se
 ### Aday keşfi ve işe alım
 
 Açılış ve katalog mevcut tesis kapsamlı `/api/portal/:slug` uçlarını kullanır. Liste filtresi URL'de, giriş bağlantısı açılan ilanı ve tesisi taşır. Otel işe alımı mevcut `request` ve alt `shift` kayıtlarıyla ilerler; sunucu taslak yetkisini, yayın koşulunu ve talep bütçesini doğrular. Önizleme yazma yapmaz, yayın/iletme sonucu gerçek durumu döndürür; yeni tablo ve veri geçişi yoktur.
+
+## Anahtarsız Concorde Bafra demosu
+
+`/concorde-demo/` ayrı statik HTML, CSS ve tarayıcı modülü olarak dağıtılır. Pilot React girişini, oturumunu, API ve veritabanı bağlantısını başlatmaz. Durum yalnız JavaScript belleğinde kalır. Vercel'in pilot CSP ve noindex üstbilgileri uygulanır; mevcut yetki zincirine veya servis işçisine istisna eklenmez.
