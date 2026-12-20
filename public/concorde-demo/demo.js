@@ -5,11 +5,14 @@ const roles = [
   "Kat hizmetleri görevlisi",
   "Etkinlik kurulum görevlisi",
 ];
+const demoHr = "Test Yetkilisi";
+const peak = { start: "17.00", end: "17.15", staff: 120, stations: 2 };
+const peakLabel = () => `Yoğunluk senaryosu: ${peak.start}–${peak.end} · ${peak.staff} temsili çalışan · ${peak.stations} QR noktası.`;
 const rates = [135, 140, 130, 145];
 const slots = [
   "Örnek gün 1 · 14.00–20.00",
   "Örnek gün 2 · 09.00–15.00",
-  "Örnek gün 3 · 16.00–22.00",
+  "Örnek gün 3 · 17.00–23.00",
 ];
 const views = [
   ["overview", "Genel bakış"],
@@ -65,12 +68,13 @@ const head = () => views.find(([id]) => id === view)[1];
 const gateCode = (job) => `BAFRA-${String(job.id).padStart(2, "0")}`;
 const snippets = {
   overview:
-    () => `<p class="support">Örnek otel yöneticisi, aday ve kapı işlemleri tek ekranda. Gerçek hesap oluşturulmaz.</p>
+    () => `<p class="support">Demo İK yetkilisi: <strong>${demoHr}</strong>. Gerçek hesap oluşturulmaz.</p>
     <div class="stats"><div class="stat"><strong>${jobs.length}</strong><span>Yayındaki örnek ilan</span></div><div class="stat"><strong>${jobs.filter((j) => j.phase >= 1).length}</strong><span>Temsili başvuru</span></div><div class="stat"><strong>${jobs.filter((j) => j.phase >= 3).length}</strong><span>Kabul edilen teklif</span></div></div>
+    <p class="support">${peakLabel()} Bu sayılar gerçek tesis verisi değildir.</p>
     <h3>Bir vardiyayı baştan sona dene</h3><ol class="flow">${steps.map(([, title]) => `<li>${title}</li>`).join("")}</ol>
     ${actions(btn("recruit", "İlan yönetimine git"), btn("candidate", "Aday ilanlarını gör", null, true))}`,
   recruit:
-    () => `<p class="support">Örnek görev, saat ve kontenjan seç. İlan yalnız bu sekmenin aday görünümünde yayımlanır.</p>
+    () => `<p class="support">Demo İK yetkilisi: <strong>${demoHr}</strong>. Örnek görev, saat ve kontenjan seç. İlan yalnız bu sekmenin aday görünümünde yayımlanır.</p>
     <form id="publish" class="form-pane"><h3>Yeni örnek ilan</h3><div class="fields">
     <label>Görev<select name="role">${options(roles)}</select></label>
     <label>Vardiya<select name="slot">${options(slots)}</select></label>
@@ -82,7 +86,7 @@ const snippets = {
     () => `<p class="support">Örnek aday hesabı: Aday 01. Profil, CV ve kişisel bilgi girmeye gerek yok.</p>
     ${cards(jobs, (j) => (j.phase === 0 ? actions(btn("apply", "Başvur", j.id)) : j.phase === 2 ? actions(btn("accept", "Teklifi kabul et", j.id)) : ""))}`,
   applications:
-    () => `<p class="support">Örnek İK hesabı, yalnız bu sekmede oluşan başvuruları görür.</p>
+    () => `<p class="support"><strong>${demoHr}</strong> yalnız bu sekmede oluşan örnek başvuruları görür.</p>
     ${
       jobs.some((j) => j.phase >= 1)
         ? cards(
@@ -93,6 +97,8 @@ const snippets = {
         : empty("Henüz örnek başvuru yok.", "candidate", "Aday ilanlarına git")
     }`,
   gate: () => `<p class="support">QR yerine test koduyla giriş ve çıkışı canlandırır. Kamera açılmaz, gerçek yoklama tutulmaz.</p>
+    <div class="stats" aria-label="Temsili akşam yoğunluğu"><div class="stat"><strong>${peak.start}–${peak.end}</strong><span>Yoğunluk aralığı</span></div><div class="stat"><strong>${peak.staff}</strong><span>Temsili çalışan</span></div><div class="stat"><strong>${peak.stations}</strong><span>Örnek QR noktası</span></div></div>
+    <p class="support">Bunlar demo senaryosu değerleridir; bu ekran toplu istek göndermez.</p>
     ${
       jobs.some((j) => j.phase >= 3)
         ? cards(

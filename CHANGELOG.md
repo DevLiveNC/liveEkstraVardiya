@@ -14,3 +14,7 @@
 - Açılıştan doğrudan vardiya arama; tesis filtresi, aday ilan kartında tarih, saat, ücret ve tesise özel giriş.
 - İK ve departman amiri için eylem odaklı işe alım görünümü; gruplu form, tutar ve tarih kontrolleri, taslak ve sunucu önizlemesi.
 - Yayın ve onay sonucu gerçek kayıt durumunu gösterir. Pilot kapısı ve SQL şeması değişmedi.
+
+## Concorde Bafra temsili yoğunluk senaryosu
+
+- Demo İK rolü: Test Yetkilisi. 17.00–17.15 arası 120 temsili çalışan ve iki QR noktası; sunucuya istek veya gerçek hesap oluşturma yok.

@@ -51,7 +51,10 @@ try {
         "stage-heading",
       );
     };
+    await stage.getByText("Test Yetkilisi", { exact: true }).waitFor();
+    await stage.getByText("120 temsili çalışan", { exact: false }).waitFor();
     await go("İlan yönetimi");
+    await page.getByText("Test Yetkilisi", { exact: true }).waitFor();
     await page.getByLabel("Görev").selectOption("3");
     await page.getByLabel("Kontenjan").selectOption("3");
     await page
@@ -68,12 +71,16 @@ try {
       0,
     );
     await go("Başvurular");
+    await page.getByText("Test Yetkilisi", { exact: true }).waitFor();
     await card()
       .getByRole("button", { name: "Teklif gönder", exact: true })
       .click();
     await go("Aday görünümü");
     await card().getByRole("button", { name: "Teklifi kabul et" }).click();
     await go("Vardiya ve yoklama");
+    const peak = page.getByLabel("Temsili akşam yoğunluğu");
+    for (const value of ["17.00–17.15", "120", "2"])
+      await peak.getByText(value, { exact: true }).waitFor();
     await card().getByLabel("Yoklama kodu").fill("YANLIS");
     await card().getByRole("button", { name: "Girişi kaydet" }).click();
     await page.getByText("Örnek kod eşleşmedi.", { exact: false }).waitFor();
