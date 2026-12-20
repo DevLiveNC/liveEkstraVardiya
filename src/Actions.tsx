@@ -730,7 +730,7 @@ export function Actions({ modal: m, ctx: c, close, success, change }: any) {
       delete data.file;
       if (a === "context") {
         await api("context", { ...extra, ...data });
-        location.href = "/";
+        location.href = "/pilot";
         return;
       }
       if (["request", "repeatRequest"].includes(a) && !draft) {

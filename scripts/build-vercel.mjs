@@ -19,6 +19,7 @@ if (
   throw Error("Desteklenmeyen Vercel hedefi.");
 const output = ".vercel/output";
 const dir = output + "/functions/ev-api.func";
+const demo = output + "/functions/concorde-demo-api.func";
 // Refuse to mix a previous or manually edited output with this artifact.
 const previous = await stat(output).catch(() => null);
 if (previous) {
@@ -27,6 +28,7 @@ if (previous) {
     await rename(output, ".vercel/previous-output-" + Date.now());
 }
 await mkdir(dir, { recursive: true });
+await mkdir(demo, { recursive: true });
 const json = async (path, data) =>
   writeFile(path, JSON.stringify(data, null, 2));
 await cp("dist", output + "/static", { recursive: true });
@@ -47,6 +49,22 @@ await json(dir + "/.vc-config.json", {
   handler: "index.cjs",
   shouldAddHelpers: false,
   maxDuration: 30,
+});
+await build({
+  entryPoints: ["server/concorde-demo-function.cts"],
+  platform: "node",
+  target: "node24",
+  outfile: demo + "/index.cjs",
+  format: "cjs",
+  bundle: true,
+  legalComments: "eof",
+});
+await json(demo + "/.vc-config.json", {
+  runtime: "nodejs24.x",
+  launcherType: "Nodejs",
+  handler: "index.cjs",
+  shouldAddHelpers: false,
+  maxDuration: 10,
 });
 await json(output + "/config.json", {
   version: 3,
@@ -69,12 +87,17 @@ await json(output + "/config.json", {
       headers: { "Cache-Control": "private, no-store" },
     },
     {
-      src: "^/(?:(?:ilan|ilanlar|calisanlar|isletmeler|nasil-calisir|hakkimizda|sss|iletisim|demo|giris|kayit|parola|app|otel|finans|kapi|platform)(?:/[^/]+)*/?)?$",
+      src: "^/(?:pilot|ilan|ilanlar|calisanlar|isletmeler|nasil-calisir|hakkimizda|sss|iletisim|demo|giris|kayit|parola|app|otel|finans|kapi|platform)(?:/[^/]+)*/?$",
       dest: "/index.html",
       headers: { "Cache-Control": "no-store" },
     },
     {
-      src: "^/concorde-demo/?$",
+      src: "^/concorde-demo-api/(state|action)/?$",
+      dest: "/concorde-demo-api?__concorde_op=$1",
+      headers: { "Cache-Control": "private, no-store" },
+    },
+    {
+      src: "^/(?:concorde-demo(?:/(?:aday|yonetim))?/?)?$",
       dest: "/concorde-demo/index.html",
       headers: { "Cache-Control": "no-cache" },
     },
@@ -89,6 +112,7 @@ for (const entry of names) {
   const bytes = await readFile(entry.parentPath + "/" + entry.name);
   for (const name of [
     "APP_KEY",
+    "CONCORDE_DEMO_SECRET",
     "PREVIEW_ACCESS_KEY",
     "DATABASE_URL",
     "DIRECT_URL",

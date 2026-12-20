@@ -6,7 +6,7 @@ Tek bir otelin banket operasyonunu başvurudan örnek ödeme sonucuna kadar dene
 
 ## Anahtarsız Concorde Bafra demosu
 
-Giriş ekranındaki bağlantı, [ayrı bir örnek çalışma alanını](/concorde-demo/) açar. İlan yayımlama, aday olarak başvuru, teklif ve onay, örnek kodla yoklama ve bordro hesaplaması tek sekmede denenebilir. Bu, otelden bağımsız, kurgusal bir ürün demosudur. Gerçek hesap, otel verisi, kamera, ödeme veya mesaj gönderimi yoktur. Sayfa yenilendiğinde veya sıfırlandığında örnek durum baştan başlar.
+Yayındaki kök adres örnek ilanları anahtarsız açar. Aday hesabı ve tesis paneli ayrı girişleri kullanır; sunucu örnek başvuru, teklif ve QR geçişlerini doğrular. Test odası tek tarayıcıya aittir ve iki saat sürer; gerçek hesap veya otel kaydı yoktur. [Concorde ürün turu ve kapsamı](CONCORDE-PUBLIC-DEMO.md).
 
 ## Vercel'de korumalı pilot
 
@@ -90,3 +90,4 @@ Fark kaydı açılır ancak sonraki dönem ile otomatik mahsup edilmez. Tam muha
 [Faz ve ilerleme kaydı](docs/liveStaff-progress.md) · [Test raporu](docs/liveStaff-test-report.md) · [Son kabul](docs/liveStaff-son-kabul.md) · [Bilinen pilot sınırları](KNOWN_ISSUES.md).
 
 İK ekranından organizasyon, ilan, aday havuzu ve teklif; çalışan ekranından profil, ilan, başvuru, mesaj ve kazanç kullanılabilir. Kayıt/sentetik demo girişinden canlı para veya dış servis çağrısı yapılmaz. Platform ekranı yalnız pilot başvuru, toplu kullanım, paket, sistem duyurusu ve sağlık durumuna erişir; çalışan belgelerine, bordroya veya sohbet içeriğine erişmez. Kurulum sonrası kontroller için [TESTING.md](TESTING.md).
+
