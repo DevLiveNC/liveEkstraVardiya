@@ -77,6 +77,9 @@
               d="M.045 .104 C.197 .065 .354 .027 .529 .032 C.726 .037 .89 .075 .952 .119 Q.995 .159 .995 .5 L.992 .673 Q.988 .928 .956 .954 C.737 .989 .277 .987 .045 .967 Q.005 .955 .005 .665 L.008 .398 Q.013 .149 .045 .104Z"
             />
           </clipPath>
+          <clipPath id="ls-middle-sweep" clipPathUnits="objectBoundingBox">
+            <path d="M.36 .251 C.408 .078 .442 .019 .491 .026 C.532 .031 .56 .094 .604 .236 C.674 .459 .754 .688 .915 .825 C.978 .878 .976 .943 .915 .965 C.795 1 .203 .995 .083 .968 C.018 .956 .019 .9 .081 .86 C.235 .76 .297 .485 .36 .251Z" />
+          </clipPath>
           <clipPath id="ls-picture-wedge" clipPathUnits="objectBoundingBox">
             <path
               d="M.087 .027 C.266 .021 .75 .027 .921 .027 C.973 .027 .996 .051 .982 .116 L.879 .849 C.867 .931 .844 .968 .788 .966 C.689 .962 .579 .897 .471 .804 C.316 .671 .186 .454 .064 .237 C-.017 .096 .014 .033 .087 .027Z"
@@ -86,10 +89,6 @@
       </svg>
       <section class="ls-hero" data-landing aria-labelledby="landing-title">
         <div class="ls-copy-plane" aria-hidden="true"></div>
-        <svg class="ls-lobby-lines" viewBox="0 0 360 340" fill="none" aria-hidden="true" focusable="false">
-          <path d="M30 328V167a150 150 0 0 1 300 0v161M57 328V167a123 123 0 0 1 246 0v161M83 328V167a97 97 0 0 1 194 0v161M110 328V167a70 70 0 0 1 140 0v161" />
-          <path d="M180 94v224M110 224h140M110 187h140" />
-        </svg>
         <div class="ls-hero-copy">
           <h1 id="landing-title">
             Otel vardiyaları.<br />
@@ -140,18 +139,21 @@
           />
         </figure>
         <section class="ls-quick" data-quick-shifts hidden aria-labelledby="quick-shifts-heading">
-          <svg class="ls-quick-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-            <rect x="4" y="6" width="16" height="14" rx="3" />
-            <path d="M8 4v4m8-4v4M4 10h16m-11 5h6" />
-          </svg>
-          <div class="ls-quick-label">
-            <h2 id="quick-shifts-heading">Vardiyanı bul</h2>
-            <p>Örnek ilanları alana göre aç.</p>
+          <div class="ls-quick-art" aria-hidden="true">
+            <svg viewBox="0 0 640 320" fill="none" preserveAspectRatio="xMidYMid slice" focusable="false">
+              <g stroke="currentColor">
+                <path d="M284 13c-5 72-55 178-274 293M303 0c-13 104-45 213-269 320M319 0c-10 140-53 227-233 320M337 0c12 123 61 199 281 309M352 2c16 101 74 178 288 283"/>
+                <circle cx="318" cy="93" r="13"/><circle cx="318" cy="93" r="25" opacity=".55"/>
+              </g>
+            </svg>
           </div>
-          <div class="ls-quick-roles" role="group" aria-label="Hızlı vardiya filtreleri">
-            <button type="button" data-role-filter="0" data-filter-scroll="yes">Servis</button>
-            <button type="button" data-role-filter="1" data-filter-scroll="yes">Mutfak</button>
-            <button type="button" data-role-filter="2" data-filter-scroll="yes">Kat hizmetleri</button>
+          <div class="ls-quick-content">
+            <h2 id="quick-shifts-heading">Çalışma alanını seç</h2>
+            <div class="ls-quick-roles" role="group" aria-label="Örnek vardiyaları alana göre aç">
+              <button type="button" data-role-filter="0" data-filter-scroll="yes">Servis</button>
+              <button type="button" data-role-filter="1" data-filter-scroll="yes">Mutfak</button>
+              <button type="button" data-role-filter="2" data-filter-scroll="yes">Kat hizmetleri</button>
+            </div>
           </div>
         </section>
         <section class="ls-facilities" aria-labelledby="facilities-heading">

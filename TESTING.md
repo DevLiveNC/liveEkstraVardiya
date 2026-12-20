@@ -49,3 +49,7 @@ Tarayıcı regresyonu üç yüzey geometrisini, gerçek logoların decode edilme
 
 - Kısayol mevcut ilan filtrelerini kullanır, eski aramayı temizler ve odağı sonuç başlığına taşır. Demo durumu alınamazsa kontroller gösterilmez; mevcut yeniden deneme akışı korunur.
 - İzole Chromium: 320, 390, 620, 740, 768, 930, 931, 1239, 1240, 1280, 1440, 1665 ve 1920 px. Hedef boyutu, CTA açıklığı, tıklama, klavye odağı ve filtreli sonuçlar doğrulandı. 503 için yeniden deneme ekranı görünür ve kısayollar gizli. Test verisi sentetiktir, yazma isteği gönderilmedi.
+
+### Merkezi kıvrımlı yüzey ve ana sayfa ışığı
+
+- 320–1920 px aralığında 13 genişlikte izole Chromium ile ana CTA’ların ve üç çalışma alanı kısayolunun tıklanabilirliği, yatay taşma, klavye filtresi ve 503 davranışı kontrol edildi. Masaüstü ve 390 px telefon görselleri incelendi. API yanıtları sentetiktir, yazma isteği gönderilmedi.
