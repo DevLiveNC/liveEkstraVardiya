@@ -954,19 +954,8 @@
   inset: 0;
   overflow: hidden;
   border-radius: 2rem 3.6rem 1.8rem 2.8rem / 2.6rem 2rem 2.5rem 1.8rem;
-  background:
-    radial-gradient(ellipse at 63% 11%, #fffef0 0, transparent 57%),
-    linear-gradient(123deg, #f8eddb, #eedbc0 61%, #f8e9d8);
+  background: #e8ebee;
   pointer-events: none;
-}
-.ls-quick-art svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  color: #b18b5f;
-  opacity: 0.39;
-  mask-image: linear-gradient(#000 12%, #0008 46%, transparent 92%);
 }
 .ls-quick-content h2 {
   margin: 0;
@@ -1009,7 +998,7 @@
   width: 2px;
   height: 2px;
   border-radius: 100%;
-  background: #6d624e;
+  background: #596679;
   pointer-events: none;
 }
 .ls-quick-roles button:hover {
@@ -1017,7 +1006,7 @@
   color: #101f3c;
 }
 .ls-quick-roles button:active {
-  background: #fff7eb;
+  background: #f3f5f7;
 }
 @media (min-width: 1240px) {
   .ls-quick {
@@ -1025,8 +1014,8 @@
     z-index: 4;
     align-self: end;
     justify-self: center;
-    inline-size: 46%;
-    block-size: 61%;
+    inline-size: 42%;
+    block-size: 39%;
     margin-inline-start: 5%;
     margin-bottom: 0.1rem;
     padding-bottom: clamp(1.05rem, 2.35cqw, 2rem);

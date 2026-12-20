@@ -53,3 +53,7 @@ Tarayıcı regresyonu üç yüzey geometrisini, gerçek logoların decode edilme
 ### Merkezi kıvrımlı yüzey ve ana sayfa ışığı
 
 - 320–1920 px aralığında 13 genişlikte izole Chromium ile ana CTA’ların ve üç çalışma alanı kısayolunun tıklanabilirliği, yatay taşma, klavye filtresi ve 503 davranışı kontrol edildi. Masaüstü ve 390 px telefon görselleri incelendi. API yanıtları sentetiktir, yazma isteği gönderilmedi.
+
+### Merkezi yüzeyin sadeleştirilmesi
+
+- Yalnızca orta yüzey değişti. Dar ve geniş ekranda alt kenar aralığını, başlık ve kısayolları, fotoğraf ve logo kuşağının yerleşimini kontrol edin. Klavyeyle seçilen alanın ilgili örnek ilanı listelediğini doğrulayın.
