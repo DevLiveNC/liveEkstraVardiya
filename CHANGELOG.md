@@ -1,5 +1,7 @@
 # Değişiklik günlüğü
 
+- Concorde Bafra için otelden bağımsız, anahtarsız ve sıfırlanabilir tarayıcı demosu; korumalı pilot aynı kaldı.
+
 ## 00–15 sentetik pilot dalı
 
 - 00–05: rol gezinmesi, erişilebilir mobil kabuk, kamu pilotu, çalışan başlangıcı, ilanlar ve favoriler.

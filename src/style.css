@@ -746,6 +746,25 @@ video {
   align-self: center;
   justify-self: center;
 }
+.login .concorde-demo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+  margin-block: 4px 12px;
+  border: 1px solid #a6c5bd;
+  border-radius: 8px;
+  color: #00574e;
+  background: #edf5f1;
+  font-weight: 750;
+}
+.login .concorde-demo-link:hover {
+  background: #e2efe9;
+}
+.login .concorde-demo-link svg {
+  flex-shrink: 0;
+}
 .login h2 {
   font-size: 32px;
   margin-bottom: 12px;

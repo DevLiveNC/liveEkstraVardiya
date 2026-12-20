@@ -73,6 +73,11 @@ await json(output + "/config.json", {
       dest: "/index.html",
       headers: { "Cache-Control": "no-store" },
     },
+    {
+      src: "^/concorde-demo/?$",
+      dest: "/concorde-demo/index.html",
+      headers: { "Cache-Control": "no-cache" },
+    },
     { handle: "filesystem" },
   ],
 });

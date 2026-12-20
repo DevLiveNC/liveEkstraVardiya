@@ -4,6 +4,10 @@ Tek bir otelin banket operasyonunu başvurudan örnek ödeme sonucuna kadar dene
 
 **Yalnızca sentetik pilot.** Bu kod gerçek kişisel veri toplamak, bordro düzenlemek veya para transfer etmek için değildir. Yerel sunucu yalnız 127.0.0.1 üzerinde çalışır; gerçek banka, e-posta sağlayıcısı, ücretli servis veya dışa yayın başlatmaz.
 
+## Anahtarsız Concorde Bafra demosu
+
+Giriş ekranındaki bağlantı, [ayrı bir örnek çalışma alanını](/concorde-demo/) açar. İlan yayımlama, aday olarak başvuru, teklif ve onay, örnek kodla yoklama ve bordro hesaplaması tek sekmede denenebilir. Bu, otelden bağımsız, kurgusal bir ürün demosudur. Gerçek hesap, otel verisi, kamera, ödeme veya mesaj gönderimi yoktur. Sayfa yenilendiğinde veya sıfırlandığında örnek durum baştan başlar.
+
 ## Vercel'de korumalı pilot
 
 [Preview ve Production kurulumu, ortam anahtarları ve sınırlar](VERCEL.md). Yalnızca sentetik test ortamı. Vercel paketini yayınlamadan üretmek için bağımlılıkları kurduktan sonra `npm run build:vercel` çalıştırın. Vercel’e otomatik veritabanı kurulumu veya gerçek bankaya erişim yoktur.
