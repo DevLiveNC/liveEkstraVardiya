@@ -234,7 +234,10 @@ function management() {
   ${section}`;
 }
 let filterRole = "",
-  flow = "candidate";
+  filterSlot = "",
+  sortOrder = "shift",
+  flow = "candidate",
+  flowStep = 0;
 let landingMotionPending = false;
 function syncShell() {
   const landing = route === "landing";
@@ -283,7 +286,10 @@ function render(focus = false) {
           jobs: curr(),
           filtering,
           filterRole,
+          filterSlot,
+          sortOrder,
           flow,
+          flowStep,
           roles,
           slots,
           rates,
@@ -382,7 +388,7 @@ document.addEventListener("click", (event) => {
   const target =
     event.target instanceof Element
       ? event.target.closest(
-          "[data-route],[data-action],[data-pane],[data-role-filter],[data-flow]",
+          "[data-route],[data-action],[data-pane],[data-role-filter],[data-flow],[data-flow-step]",
         )
       : null;
   if (!target) return;
@@ -402,12 +408,24 @@ document.addEventListener("click", (event) => {
   }
   if (target.dataset.roleFilter !== undefined) {
     filterRole = target.dataset.roleFilter;
-    if (target.dataset.filterScroll === "yes") filtering = "";
+    if (target.dataset.filterScroll === "yes") {
+      filtering = "";
+      filterSlot = "";
+    }
     render(true);
+    return;
+  }
+  if (target.dataset.flowStep !== undefined) {
+    const step = Number(target.dataset.flowStep);
+    if (!Number.isInteger(step) || step < 0 || step > 2) return;
+    flowStep = step;
+    render();
+    root.querySelector('[data-flow-step="' + step + '"]')?.focus({ preventScroll: true });
     return;
   }
   if (target.dataset.flow) {
     flow = target.dataset.flow;
+    flowStep = 0;
     render();
     root
       .querySelector('[data-flow="' + flow + '"]')
@@ -426,6 +444,8 @@ document.addEventListener("click", (event) => {
   if (action === "clearFilters") {
     filtering = "";
     filterRole = "";
+    filterSlot = "";
+    sortOrder = "shift";
     render(true);
     return;
   }
@@ -463,7 +483,11 @@ root.addEventListener("submit", (event) => {
   const kind = form.dataset.form,
     data = new FormData(form);
   if (kind === "search") {
-    filtering = String(data.get("query") ?? "").trim();
+    filtering = String(data.get("query") ?? "").trim().slice(0, 60);
+    const slot = String(data.get("slot") ?? "");
+    filterSlot = slots.some((_, i) => String(i) === slot) ? slot : "";
+    const order = data.get("order");
+    sortOrder = order === "pay" || order === "seats" ? order : "shift";
     render(true);
     return;
   }

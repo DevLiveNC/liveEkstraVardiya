@@ -1,97 +1,85 @@
+import { landingProcess } from "./landing-process.js";
+
 const categories = [
-  [
-    "Banket ve servis",
-    "Otel etkinliklerinde karşılama ve salon servisi.",
-    "M17 53h96m-88-8a40 40 0 0 1 80 0m-44-35a6 6 0 1 1 12 0m-57 52h98M39 76h55",
-  ],
-  [
-    "Mutfak",
-    "Hazırlık ve servis öncesi ekip desteği.",
-    "M21 25h75v51H21z M12 30h106m-86 7c14 20 34 20 53 0M48 13h20m-10 0v12 M12 76h106",
-  ],
-  [
-    "Kat hizmetleri",
-    "Misafir alanları ve oda hazırlığı.",
-    "M19 54h100m-93 0V30h28a13 13 0 0 1 13 13v11m0-16h29a14 14 0 0 1 14 14v2M19 54v19m100-19v19M23 70h92",
-  ],
-  [
-    "Etkinlik ekibi",
-    "Sahne, salon ve organizasyon kurulumu.",
-    "M29 77V32h73v45M22 76h87M24 33l40-22 42 22M42 41v23m21-23v23m21-23v23M19 23l8-6m80 6-8-6",
-  ],
+  { title: "Banket ve servis", summary: "Karşılama, masa düzeni ve etkinlik servisi.", art: "servis" },
+  { title: "Mutfak", summary: "Hazırlık, servis akışı ve mutfak ekibine destek.", art: "mutfak" },
+  { title: "Kat hizmetleri", summary: "Oda hazırlığı ve misafir alanlarının düzeni.", art: "kat" },
+  { title: "Etkinlik ekibi", summary: "Salon kurulumu ve etkinlik operasyonu.", art: "etkinlik" },
 ];
 const arrow = (size = 18) =>
-  `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-const flows = {
-  candidate: [
-    [
-      "Vardiyayı incele",
-      "Saat, görev ve örnek ücreti anahtar girmeden karşılaştır.",
-    ],
-    [
-      "Örnek hesapla başvur",
-      "Üç kurgusal profil alanını doldur ve seçtiğin ilana başvur.",
-    ],
-    [
-      "Teklifi takip et",
-      "Teklifi kabul et, örnek vardiya ve kapı işlemlerini dene.",
-    ],
-  ],
-  manager: [
-    ["İlanı aç", "Örnek görev, saat ve kontenjanı tesis panelinde belirle."],
-    [
-      "Başvuruyu değerlendir",
-      "Temsili profili incele ve uygun adaya vardiya teklifi ver.",
-    ],
-    [
-      "Yoklamayı tamamla",
-      "Kısa süreli test QR kodu ve örnek bordro akışını dene.",
-    ],
-  ],
-};
+  `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const normalize = (text) => text.toLocaleLowerCase("tr").normalize("NFD")
+  .replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i");
+const searchTokens = (query) => normalize(query.trim()).split(/\s+/).filter(Boolean);
+
+export function selectLandingJobs(jobs, { query, role, slot, order, roles, slots, rates }) {
+  const tokens = searchTokens(query);
+  const matches = jobs.filter((job) => {
+    const haystack = normalize([roles[job.role], categories[job.role]?.title,
+      slots[job.slot], "Concorde Bafra KKTC"].filter(Boolean).join(" "));
+    return (slot === "" || String(job.slot) === slot) && tokens.every((token) => haystack.includes(token));
+  });
+  const counts = categories.map((_, index) => matches.filter((job) => job.role === index).length);
+  const list = matches.filter((job) => role === "" || String(job.role) === role);
+  if (order === "pay") list.sort((a, b) => rates[b.role] - rates[a.role] || a.slot - b.slot);
+  else if (order === "seats") list.sort((a, b) => b.seats - a.seats || a.slot - b.slot);
+  else list.sort((a, b) => a.slot - b.slot || a.id - b.id);
+  return { list, counts, total: matches.length };
+}
+
+const valueOptions = (items, selected, escape) => items.map(([value, name]) =>
+  `<option value="${escape(value)}"${value === selected ? " selected" : ""}>${escape(name)}</option>`).join("");
+
 export function landingView({
-  jobs,
-  filtering,
-  filterRole,
-  flow,
-  roles,
-  slots,
-  rates,
-  lira,
-  paths,
-  escape,
-  notice,
+  jobs, filtering, filterRole, filterSlot, sortOrder, flow, flowStep, roles, slots, rates, lira, paths, escape, notice,
 }) {
-  const search = filtering.trim().toLocaleLowerCase("tr");
-  const list = jobs.filter(
-    (j) =>
-      (filterRole === "" || String(j.role) === filterRole) &&
-      (!search ||
-        [
-          roles[j.role],
-          categories[j.role]?.[0],
-          slots[j.slot],
-          "Concorde Bafra KKTC",
-        ]
-          .join(" ")
-          .toLocaleLowerCase("tr")
-          .includes(search)),
-  );
-  return `<section class="ls-section" id="is-alanlari" aria-labelledby="categories-heading">
-    <div class="ls-section-head"><div><h2 id="categories-heading">Otelde hangi işi yapmak istersiniz?</h2><p>İlgini çeken alanı seç; o alandaki örnek vardiyaları doğrudan gör.</p></div></div>
-    <div class="ls-category-grid">${categories.map(([title, summary, draw], i) => `<button class="ls-tile" type="button" data-role-filter="${i}" data-filter-scroll="yes"><strong>${title}</strong><small>${summary}</small><span class="ls-tile-arrow">${arrow(14)}</span><svg class="ls-tile-art" viewBox="0 0 130 90" aria-hidden="true"><path d="${draw}" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join("")}</div>
+  const { list, counts, total } = selectLandingJobs(jobs, {
+    query: filtering, role: filterRole, slot: filterSlot, order: sortOrder, roles, slots, rates,
+  });
+  const facets = [["", "Tüm alanlar", total], ...categories.map(({ title }, i) => [String(i), title, counts[i]])];
+  const availableSlots = [...new Set(jobs.map((job) => job.slot))].sort((a, b) => a - b);
+  const hasFilters = Boolean(filterRole || filtering || filterSlot || sortOrder !== "shift");
+
+  return `<section class="ls-section ls-departments" id="is-alanlari" aria-labelledby="categories-heading">
+    <div class="ls-section-head ls-editorial-head">
+      <div><p class="ls-editorial-label">Otel operasyonları</p><h2 id="categories-heading">Çalışma alanını keşfet.</h2><p>Her ekibin işini tanı, ilgini çeken alandaki örnek vardiyaları aç.</p></div>
+      <span class="ls-department-count" aria-hidden="true">01–04 / İŞ ALANLARI</span>
+    </div>
+    <div class="ls-category-grid ls-editorial-grid">${categories.map(({ title, summary, art }, i) =>
+      `<button class="ls-tile ls-editorial-tile" type="button" data-role-filter="${i}" data-filter-scroll="yes">
+        <span class="ls-tile-index" aria-hidden="true">0${i + 1}</span>
+        <span class="ls-editorial-copy"><strong>${title}</strong><small>${summary}</small>
+          <span class="ls-tile-cta">İlanları gör ${arrow(16)}</span></span>
+        <img class="ls-role-visual" src="/concorde-demo/roles/${art}.webp" width="600" height="450" alt="" loading="lazy" decoding="async" />
+      </button>`).join("")}</div>
   </section>
-  <section class="ls-section ls-explorer" id="ilanlar" aria-labelledby="stage-heading">${notice}
-    <div class="ls-stage-top"><div class="ls-section-head"><div><h2 tabindex="-1" id="stage-heading">Açık vardiya ilanları</h2><p>İlanı herkes inceleyebilir. Başvuru için örnek aday hesabı gerekir.</p></div></div>
-    <form class="ls-search" data-form="search" role="search" aria-label="Örnek vardiyada ara"><label>Göreve göre ara<input type="search" name="query" maxlength="60" value="${escape(filtering)}" placeholder="Örn. banket veya mutfak"></label><button class="ls-action ls-action-primary" type="submit">İlanları ara ${arrow(16)}</button></form></div>
-    <div class="ls-filters" role="group" aria-label="Vardiya alanı">${[["", "Tüm alanlar"], ...categories.map(([name], i) => [String(i), name])].map(([value, label]) => `<button type="button" class="ls-filter" data-role-filter="${value}" aria-pressed="${filterRole === value}">${label}</button>`).join("")}</div>
-    <p class="ls-list-count" role="status">${list.length} açık örnek vardiya${search ? " · arama sonucu" : ""}</p>
-    ${list.length ? `<div class="ls-job-list">${list.map((j) => `<article class="ls-job"><div class="ls-job-role"><span class="ls-job-icon" aria-hidden="true"><svg viewBox="0 0 130 90"><path d="${categories[j.role]?.[2] ?? ""}" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h3>${roles[j.role]}</h3><p>${categories[j.role]?.[0] ?? ""}</p></div></div><dl class="ls-job-data"><div><dt>Vardiya</dt><dd>${slots[j.slot]}</dd></div><div><dt>Bafra · ${j.seats} kişilik</dt><dd>${lira.format(rates[j.role])}<small> / saat</small></dd></div></dl><a class="ls-action ls-action-secondary" href="${paths.candidate}#ilan-${j.id}" data-route="candidate" data-wanted="${j.id}">İlanı incele ve başvur ${arrow(16)}</a></article>`).join("")}</div>` : `<div class="ls-no-jobs"><p>Bu seçimle eşleşen örnek ilan yok.</p><div class="actions"><button type="button" class="ls-action ls-action-secondary" data-action="clearFilters">Filtreleri temizle</button></div></div>`}
+  <section class="ls-section ls-explorer ls-workboard" id="ilanlar" aria-labelledby="stage-heading">${notice}
+    <div class="ls-workboard-head ls-section-head ls-editorial-head"><div>
+      <p class="ls-editorial-label">Örnek ilan panosu</p>
+      <h2 tabindex="-1" id="stage-heading">Açık vardiya ilanları</h2>
+      <p>Görevi, saati ve örnek ücreti karşılaştır. Başvuru için örnek aday hesabı gerekir.</p>
+    </div><span class="ls-workboard-context">Bafra · Demo</span></div>
+    <div class="ls-workboard-tools">
+      <form class="ls-search ls-workboard-form" data-form="search" role="search" aria-label="Örnek vardiyada ara">
+        <label>Görev veya konum<input type="search" name="query" maxlength="60" value="${escape(filtering)}" placeholder="Örn. mutfak Bafra"></label>
+        <label><span id="ls-visit-slot-label">Vardiya</span><select name="slot" aria-labelledby="ls-visit-slot-label">${valueOptions([["", "Tüm vardiyalar"], ...availableSlots.map((i) => [String(i), slots[i]])], filterSlot, escape)}</select></label>
+        <label><span id="ls-visit-order-label">Sırala</span><select name="order" aria-labelledby="ls-visit-order-label">${valueOptions([["shift", "Vardiya sırası"], ["pay", "Saatlik ücret: yüksekten"], ["seats", "Kontenjan: yüksekten"]], sortOrder, escape)}</select></label>
+        <button class="ls-action ls-action-primary" type="submit">Sonuçları getir ${arrow(16)}</button>
+      </form>
+      <div class="ls-filters" role="group" aria-label="Vardiya alanı">${facets.map(([value, label, count]) =>
+        `<button type="button" class="ls-filter" data-role-filter="${value}" aria-pressed="${filterRole === value}">${label} <span>${count}</span></button>`).join("")}</div>
+    </div>
+    <div class="ls-result-bar">
+      <p class="ls-list-count" role="status"><strong>${list.length}</strong> açık örnek vardiya${filtering ? ` · “${escape(filtering)}”` : ""}</p>
+      ${hasFilters ? '<button class="ls-reset-filters" type="button" data-action="clearFilters">Filtreleri temizle</button>' : ""}
+    </div>
+    ${list.length ? `<div class="ls-job-list">${list.map((j) => `<article class="ls-job">
+      <div class="ls-job-role"><div><p class="ls-job-category">${categories[j.role]?.title ?? ""}</p><h3>${escape(roles[j.role])}</h3></div></div>
+      <dl class="ls-job-data"><div><dt>Vardiya</dt><dd>${escape(slots[j.slot])}</dd></div><div><dt>Saatlik örnek ücret</dt><dd>${lira.format(rates[j.role])}</dd></div></dl>
+      <div class="ls-job-action-group"><span>Bafra · ${Number(j.seats)} kontenjan</span>
+        <a class="ls-action ls-action-secondary" href="${paths.candidate}#ilan-${Number(j.id)}" data-route="candidate" data-wanted="${Number(j.id)}">İlanı incele ${arrow(16)}</a></div>
+      <details class="ls-job-details"><summary>Görev ve başvuru bilgisi</summary><p>${categories[j.role]?.summary ?? ""} Bu ilan demo amaçlıdır. Başvuru akışında gerçek kişisel bilgi istenmez.</p></details>
+    </article>`).join("")}</div>` : `<div class="ls-no-jobs"><strong>Eşleşen örnek ilan yok.</strong><p>Aramanı kısaltabilir veya farklı bir vardiya seçebilirsin.</p><button type="button" class="ls-action ls-action-secondary" data-action="clearFilters">Tüm ilanlara dön</button></div>`}
   </section>
-  <section class="ls-section ls-process" id="isleyis" aria-labelledby="flow-heading">
-    <div class="ls-section-head"><div><h2 id="flow-heading">İlandan vardiyaya</h2><p>Aynı vardiyayı adayın veya tesis ekibinin gözünden adım adım izleyin.</p></div>
-    <div class="ls-flow-toggle" role="group" aria-label="Akışı role göre göster"><button type="button" data-flow="candidate" aria-pressed="${flow === "candidate"}">Aday akışı</button><button type="button" data-flow="manager" aria-pressed="${flow === "manager"}">Tesis akışı</button></div></div>
-    <ol class="ls-flow">${flows[flow].map(([title, detail], i) => `<li><span aria-hidden="true">${i + 1}</span><div><strong>${title}</strong><p>${detail}</p></div></li>`).join("")}</ol>
-    <div class="ls-flow-link"><a class="ls-action ls-action-secondary" href="${paths[flow]}" data-route="${flow}">${flow === "candidate" ? "Aday hesabını aç" : "Tesis yönetimine git"} ${arrow(16)}</a></div>
-  </section>`;
+  ${landingProcess({ flow, paths, activeStep: flowStep })}`;
 }

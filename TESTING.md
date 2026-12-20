@@ -57,3 +57,8 @@ Tarayıcı regresyonu üç yüzey geometrisini, gerçek logoların decode edilme
 ### Merkezi yüzeyin sadeleştirilmesi
 
 - Yalnızca orta yüzey değişti. Dar ve geniş ekranda alt kenar aralığını, başlık ve kısayolları, fotoğraf ve logo kuşağının yerleşimini kontrol edin. Klavyeyle seçilen alanın ilgili örnek ilanı listelediğini doğrulayın.
+
+### Editoryal iş alanları, ilan panosu ve işleyiş
+
+- Dört orijinal temsili fotoğraf/nesne çalışması WebP (toplam 122 KB); iş alanı kartları mevcut ilan filtrelerini açar. İlan panosunda Türkçe karakterden bağımsız, birden çok sözcükle arama; vardiya filtresi; örnek ücret ve kontenjan sıralaması; sıfırlama ve görev bilgisi ekleri kontrol edildi.
+- İzole Chromium: 320, 390, 620, 740, 768, 930, 1024, 1240, 1440, 1665, 1818 ve 1920 px. Kart→ilan, sonuç odağı, boş durum, doğru ilana bağlantı, aday/tesis adımları ve klavye odağı geçti. Görseller yükleniyor; yatay taşma, sayfa hatası veya yazma isteği yok. Sentetik veri kullanıldı, üretim ve saha veritabanı değişmedi.
