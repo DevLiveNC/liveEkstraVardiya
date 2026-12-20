@@ -93,7 +93,7 @@ export async function download(type: string, id: string) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
-export function Actions({ modal: m, ctx: c, close, success, change }: any) {
+export function Actions({ modal: m, ctx: c, close, success, change, privateConcorde = false }: any) {
   const { action: a, row: r = {}, title, extra = {} } = m,
     d = r.data ?? {},
     now = c.now;
@@ -448,6 +448,9 @@ export function Actions({ modal: m, ctx: c, close, success, change }: any) {
               }{" "}
               kaydedilecek.
             </p>
+            <p className="muted">
+              Sunucu onayı görünmeden kapı işlemi tamamlanmış sayılmaz.
+            </p>
             {!code && <Camera onRead={setCode} />}
             <label>
               {code
@@ -741,7 +744,7 @@ export function Actions({ modal: m, ctx: c, close, success, change }: any) {
         } else setDraft(data);
         return;
       }
-      const result = await api("act", {
+      const result = await api(privateConcorde && a === "scan" ? "qr" : "act", {
         ...(draft ?? data),
         ...extra,
         ...(a === "editShift" ? { expectedRevision: d.revision ?? 0 } : {}),

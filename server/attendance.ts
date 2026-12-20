@@ -1,9 +1,13 @@
 import { z } from "zod";
 import QRCode from "qrcode";
+import type { PoolClient } from "pg";
 import {
   Scope,
   type Row,
   type Body,
+  type Member,
+  type Site,
+  defaultPolicy,
   check,
   sign,
   digest,
@@ -129,6 +133,70 @@ function record(s: Scope, a: Row, dir: string, at: number, source: string) {
   }
   return s.add("event", dir, { at, source }, a);
 }
+/**
+ * A scan coordinates with other writes through the site lock, but concurrent
+ * scans on separate assignments share that lock. The assignment lock provides
+ * atomic replay and composes with the existing unique event/sheet indexes.
+ * Every business rule remains in attendance() and record().
+ */
+export async function scanAssignment(
+  q: PoolClient,
+  user: Member,
+  body: Body,
+  now: number,
+) {
+  check(user.role === "worker", "Bu işlem için yetkiniz yok.", 403);
+  const id = z.uuid().parse(body.id);
+  const site: Site | undefined = (
+    await q.query("select * from sites where id=$1 for share", [user.site])
+  ).rows[0];
+  check(site, "Tesis bulunamadı.", 404);
+  site.policy = { ...defaultPolicy, ...site.policy };
+
+  const a: Row | undefined = (
+    await q.query(
+      `select r.id,r.dept,r.worker,r.parent,r.kind,r.state,r.data,r.created
+       from records r join members m on m.site=r.site and m.id=r.worker
+       where r.site=$1 and r.id=$2 and r.worker=$3 and r.kind='assignment'
+         and m.enabled and m.role='worker'
+       for no key update of r`,
+      [site.id, id, user.id],
+    )
+  ).rows[0];
+  check(a, "Kayıt bulunamadı.", 404);
+  // Do not wait on a session row while waiting on the site row: account-disable
+  // holds the site first and then clears sessions. Recheck after locking.
+  check(
+    (
+      await q.query(
+        "select 1 from sessions where token=$1 and member=$2 and expires>now()",
+        [user.session, user.id],
+      )
+    ).rowCount,
+    "Lütfen tekrar oturum açın.",
+    401,
+  );
+
+  // Deliberately separate from the lock query: after a queued retry acquires
+  // the lock, READ COMMITTED must see events committed by the previous scan.
+  const relevant: Row[] = (
+    await q.query(
+      `select id,dept,worker,parent,kind,state,data,created from records
+       where site=$1 and parent=$2 and worker=$3 and kind in ('event','sheet')
+       union all
+       select id,dept,worker,parent,kind,state,data,created from records
+       where site=$1 and worker=$3 and $4 and kind in ('profile','document')
+       order by created,id`,
+      [site.id, id, user.id, body.dir === "in"],
+    )
+  ).rows;
+  const scope = new Scope(q, site, user, [a, ...relevant], now);
+  const result = await attendance(scope, body);
+  check(result, "İşlem bulunamadı.", 404);
+  await scope.flush();
+  return { id: result.id };
+}
+
 export async function attendance(s: Scope, b: Body) {
   switch (b.action) {
     case "scan": {
