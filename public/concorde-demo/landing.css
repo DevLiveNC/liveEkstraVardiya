@@ -1012,25 +1012,24 @@
   .ls-quick {
     grid-area: 1 / 1 / 2 / -1;
     z-index: 4;
-    align-self: end;
-    justify-self: center;
-    inline-size: min(22.5rem, 28.5%);
-    block-size: auto;
-    min-block-size: 9.4rem;
-    margin-inline-start: 5.1%;
-    margin-bottom: 0.55rem;
-    padding: 1.85rem 1.55rem 1.15rem;
+    align-self: stretch;
+    justify-self: stretch;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    padding: 0 0 clamp(1.55rem, 2.6cqw, 2.15rem);
     pointer-events: none;
   }
   .ls-quick-art {
-    clip-path: none;
-    border-radius: 48% 48% 1.45rem 1.45rem / 62% 62% 1.25rem 1.25rem;
-    background: #e6edf3;
+    border-radius: 0;
+    clip-path: url(#ls-middle-sweep);
+    background: #e8ebee;
   }
   .ls-quick-content {
     position: relative;
     z-index: 1;
-    max-inline-size: 16.5rem;
+    max-inline-size: 18rem;
+    translate: 6.61cqw 0;
   }
   .ls-quick-roles button {
     pointer-events: auto;
