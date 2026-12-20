@@ -6,3 +6,9 @@
 - 06–10: başvuru/teklif, dijital CV, tesis yönetimi, aday havuzu ve takvim planlama.
 - 11–14: QR mola ve puantaj, sentetik bordro/dekont, özel mesajlaşma ve açıklanabilir öneriler.
 - 15: platform toplu veri sınırları, pilot kotası, yerel PWA/CI, yük ve veritabanı geri yükleme deneyi.
+
+## Aday erişimi ve otel işe alımı
+
+- Açılıştan doğrudan vardiya arama; tesis filtresi, aday ilan kartında tarih, saat, ücret ve tesise özel giriş.
+- İK ve departman amiri için eylem odaklı işe alım görünümü; gruplu form, tutar ve tarih kontrolleri, taslak ve sunucu önizlemesi.
+- Yayın ve onay sonucu gerçek kayıt durumunu gösterir. Pilot kapısı ve SQL şeması değişmedi.

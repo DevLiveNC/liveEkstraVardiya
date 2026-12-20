@@ -81,7 +81,7 @@ export async function planRequest(s: Scope, b: Body) {
     output.push(request.id);
     s.audit("planRequest", request);
   }
-  return { id: output[0], requests: output };
+  return { id: output[0], requests: output, venue: str.parse(recipe.venue) };
 }
 
 export function previewPublication(s: Scope, id: string) {
@@ -101,14 +101,20 @@ export function previewPublication(s: Scope, id: string) {
         ? ((r.data.end - r.data.start) / minute - r.data.break) / 60
         : 1),
   }));
-  const forecast = Math.round(positions.reduce((n, r) => n + r.forecast, 0));
+  const forecast = positions.reduce((n, r) => n + r.forecast, 0);
+  const issue = !positions.length
+    ? "Bu talepte yayınlanacak pozisyon yok."
+    : positions.some((p) => p.deadline <= s.now)
+      ? "Son başvuru tarihi geçti. Açık bir tarih ile talebi şablondan çoğaltın."
+      : forecast > req.data.budget
+        ? "Talep bütçesi temel ücreti karşılamıyor."
+        : null;
   return {
     positions,
-    forecast,
+    forecast: Math.round(forecast),
     budget: req.data.budget,
-    ready:
-      positions.length > 0 &&
-      positions.every((p) => p.deadline > s.now) &&
-      forecast <= req.data.budget,
+    ready: !issue,
+    issue,
+    approvalRequired: Boolean(s.site.policy.approval),
   };
 }

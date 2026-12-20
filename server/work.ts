@@ -399,23 +399,23 @@ export async function workforce(s: Scope, b: Body) {
         submit ? ["draft"] : ["pending", "draft"],
       );
       const state = submit && site.policy.approval ? "pending" : "published";
-      const estimated = s
-        .list("shift", req.id)
-        .reduce(
-          (sum, r) =>
-            sum +
-            r.data.capacity *
-              r.data.rate *
-              (r.data.mode === "hour"
-                ? ((r.data.end - r.data.start) / minute - r.data.break) / 60
-                : 1),
-          0,
-        );
+      const children = s.list("shift", req.id);
+      check(children.length, "Bu talepte yayınlanacak pozisyon yok.");
+      const estimated = children.reduce(
+        (sum, r) =>
+          sum +
+          r.data.capacity *
+            r.data.rate *
+            (r.data.mode === "hour"
+              ? ((r.data.end - r.data.start) / minute - r.data.break) / 60
+              : 1),
+        0,
+      );
       check(
         estimated <= req.data.budget,
         "Talep bütçesi temel ücreti karşılamıyor.",
       );
-      for (const shift of s.list("shift", req.id)) {
+      for (const shift of children) {
         check(shift.data.deadline > now, "Son başvuru tarihi geçti.");
         s.update(shift, state);
       }

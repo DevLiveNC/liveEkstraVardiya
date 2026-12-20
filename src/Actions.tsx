@@ -1,4 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { PublicationSummary } from "./features/hotel/Recruitment";
+import {
+  DraftSummary,
+  RequestFields,
+  requestAmounts,
+} from "./features/hotel/RequestForm";
 import {
   api,
   at,
@@ -93,14 +99,20 @@ export function Actions({ modal: m, ctx: c, close, success, change }: any) {
     now = c.now;
   const [err, setErr] = useState(""),
     [busy, setBusy] = useState(false),
-    [count, setCount] = useState(1),
+    [positionIds, setPositionIds] = useState([0]),
     [code, setCode] = useState("");
+  const nextPosition = useRef(1);
   const [draft, setDraft] = useState<Obj>();
+  const [forecast, setForecast] = useState(0);
+  const [previewAttempt, setPreviewAttempt] = useState(0);
+  const previewFocus = useRef<HTMLElement>(null);
   const [preview, setPreview] = useState<Obj>();
   const publication = a === "publish" || a === "submit";
   useEffect(() => {
     if (!publication) return;
     let active = true;
+    setErr("");
+    setPreview(undefined);
     void api("publication-preview/" + r.id)
       .then((value) => {
         if (!value) throw Error("Oturumunuzu tekrar açın.");
@@ -112,7 +124,10 @@ export function Actions({ modal: m, ctx: c, close, success, change }: any) {
     return () => {
       active = false;
     };
-  }, [publication, r.id]);
+  }, [publication, previewAttempt, r.id]);
+  useEffect(() => {
+    if (draft) previewFocus.current?.focus();
+  }, [draft]);
   const role = c.user.role;
   const dept = (
     <Field
@@ -310,21 +325,19 @@ export function Actions({ modal: m, ctx: c, close, success, change }: any) {
       case "publish":
       case "submit":
         return preview ? (
-          <div className="planning-preview">
-            <h3>Yayın önizlemesi</h3>
-            {preview.positions.map((p: Obj) => (
-              <p key={p.id}>
-                {p.title} · {at(p.start)} — {at(p.end)} · {p.capacity} yer
-              </p>
-            ))}
-            <p>
-              Temel ücret tahmini: {money(preview.forecast)} /{" "}
-              {money(preview.budget)} bütçe
-            </p>
-            {!preview.ready && (
-              <p role="alert">Bütçeyi veya başvuru süresini kontrol edin.</p>
-            )}
-          </div>
+          <PublicationSummary
+            preview={preview}
+            title={d.venue ?? "Vardiya talebi"}
+            approval={a === "submit" && preview.approvalRequired}
+          />
+        ) : err ? (
+          <button
+            type="button"
+            className="quiet"
+            onClick={() => setPreviewAttempt((n) => n + 1)}
+          >
+            Önizlemeyi yeniden yükle
+          </button>
         ) : (
           <p role="status">Yayın önizlemesi hazırlanıyor…</p>
         );
@@ -356,73 +369,19 @@ export function Actions({ modal: m, ctx: c, close, success, change }: any) {
         );
       case "request":
         return (
-          <>
-            {role === "hr" && dept}
-            <Field name="venue" label="Etkinlik alanı" />
-            <Field
-              label="Toplam tekrar"
-              name="repeat"
-              value={1}
-              type="number"
-              min={1}
-              max={12}
-            />
-            <Field
-              label="Tekrar sıklığı"
-              name="interval"
-              options={{ "7": "Haftalık", "1": "Günlük" }}
-              value="7"
-            />
-            {date("Son başvuru", "deadline", now + 30 * 60000)}
-            {date("Başlangıç", "start", now + 60 * 60000)}
-            {date("Bitiş", "end", now + 240 * 60000)}
-            {number("Mola (dk)", "break", 15)}
-            {number("Bütçe (kuruş)", "budget", 1000000)}
-            {Array.from({ length: count }, (_, i) => (
-              <fieldset key={i}>
-                <legend>Görev {i + 1}</legend>
-                <Field name={"title" + i} label="Pozisyon" />
-                {number("Kontenjan", "capacity" + i, 3)}
-                {number("Ücret (kuruş)", "rate" + i, 150000)}
-                <Field
-                  label="Hesaplama"
-                  name={"mode" + i}
-                  options={{ shift: "Vardiya başı", hour: "Saatlik" }}
-                />
-                <Field
-                  name={"document" + i}
-                  label="Zorunlu belge (isteğe bağlı)"
-                  required={false}
-                />
-                <Field
-                  name={"experience" + i}
-                  label="İlan deneyim bilgisi"
-                  options={{
-                    unset: "Belirtilmedi",
-                    entry: "İlk vardiyaya açık",
-                    experienced: "Deneyim isteniyor",
-                  }}
-                />
-              </fieldset>
-            ))}
-            {count < 15 && (
-              <button
-                className="quiet"
-                type="button"
-                onClick={() => setCount(count + 1)}
-              >
-                + Pozisyon ekle
-              </button>
-            )}
-            <Field name="meeting" label="Buluşma noktası" />
-            <Field name="shuttle" label="Servis" />
-            <label className="check">
-              <input type="checkbox" name="meal" />
-              Yemek sağlanır
-            </label>
-            <Field name="dress" label="Kıyafet" />
-            <Field name="terms" label="Koşullar ve iptal" type="textarea" />
-          </>
+          <RequestFields
+            c={c}
+            ids={positionIds}
+            add={() => {
+              const id = nextPosition.current++;
+              setPositionIds((ids) => (ids.length >= 15 ? ids : [...ids, id]));
+            }}
+            remove={(id) =>
+              setPositionIds((ids) =>
+                ids.length === 1 ? ids : ids.filter((x) => x !== id),
+              )
+            }
+          />
         );
       case "editShift":
         return (
@@ -712,9 +671,19 @@ export function Actions({ modal: m, ctx: c, close, success, change }: any) {
         );
     }
   }
-  async function submit(e: any) {
+  async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (busy) return;
+    if (busy || (publication && !preview?.ready)) return;
+    if (a === "request" && draft && forecast > draft.budget) return;
+    if (
+      (publication || a === "request" || a === "repeatRequest") &&
+      !navigator.onLine
+    ) {
+      setErr(
+        "Bağlantı yok; ilan işlemi kaydedilmedi. Bağlantı geldiğinde tekrar deneyin.",
+      );
+      return;
+    }
     if (a === "scan" && !navigator.onLine) {
       setErr(
         "Bağlantı yok; işlem kaydedilmedi. Bağlanınca güncel QR kodunu okutun.",
@@ -724,13 +693,19 @@ export function Actions({ modal: m, ctx: c, close, success, change }: any) {
     setBusy(true);
     setErr("");
     try {
+      const continueToReview =
+        (e.nativeEvent as SubmitEvent).submitter?.getAttribute(
+          "data-continue",
+        ) === "review";
       const f = e.currentTarget,
         data: Obj = Object.fromEntries(new FormData(f));
-      for (const el of f.querySelectorAll("input[type=checkbox]"))
+      for (const el of f.querySelectorAll<HTMLInputElement>(
+        "input[type=checkbox][name]",
+      ))
         data[el.name] = el.checked;
       if (a === "evaluateWorker") data.score = Number(data.score);
       if (a === "request")
-        data.positions = Array.from({ length: count }, (_, i) =>
+        data.positions = positionIds.map((i) =>
           Object.fromEntries(
             ["title", "mode", "capacity", "rate", "document", "experience"].map(
               (k) => [k, data[k + i]],
@@ -759,7 +734,11 @@ export function Actions({ modal: m, ctx: c, close, success, change }: any) {
         return;
       }
       if (["request", "repeatRequest"].includes(a) && !draft) {
-        setDraft(data);
+        if (a === "request") {
+          const prepared = requestAmounts(data, c.site.zone, now);
+          setForecast(prepared.forecast);
+          setDraft(prepared.payload);
+        } else setDraft(data);
         return;
       }
       const result = await api("act", {
@@ -771,7 +750,7 @@ export function Actions({ modal: m, ctx: c, close, success, change }: any) {
         action: ["request", "repeatRequest"].includes(a) ? "planRequest" : a,
       });
       if (!result) throw Error("Yeniden oturum açın.");
-      await success(result);
+      await success(result, continueToReview && result.requests?.length === 1);
     } catch (e: any) {
       setErr(e.message);
     } finally {
@@ -780,12 +759,48 @@ export function Actions({ modal: m, ctx: c, close, success, change }: any) {
   }
   return (
     <Sheet title={title} close={close}>
-      <form onSubmit={submit}>
+      <form
+        onSubmit={submit}
+        className={
+          a === "request" || publication ? "recruit-action-form" : undefined
+        }
+      >
         <div className="action-fields" hidden={Boolean(draft)}>
           {fields()}
         </div>
-        {draft && (
-          <section className="planning-preview">
+        {draft && a === "request" && (
+          <div
+            className="recruit-draft"
+            ref={(el) => {
+              previewFocus.current = el;
+            }}
+            tabIndex={-1}
+            aria-label="Taslak önizlemesi"
+          >
+            <DraftSummary
+              draft={{ ...draft, zone: c.site.zone }}
+              forecast={forecast}
+            />
+            <button
+              type="button"
+              className="quiet"
+              onClick={() => {
+                setErr("");
+                setDraft(undefined);
+              }}
+            >
+              Bilgileri düzenle
+            </button>
+          </div>
+        )}
+        {draft && a !== "request" && (
+          <section
+            className="planning-preview"
+            ref={(el) => {
+              previewFocus.current = el;
+            }}
+            tabIndex={-1}
+          >
             <h3>Taslak önizlemesi</h3>
             <p>
               {draft.venue ?? d.venue} · {draft.repeat}{" "}
@@ -831,16 +846,43 @@ export function Actions({ modal: m, ctx: c, close, success, change }: any) {
         )}
         {err && <p role="alert">{err}</p>}
         {a !== "detail" && (
-          <button disabled={busy || (publication && !preview?.ready)}>
+          <button
+            disabled={
+              busy ||
+              (publication && !preview?.ready) ||
+              (a === "request" && Boolean(draft) && forecast > draft?.budget)
+            }
+          >
             {busy
               ? "Kaydediliyor…"
-              : ["request", "repeatRequest"].includes(a)
+              : a === "request"
                 ? draft
-                  ? "Taslakları oluştur"
-                  : "Önizle"
-                : "Onayla"}
+                  ? "Taslağı kaydet"
+                  : "İlan önizlemesine geç"
+                : a === "repeatRequest"
+                  ? draft
+                    ? "Taslakları oluştur"
+                    : "Önizle"
+                  : publication
+                    ? a === "submit" && preview?.approvalRequired
+                      ? "Onay için gönder"
+                      : "İlanı yayınla"
+                    : "Onayla"}
           </button>
         )}
+        {a === "request" &&
+          Number(draft?.repeat) === 1 &&
+          forecast <= draft?.budget && (
+            <button
+              type="submit"
+              className="quiet"
+              data-continue="review"
+              disabled={busy}
+            >
+              Kaydet ve {role === "hr" ? "yayın kontrolüne" : "onay kontrolüne"}{" "}
+              geç
+            </button>
+          )}
       </form>
     </Sheet>
   );

@@ -4,3 +4,7 @@
 2. Pilot sonrası: fiziksel cihaz/QR ve gerçek saha koşullarını yalnız onaylı deneme ortamında, bağımsız güvenlik ve erişilebilirlik kapsamıyla doğrula.
 3. Mevzuat, finans ve veri işleme yükümlülükleri için uzman onayı alınmadan gerçek çalışan, banka, SMS, e-posta veya push kullanılmaz.
 4. Production veri planı, geri dönüş ve görev ayrımı ayrı yayın onayı gerektirir.
+
+## Pilot sonrası işe alım iyileştirmesi
+
+Aday açılışı ve otel işe alımı: yerel doğrulama tamamlandı. Sonraki yayın adımı korumalı Vercel önizlemesinde oturumlu İK → aday yolculuğu ve fiziksel cihaz kontrolü.

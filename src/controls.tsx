@@ -228,27 +228,70 @@ export function Login({
     !preview && location.pathname === "/kayit",
   );
   const [listing, setListing] = useState<Obj>();
+  const [listingState, setListingState] = useState<
+    "loading" | "ready" | "missing" | "error"
+  >("loading");
+  const [listingRevision, refreshListing] = useState(0);
   useEffect(() => {
     let current = true;
     setListing(undefined);
+    setListingState("loading");
     if (target && slug === target.site)
       api("portal/" + encodeURIComponent(slug) + "?listing=" + target.id)
         .then((r) => {
-          if (current) setListing(r?.shifts[0]?.data);
+          if (!current) return;
+          const detail = r?.shifts[0]?.data;
+          setListing(detail);
+          setListingState(detail ? "ready" : "missing");
         })
-        .catch((e) => {
-          if (current) setError(e.message);
+        .catch(() => {
+          if (current) setListingState("error");
         });
     return () => {
       current = false;
     };
-  }, [slug]);
+  }, [slug, listingRevision]);
   return (
     <section className="login">
       <div className="canvas">
         <Logo />
-        {listing ? (
+        {target && (
+          <a
+            className="job-link"
+            href={"/ilanlar?tesis=" + encodeURIComponent(target.site)}
+          >
+            ‹ İlanlara dön
+          </a>
+        )}
+        {target && slug !== target.site ? (
+          <p>
+            Bu ilan {target.site} tesisine ait. İlanı incelemek için tesis
+            kodunu düzelt.
+          </p>
+        ) : listing ? (
           <ShiftInfo d={listing} />
+        ) : target ? (
+          <div>
+            <h1>Vardiya ilanı</h1>
+            {listingState === "loading" && (
+              <p role="status">İlan yükleniyor…</p>
+            )}
+            {listingState === "missing" && (
+              <p role="status">İlan artık başvuruya açık değil.</p>
+            )}
+            {listingState === "error" && (
+              <div role="alert">
+                <p>İlan ayrıntıları yüklenemedi.</p>
+                <button
+                  type="button"
+                  className="quiet"
+                  onClick={() => refreshListing((n) => n + 1)}
+                >
+                  Yeniden dene
+                </button>
+              </div>
+            )}
+          </div>
         ) : (
           <>
             <h1>
@@ -293,7 +336,7 @@ export function Login({
           label="Kullanıcı adı"
           name="login"
           autoComplete="username"
-          placeholder={slug + ".hr"}
+          placeholder={slug + (target ? ".worker" : ".hr")}
         />
         <Field
           label="Parola"

@@ -637,7 +637,13 @@ export function application(clock = Date.now) {
               null,
             );
           await s.flush();
-          return { id: result.id, link: result.link };
+          return {
+            id: result.id,
+            link: result.link,
+            ...(["publish", "submit"].includes(action)
+              ? { publication: result.state }
+              : {}),
+          };
         }
         default:
           throw new Fault("Bulunamadı.", 404);

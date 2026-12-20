@@ -1,12 +1,15 @@
-import { useEffect, useState, type FormEvent } from "react";
-import { ArrowRight, CalendarDays, ClipboardCheck, QrCode } from "lucide-react";
-import { api, Art, Empty, Logo, money, type Obj } from "../../controls";
-
-const catalog = [
-  ["kiyi", "Kıyı Grand"],
-  ["tepe", "Tepe Suites"],
-  ["ada", "Ada Hotel"],
-] as const;
+import { useState, type FormEvent } from "react";
+import {
+  ArrowRight,
+  Building2,
+  CalendarDays,
+  CheckCircle2,
+  ClipboardCheck,
+  QrCode,
+} from "lucide-react";
+import { api, Logo } from "../../controls";
+import { PortalSearch, PublicListings } from "./PublicListings";
+import "./Landing.css";
 const publicPaths = [
   "/",
   "/ilanlar",
@@ -125,136 +128,102 @@ function Demo() {
   );
 }
 
-function Listings() {
-  const [site, setSite] = useState<string>("kiyi");
-  const [draft, setDraft] = useState("");
-  const [query, setQuery] = useState("");
-  const [next, setNext] = useState<string | null>(null);
-  const [rows, setRows] = useState<Obj[]>();
-  const [error, setError] = useState("");
-  const [revision, setRevision] = useState(0);
-  const [cursor, setCursor] = useState<string | null>(null);
-  useEffect(() => {
-    let current = true;
-    const search = new URLSearchParams({ limit: "12", q: query });
-    if (cursor) search.set("after", cursor);
-    void api("portal/" + site + "?" + search.toString())
-      .then((data) => {
-        if (!current) return;
-        if (!data || !Array.isArray(data.shifts))
-          throw Error("İlanlar doğrulanamadı.");
-        setRows(data.shifts);
-        setNext(data.next ?? null);
-      })
-      .catch((e: Error) => {
-        if (current) setError(e.message);
-      });
-    return () => {
-      current = false;
-    };
-  }, [site, query, cursor, revision]);
-  function reset() {
-    setRows(undefined);
-    setError("");
-    setNext(null);
-    setCursor(null);
-  }
+const steps = [
+  {
+    icon: CalendarDays,
+    title: "İlanı bul",
+    body: "Görevi, tesisi ve çalışma saatlerini karşılaştır.",
+    href: "/ilanlar",
+  },
+  {
+    icon: ClipboardCheck,
+    title: "Başvur ve teklifi incele",
+    body: "Tesis hesabınla başvur. Uygun teklifleri onayla.",
+    href: "/calisanlar",
+  },
+  {
+    icon: QrCode,
+    title: "Vardiyana giriş yap",
+    body: "Tesiste QR okut; giriş, mola ve çıkışını takip et.",
+    href: "/nasil-calisir",
+  },
+];
+
+function Home() {
   return (
-    <section className="public-section">
-      <h1>Pilot vardiya ilanları</h1>
-      <p>Yalnız yayınlanmış, başvurusu açık sentetik ilanlar gösterilir.</p>
-      <form
-        className="listing-filter"
-        onSubmit={(e) => {
-          e.preventDefault();
-          reset();
-          setQuery(draft.trim());
-          setRevision((n) => n + 1);
-        }}
-      >
-        <label>
-          Tesis
-          <select
-            value={site}
-            onChange={(e) => {
-              reset();
-              setSite(e.target.value);
-            }}
-          >
-            {catalog.map(([key, label]) => (
-              <option key={key} value={key}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Görev veya alan
-          <input
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            maxLength={80}
-          />
-        </label>
-        <button>İlan ara</button>
-      </form>
-      {error ? (
-        <div role="alert">
-          {error}{" "}
-          <button
-            className="quiet"
-            onClick={() => {
-              setError("");
-              setRevision((n) => n + 1);
-            }}
-          >
-            Yeniden dene
-          </button>
+    <>
+      <section className="staff-hero">
+        <div className="staff-hero-copy">
+          <small className="staff-kicker">
+            <span /> KKTC · OTEL VE ETKİNLİK VARDİYALARI
+          </small>
+          <h1>
+            Her vardiya
+            <br />
+            <em>yerli yerinde.</em>
+          </h1>
+          <p>
+            Otel ve etkinliklerdeki açık vardiyaları keşfet. Ücreti, saati ve
+            tesisi gör; sana uyan göreve başvur.
+          </p>
+          <div className="staff-hero-links">
+            <a className="staff-primary" href="/ilanlar">
+              İlanları gör <ArrowRight />
+            </a>
+            <a className="staff-text-link" href="/giris">
+              <Building2 /> İşletme girişi
+            </a>
+          </div>
         </div>
-      ) : !rows ? (
-        <p role="status">İlanlar yükleniyor…</p>
-      ) : !rows.length ? (
-        <Empty />
-      ) : (
-        <ul className="public-list">
-          {rows.map((r) => (
-            <li key={r.id}>
-              <div>
-                <strong>{r.data.title}</strong>
-                <p>
-                  {r.data.venue} · {money(r.data.rate)}
-                  {r.data.mode === "hour" ? " / saat" : " / vardiya"}
-                </p>
-              </div>
-              <a href={"/ilan/" + site + "/" + r.id}>
-                İlanı incele ve giriş yap <ArrowRight />
+        <figure className="staff-hero-visual">
+          <img
+            src="/staff-hospitality.svg"
+            alt=""
+            width="620"
+            height="500"
+            fetchPriority="high"
+          />
+          <figcaption>
+            <span>01</span> <span>KKTC / KONAKLAMA &amp; ETKİNLİK</span>
+          </figcaption>
+        </figure>
+        <PortalSearch />
+      </section>
+      <PublicListings compact />
+      <section className="staff-process" aria-labelledby="process-heading">
+        <div>
+          <small className="staff-kicker">BAŞVURUDAN TESİSE</small>
+          <h2 id="process-heading">Vardiyana üç adım.</h2>
+        </div>
+        <ol>
+          {steps.map(({ icon: Icon, title, body, href }, i) => (
+            <li key={title}>
+              <span className="staff-step-mark">
+                0{i + 1} <Icon aria-hidden="true" />
+              </span>
+              <a href={href}>
+                {title} <ArrowRight aria-hidden="true" />
               </a>
+              <p>{body}</p>
             </li>
           ))}
-        </ul>
-      )}
-      {(cursor || next) && (
-        <div className="public-actions">
-          {cursor && (
-            <button className="quiet" onClick={reset}>
-              İlk sayfa
-            </button>
-          )}
-          {next && (
-            <button
-              onClick={() => {
-                setRows(undefined);
-                setError("");
-                setCursor(next);
-                setNext(null);
-              }}
-            >
-              Sonraki ilanlar
-            </button>
-          )}
+        </ol>
+      </section>
+      <aside className="staff-hotel-callout" aria-label="İşletmeler için">
+        <div>
+          <small className="staff-kicker">
+            <CheckCircle2 /> İŞLETMELER İÇİN
+          </small>
+          <h2>Ekibine uygun vardiyayı aç.</h2>
+          <p>
+            İlan, başvuru, teklif ve puantajı aynı çalışma alanında takip et.
+          </p>
         </div>
-      )}
-    </section>
+        <a className="staff-primary" href="/isletmeler">
+          İşletme çözümünü gör <ArrowRight />
+        </a>
+      </aside>
+    </>
   );
 }
 
@@ -271,15 +240,36 @@ export function Landing({ path, preview }: { path: string; preview: boolean }) {
           <Logo />
         </a>
         <div role="navigation" aria-label="Tanıtım">
-          <a href="/ilanlar">İlanlar</a>
-          <a href="/calisanlar">Çalışanlar</a>
-          <a href="/isletmeler">İşletmeler</a>
-          <a href="/giris">Oturum aç</a>
+          <a
+            href="/ilanlar"
+            aria-current={route === "/ilanlar" ? "page" : undefined}
+          >
+            Vardiya ilanları
+          </a>
+          <a
+            href="/calisanlar"
+            aria-current={route === "/calisanlar" ? "page" : undefined}
+          >
+            Çalışanlar
+          </a>
+          <a
+            href="/isletmeler"
+            aria-current={route === "/isletmeler" ? "page" : undefined}
+          >
+            İşletmeler
+          </a>
+          <a className="staff-signin" href="/giris">
+            Oturum aç <ArrowRight />
+          </a>
         </div>
       </header>
+      <div className="staff-pilot-note">
+        <span /> {preview ? "Korumalı pilot" : "Yerel pilot"} · İlanlar ve
+        işlemler yalnızca test amaçlıdır.
+      </div>
       <main id="public-main" tabIndex={-1}>
         {route === "/ilanlar" ? (
-          <Listings />
+          <PublicListings />
         ) : route === "/demo" ? (
           <Demo />
         ) : text ? (
@@ -313,53 +303,13 @@ export function Landing({ path, preview }: { path: string; preview: boolean }) {
             </div>
           </section>
         ) : (
-          <>
-            <section className="public-hero">
-              <div>
-                <small>KKTC · Erişim kontrollü örnek pilot</small>
-                <h1>
-                  Her vardiya
-                  <br />
-                  yerli yerinde.
-                </h1>
-                <p>
-                  Çalışanlar için uygun vardiya, işletmeler için başvurudan
-                  puantaja tek akış.
-                </p>
-                <div className="public-actions">
-                  <a className="public-primary" href="/ilanlar">
-                    İlanları gör <ArrowRight />
-                  </a>
-                  <a href="/demo">İşletme demosu</a>
-                  <a href="/giris">Pilot girişi</a>
-                </div>
-              </div>
-              <div className="public-art">
-                <Art />
-              </div>
-            </section>
-            <section className="public-steps" aria-label="Pilot akışı">
-              <a href="/ilanlar">
-                <CalendarDays />
-                <strong>Başvuru ve teklif</strong>
-                <span>Uygun görevi inceleyin, gelen teklifi teyit edin.</span>
-              </a>
-              <a href="/nasil-calisir">
-                <QrCode />
-                <strong>Tesis girişinde QR</strong>
-                <span>Giriş ve çıkış ayrı ve izlenebilir kayıtlardır.</span>
-              </a>
-              <a href="/isletmeler">
-                <ClipboardCheck />
-                <strong>Yetkili onayı</strong>
-                <span>Puantaj ve sentetik ödeme onayları farklı rollerde.</span>
-              </a>
-            </section>
-          </>
+          <Home />
         )}
       </main>
       <footer className="public-footer">
-        <span>liveDevelopment · Yalnız sentetik test verisi</span>
+        <span>
+          <Logo /> <small>liveDevelopment Software LTD. · Test ortamı</small>
+        </span>
         <div role="navigation" aria-label="Diğer sayfalar">
           <a href="/hakkimizda">Hakkımızda</a>
           <a href="/sss">SSS</a>

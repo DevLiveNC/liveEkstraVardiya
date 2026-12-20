@@ -95,7 +95,11 @@ try {
   await hr.getByText("0 / 0 dolu kontenjan").waitFor();
   await click(hr, "Organizasyon");
   await click(hr, "Yayınla");
-  await confirm(hr);
+  const publication = hr.getByRole("dialog");
+  await publication
+    .getByRole("button", { name: "İlanı yayınla", exact: true })
+    .click();
+  await publication.waitFor({ state: "hidden" });
   await click(hr, "Vardiyalar");
   await hr.getByLabel("Görünüm").selectOption("month");
   await hr.getByRole("heading", { name: "Planlama takvimi" }).waitFor();
@@ -125,7 +129,11 @@ try {
     .getByRole("heading", { name: "Her vardiya yerli yerinde." })
     .waitFor();
   await view(guest, "public-320");
-  await guest.getByRole("link", { name: "İlanları gör" }).click();
+  await guest
+    .getByRole("link", { name: "İlanları gör", exact: true })
+    .first()
+    .click();
+  await guest.getByRole("link", { name: "Kıyı Grand", exact: true }).click();
   await guest
     .getByRole("link", { name: "İlanı incele ve giriş yap" })
     .first()

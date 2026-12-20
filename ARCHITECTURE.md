@@ -6,3 +6,7 @@ liveStaff, React/Vite istemcisi, Express rol API'si ve PostgreSQL 17 kullanan se
 - Vardiya teklif/teyit ve ödeme mutasyonları transaction içindedir. Çakışma DB exclusion constraint ile; kapı olayları benzersiz olay anahtarı; test ödeme sonucu kimliği idempotent.
 - Duyuru, konuşma ve dosya için ayrı izin sınırları bulunur. Tarayıcı çevrimdışında oturum veya işlem verisi önbelleğe almaz.
 - Local Docker ve korumalı, ayrı veri tabanlı Vercel paketleri vardır. [Yayın sınırları](VERCEL.md).
+
+### Aday keşfi ve işe alım
+
+Açılış ve katalog mevcut tesis kapsamlı `/api/portal/:slug` uçlarını kullanır. Liste filtresi URL'de, giriş bağlantısı açılan ilanı ve tesisi taşır. Otel işe alımı mevcut `request` ve alt `shift` kayıtlarıyla ilerler; sunucu taslak yetkisini, yayın koşulunu ve talep bütçesini doğrular. Önizleme yazma yapmaz, yayın/iletme sonucu gerçek durumu döndürür; yeni tablo ve veri geçişi yoktur.

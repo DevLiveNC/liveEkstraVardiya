@@ -12,3 +12,7 @@ npm run test:browser
 ```
 
 Tüm DB testleri ayrı PostgreSQL 17 şemaları ve sentetik hesapla çalışır. `test:ops` iki geçici şema oluşturur; göçleri yeniden oynatır; mutabakat verilerini taşır, oturum ve kurtarma kodlarını taşımaz. `test:browser` yerel Chromium gerektirir; ilk kurulum `npx playwright install chromium`, harici tarayıcı için `CHROMIUM_PATH`. Detay: [faz test raporu](docs/liveStaff-test-report.md).
+
+### Aday ve otel işe alımı
+
+`npm run test:recruitment` ayrı Chromium yolculuklarıdır: aday araması, boş durum, filtre sıfırlama ve girişten sonra aynı ilana dönüş (320/390/768/1440 px); otel taslak, doğrulama, yayın önizlemesi, aday bağlantısı ve departman yetkisi (320/390/1440 px). Veritabanına kalıcı kayıt bırakmaz. Son testler yerel sentetik ortamda yapıldı; fiziksel telefon ve dağıtılmış sürüm bu işin test kapsamına girmedi.

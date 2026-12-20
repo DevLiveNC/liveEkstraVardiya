@@ -63,6 +63,7 @@ import { Onboarding } from "./features/onboarding/Onboarding";
 import { ShiftCalendar } from "./features/hotel/Calendar";
 import { TalentPool } from "./features/hotel/TalentPool";
 import { HotelOverview } from "./features/hotel/Overview";
+import { Recruitment, RecruitmentBrief } from "./features/hotel/Recruitment";
 import { PlatformOverview } from "./features/platform/Overview";
 import { Recommendations } from "./features/Recommendations";
 import { Inbox } from "./features/communication/Inbox";
@@ -269,7 +270,7 @@ function App() {
   const [kanban, setKanban] = useState(false);
   const [bulkResults, setBulkResults] = useState<Obj[]>([]);
   const [careerRevision, setCareerRevision] = useState(0);
-  async function success(result: Obj) {
+  async function success(result: Obj, reviewAfterDraft = false) {
     if (
       modal?.action === "apply" ||
       modal?.action === "withdrawApplication" ||
@@ -303,9 +304,21 @@ function App() {
         : result.requests
           ? result.requests.length +
             " vardiya talebi taslak olarak oluşturuldu."
-          : "İşlem kaydedildi.",
+          : result.publication === "published"
+            ? "İlan yayınlandı. Başvuruya açık pozisyonlar aday ilanlarında görünür."
+            : result.publication === "pending"
+              ? "Talep İK onayına gönderildi. Henüz adaylara açık değil."
+              : "İşlem kaydedildi.",
     );
     await load();
+    if (reviewAfterDraft && modal?.action === "request" && result.id) {
+      const byHR = ctx?.user.role === "hr";
+      act(
+        byHR ? "publish" : "submit",
+        { id: result.id, data: { venue: result.venue } },
+        byHR ? "Yayın önizlemesi" : "Onay önizlemesi",
+      );
+    }
   }
   if (ctx === undefined)
     return (
@@ -690,6 +703,7 @@ function App() {
           );
         return (
           <>
+            {(hr || lead) && <RecruitmentBrief c={c} navigate={go} />}
             <HotelOverview
               key={c.site.id}
               c={c}
@@ -702,42 +716,17 @@ function App() {
             )}
           </>
         );
-      case "operations": {
-        const requests = list("request");
+      case "operations":
         return (
-          <Panel
-            title="Organizasyon ve vardiya talepleri"
-            extra={action("request", {}, "Yeni talep")}
-          >
-            {no(requests)}
-            {requests.map((r) => {
-              const children = list("shift", r.id);
-              return (
-                <Line
-                  key={r.id}
-                  name={r.data.venue ?? "Vardiya talebi"}
-                  state={r.state}
-                  info={
-                    children.length +
-                    " vardiya · " +
-                    children.reduce((n, x) => n + (x.data.capacity ?? 0), 0) +
-                    " kişilik talep"
-                  }
-                >
-                  {r.state === "draft" && action("submit", r, "Onaya gönder")}
-                  {hr &&
-                    ["draft", "pending"].includes(r.state) &&
-                    action("publish", r, "Yayınla")}
-                  {action("repeatRequest", r, "Şablondan tekrar oluştur")}
-                  <button className="quiet" onClick={() => go("shifts")}>
-                    Vardiyalara git
-                  </button>
-                </Line>
-              );
-            })}
-          </Panel>
+          <Recruitment
+            key={c.site.id}
+            c={c}
+            canPublish={hr}
+            offline={offline}
+            navigate={go}
+            open={act}
+          />
         );
-      }
       case "jobs":
         return (
           <WorkerJobs
@@ -2046,9 +2035,12 @@ function App() {
               </h1>
             </div>
             {(hr || lead) && ["home", "shifts"].includes(page) && (
-              <button onClick={() => act("request", {}, "Yeni talep")}>
+              <button
+                disabled={offline}
+                onClick={() => act("request", {}, "Yeni personel ilanı")}
+              >
                 <Plus />
-                Yeni talep
+                Yeni ilan
               </button>
             )}
             {prepare &&
