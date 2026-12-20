@@ -34,3 +34,8 @@ Vitrin logoları sunucudan yerel WebP olarak gelir ve ortaklık beyanı değildi
 #### Üç yüzeyli ana sayfa
 
 Tarayıcı regresyonu üç yüzey geometrisini, gerçek logoların decode edilmesini, klavye odağı ve rol değişimini, varsayılan hareket modunda GSAP tamamlanma durumunu ve azaltılmış harekette JS hareket isteğinin yokluğunu denetler. Hero hiçbir CSS/JS animasyonu bitene kadar gizlenmez. Vardiya akışları mevcut sentetik demo servisinde çalışır; veritabanı şeması ve üretim verisi değişmez.
+
+### Üç parçalı hero oranları
+
+- 320–1920 px aralığında başlık, logo şeridi, fotoğraf ve klavye odaklarını kontrol edin. Masaüstünde iki başlık satırı ve açık logo şeridi korunmalı; dar ekranda yüzeyler alt alta kalmalı.
+- Doğrulama: izole Chromium’da 320, 390, 768, 930, 931, 1024, 1280, 1440, 1634 ve 1920 px. Başlık iki satır; fotoğraf ve beş logo yükleniyor; yatay taşma yok. 1440 px’de klavye odağı ve Enter ile ilanlara geçiş doğrulandı. İlan durumu sentetiktir; üretim hesabına işlem gönderilmedi.
