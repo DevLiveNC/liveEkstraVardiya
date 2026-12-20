@@ -13,6 +13,6 @@ Açılış ve katalog mevcut tesis kapsamlı `/api/portal/:slug` uçlarını kul
 
 ## Anahtarsız Concorde Bafra demosu
 
-`/concorde-demo/` ayrı statik HTML, CSS ve tarayıcı modülü olarak dağıtılır. Pilot React girişini, oturumunu, API ve veritabanı bağlantısını başlatmaz. Durum yalnız JavaScript belleğinde kalır. Vercel'in pilot CSP ve noindex üstbilgileri uygulanır; mevcut yetki zincirine veya servis işçisine istisna eklenmez.
+Ortak yayın rotası `/` ve demo yolları statik işe alım kabuğuna; `/pilot` ve `/giris` korumalı React kabuğuna gider. Demo API ayrı Vercel işlevi ve yalnız ona ait şifreli oda çerezi kullanır; pilot DB ve anahtarlarıyla bağlantısı yoktur.
 
 The Concorde local acceptance lane uses a separate database identity and the ordinary role model. QR transactions take a shared site lock and a per-assignment lock, then read scoped events so retries remain atomic without serializing every worker. [Runbook](CONCORDE-STAGING.md).

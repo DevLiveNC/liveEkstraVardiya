@@ -355,9 +355,9 @@ function App() {
   if (!ctx && !access.preview && pathname === "/parola")
     return <ResetPassword />;
   if (!ctx)
-    return publicPath(pathname) ? (
+    return publicPath(pathname) || pathname === "/pilot" ? (
       <Landing
-        path={pathname}
+        path={pathname === "/pilot" ? "/" : pathname}
         preview={access.preview}
         privateConcorde={access.privateSite === "concorde"}
       />
@@ -442,6 +442,7 @@ function App() {
     <Actions
       key={modal.action + modal.row?.id}
       ctx={c}
+      privateConcorde={access.privateSite === "concorde"}
       modal={modal}
       close={() => setModal(undefined)}
       success={success}

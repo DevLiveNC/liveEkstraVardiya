@@ -58,6 +58,7 @@ import {
   type Row,
 } from "./core.ts";
 import { lockPreview } from "./preview.ts";
+import { concordeDemo } from "./concorde-demo.ts";
 import { workforce, tick } from "./work.ts";
 import { kiosk, attendance, scanAssignment } from "./attendance.ts";
 import { finance, csv, compute } from "./finance.ts";
@@ -278,7 +279,7 @@ const current = (req: Request) =>
     (req.headers.cookie ?? "").match(/(?:^|; *)ev=([a-f0-9]{64})/)?.[1] ?? "",
   );
 const qrRequest = (req: Request) =>
-  req.method === "POST" && /^\/qr\/?$/i.test(req.path);
+  settings.concordeStaging === true && req.method === "POST" && /^\/qr\/?$/i.test(req.path);
 const qrJSON = express.json({ limit: "8kb" });
 const appJSON = express.json({ limit: "3mb" });
 const cookie = {
@@ -310,6 +311,10 @@ export function application(clock = Date.now) {
       strictTransportSecurity: settings.preview ? { maxAge: 86400 } : false,
     }),
   );
+  if (!settings.preview)
+    app.all("/concorde-demo-api/:operation", (req, res) =>
+      concordeDemo(req, res, req.params.operation),
+    );
   app.use(
     "/api",
     (req, res, next) => {
@@ -506,7 +511,7 @@ export function application(clock = Date.now) {
       message: { error: "Bir dakika sonra tekrar deneyin." },
     }),
   );
-  app.post(
+  if (settings.concordeStaging) app.post(
     "/api/qr",
     rateLimit({
       windowMs: 60000,
@@ -520,7 +525,9 @@ export function application(clock = Date.now) {
   app.all("/api/:op{/:id}", async (req, res) => {
     const op = req.params.op,
       b = req.body ?? {},
-      scans = op === "qr" || (op === "act" && b.action === "scan");
+      scans = settings.concordeStaging === true &&
+        (op === "qr" || (op === "act" && b.action === "scan"));
+    if (op === "qr") check(settings.concordeStaging, "İşlem bulunamadı.", 404);
     check(
       req.method ===
         (op === "act" || op === "pulse" || op === "qr" ? "POST" : "GET"),
@@ -559,7 +566,7 @@ export function application(clock = Date.now) {
         return saveFavorite(q, user, b, clock());
       if (scans)
         return scanAssignment(q, user, { ...b, action: "scan" }, clock());
-      if (op === "kiosk") {
+      if (op === "kiosk" && settings.concordeStaging) {
         check(user.role === "gate", "Bu işlem için yetkiniz yok.", 403);
         return kiosk(await Scope.loadView(q, user, clock(), []));
       }
@@ -592,6 +599,8 @@ export function application(clock = Date.now) {
           return workerApplication(s, String(req.params.id));
         case "onboarding":
           return getOnboarding(s);
+        case "kiosk":
+          return kiosk(s);
         case "csv":
           return { csv: csv(s, req.query) };
         case "file": {
@@ -721,6 +730,11 @@ export function application(clock = Date.now) {
     else res.json(result);
   });
   if (!settings.preview) {
+    const publicRoutes = ["/concorde-demo/aday", "/concorde-demo/yonetim"];
+    if (process.env.CONCORDE_PUBLIC_ROOT === "1") publicRoutes.push("/");
+    app.get(publicRoutes, (_req, res) =>
+      res.sendFile(resolve("dist/concorde-demo/index.html")),
+    );
     app.use(express.static("dist"));
     app.get("/{*path}", (req, res) => res.sendFile(resolve("dist/index.html")));
   } else

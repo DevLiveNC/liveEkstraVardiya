@@ -93,7 +93,7 @@ export async function download(type: string, id: string) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
-export function Actions({ modal: m, ctx: c, close, success, change }: any) {
+export function Actions({ modal: m, ctx: c, close, success, change, privateConcorde = false }: any) {
   const { action: a, row: r = {}, title, extra = {} } = m,
     d = r.data ?? {},
     now = c.now;
@@ -733,7 +733,7 @@ export function Actions({ modal: m, ctx: c, close, success, change }: any) {
       delete data.file;
       if (a === "context") {
         await api("context", { ...extra, ...data });
-        location.href = "/";
+        location.href = "/pilot";
         return;
       }
       if (["request", "repeatRequest"].includes(a) && !draft) {
@@ -744,7 +744,7 @@ export function Actions({ modal: m, ctx: c, close, success, change }: any) {
         } else setDraft(data);
         return;
       }
-      const result = await api(a === "scan" ? "qr" : "act", {
+      const result = await api(privateConcorde && a === "scan" ? "qr" : "act", {
         ...(draft ?? data),
         ...extra,
         ...(a === "editShift" ? { expectedRevision: d.revision ?? 0 } : {}),

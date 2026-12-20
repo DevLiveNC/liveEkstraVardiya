@@ -37,3 +37,7 @@ The load test refuses non-staging mode and requires a **fresh separate disposabl
     node --env-file=/private/concorde-load.env --import tsx --test tests/concorde-qr-load.ts
 
 Set `CHROMIUM_PATH` to a working Chromium executable after `npm run build` for actual local listing→login→HR panel browser checks. The benchmark starts all 240 HTTP submissions together per wave (two per worker, 120 worker sessions on one loopback IP) while the app uses an eight-connection local pool. It checks unique committed receipts, role/ownership, expired and revoked codes, throttling isolation and final ledger counts.
+
+## Hosted isolation
+
+After integration into main, the dedicated QR endpoint/limits and optimized scan path remain confined to the private loopback acceptance mode. Hosted pilot authentication, legacy QR actions and its public synthetic demo retain their existing paths. No private database, credentials, or deployment variables are provisioned by this merge.

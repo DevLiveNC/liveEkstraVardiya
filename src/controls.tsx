@@ -227,7 +227,7 @@ export const CONCORDE_DEMO_PATH = "/concorde-demo/";
 function ConcordeDemoLink() {
   return (
     <a className="concorde-demo-link" href={CONCORDE_DEMO_PATH}>
-      Concorde Bafra demosunu anahtarsız aç <ArrowRight size={16} aria-hidden />
+      Concorde Bafra ilan ve yönetim demosu <ArrowRight size={16} aria-hidden />
     </a>
   );
 }

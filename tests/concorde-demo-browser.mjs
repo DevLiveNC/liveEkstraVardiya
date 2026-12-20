@@ -1,109 +1,522 @@
 /* global document, innerWidth */
+import assert from "node:assert/strict";
+import { once } from "node:events";
 import process from "node:process";
 import console from "node:console";
-import assert from "node:assert/strict";
+import { URL } from "node:url";
+import { randomBytes } from "node:crypto";
+import { createServer } from "node:http";
+import { mkdir, readFile } from "node:fs/promises";
+import { createRequire } from "node:module";
 import { chromium } from "playwright";
 
-const origin = new URL(process.env.DEMO_BASE_URL ?? "http://127.0.0.1:4097");
-const browser = await chromium.launch({
-  executablePath: process.env.CHROMIUM_PATH,
-  args: ["--no-sandbox"],
-});
+const fetch = globalThis.fetch;
+const from = createRequire(import.meta.url);
+const build = ".vercel/output/";
+const declared = JSON.parse(
+  await readFile(build + "config.json", "utf8"),
+).routes;
+function destination(path) {
+  const route = declared.find((r) => r.dest && new RegExp(r.src).test(path));
+  return route ? path.replace(new RegExp(route.src), route.dest) : path;
+}
+assert.equal(destination("/"), "/concorde-demo/index.html");
+assert.equal(destination("/pilot"), "/index.html");
+assert.equal(destination("/giris"), "/index.html");
+assert.equal(destination("/concorde-demo/aday/"), "/concorde-demo/index.html");
+assert.equal(
+  destination("/concorde-demo/yonetim/"),
+  "/concorde-demo/index.html",
+);
+assert.equal(destination("/api/qr"), "/ev-api?__ev_path=qr");
+assert.equal(
+  destination("/concorde-demo-api/state"),
+  "/concorde-demo-api?__concorde_op=state",
+);
+let server;
+let origin = process.env.DEMO_BASE_URL;
+if (!origin) {
+  process.env.CONCORDE_DEMO_SECRET = randomBytes(32).toString("hex");
+  const demo = from(
+    "../" + build + "functions/concorde-demo-api.func/index.cjs",
+  );
+  const headers = declared.find(
+    (r) => r.headers?.["Content-Security-Policy"],
+  ).headers;
+  const mime = {
+    html: "text/html; charset=utf-8",
+    css: "text/css; charset=utf-8",
+    js: "application/javascript; charset=utf-8",
+    svg: "image/svg+xml",
+    webp: "image/webp",
+  };
+  server = createServer(async (req, res) => {
+    for (const [key, value] of Object.entries(headers))
+      res.setHeader(key, value);
+    const file = destination(new URL(req.url, "http://local.invalid").pathname);
+    if (file.startsWith("/concorde-demo-api?")) {
+      req.url = file;
+      await demo(req, res);
+      return;
+    }
+    try {
+      const bytes = await readFile(build + "static" + file);
+      res.setHeader(
+        "Content-Type",
+        mime[file.split(".").pop()] ?? "application/octet-stream",
+      );
+      res.end(bytes);
+    } catch {
+      res.statusCode = 404;
+      res.end();
+    }
+  }).listen(0, "127.0.0.1");
+  await once(server, "listening");
+  origin = "http://127.0.0.1:" + server.address().port;
+}
+const post = (body, cookie = "", requestOrigin = origin) =>
+  fetch(origin + "/concorde-demo-api/action", {
+    method: "POST",
+    headers: {
+      origin: requestOrigin,
+      cookie,
+      "content-type": "application/json",
+      "x-livestaff-demo": "1",
+    },
+    body: JSON.stringify(body),
+  });
 try {
-  for (const width of [320, 1280]) {
-    const page = await browser.newPage({
-      viewport: { width, height: 900 },
-      serviceWorkers: "block",
-    });
-    const violations = [];
-    page.on("pageerror", (e) => violations.push(e.message));
-    page.on("request", (request) => {
-      const url = new URL(request.url());
-      if (
-        url.origin !== origin.origin ||
-        url.pathname.startsWith("/api/") ||
-        request.method() !== "GET"
-      )
-        violations.push(request.method() + " " + url.pathname);
-    });
-    const res = await page.goto(new URL("/concorde-demo/", origin).href);
-    assert.equal(res.status(), 200);
-    await page.getByRole("heading", { name: "Concorde Bafra" }).waitFor();
+  if (server) {
+    const key = process.env.CONCORDE_DEMO_SECRET;
+    delete process.env.CONCORDE_DEMO_SECRET;
+    process.env.APP_KEY = randomBytes(32).toString("hex");
     assert.equal(
-      await page.locator("meta[name=robots]").getAttribute("content"),
-      "noindex, nofollow, noarchive",
+      (await fetch(origin + "/concorde-demo-api/state")).status,
+      503,
     );
-    const nav = page.getByRole("navigation", { name: "Demo bölümleri" });
-    const stage = page.getByRole("region", { name: "Genel bakış" });
-    await stage.getByRole("heading", { name: "Genel bakış" }).waitFor();
-    const go = async (label) => {
-      await nav.getByRole("button", { name: label, exact: true }).click();
-      await page.getByRole("heading", { name: label, exact: true }).waitFor();
+    process.env.CONCORDE_DEMO_SECRET = key;
+    delete process.env.APP_KEY;
+  }
+  const open = await fetch(origin + "/concorde-demo-api/state");
+  assert.equal(open.status, 200);
+  assert.equal(open.headers.get("set-cookie"), null);
+  assert.equal((await open.json()).actor, null);
+  assert.equal(
+    (await post({ action: "apply", id: 1, sequence: 0 })).status,
+    403,
+  );
+  assert.equal(
+    (await post({ action: "publish", role: 0, slot: 0, seats: 4, sequence: 0 }))
+      .status,
+    403,
+  );
+  assert.equal(
+    (await post({ action: "register", name: "Blocked input", sequence: 0 }))
+      .status,
+    400,
+  );
+  assert.equal(
+    (
+      await post(
+        { action: "register", sequence: 0 },
+        "",
+        "https://invalid.example",
+      )
+    ).status,
+    403,
+  );
+  assert.equal(
+    (
+      await post({
+        action: "managerLogin",
+        login: "demo.hr",
+        code: "WRONG-IK",
+        sequence: 0,
+      })
+    ).status,
+    401,
+  );
+  const a = await post({ action: "register", sequence: 0 });
+  assert.equal(a.status, 200);
+  const header = a.headers.get("set-cookie");
+  assert.ok(
+    header.includes("HttpOnly") &&
+      header.includes("SameSite=Strict") &&
+      header.includes("Path=/concorde-demo-api"),
+  );
+  if (origin.startsWith("https:")) assert.ok(header.includes("Secure"));
+  const cookie = header.split(";")[0];
+  const tampered =
+    cookie.slice(0, 30) + (cookie[30] === "A" ? "B" : "A") + cookie.slice(31);
+  assert.equal(
+    (
+      await (
+        await fetch(origin + "/concorde-demo-api/state", {
+          headers: { cookie: tampered },
+        })
+      ).json()
+    ).actor,
+    null,
+  );
+  assert.equal(
+    (await post({ action: "apply", id: 1, sequence: 1 }, cookie)).status,
+    409,
+  );
+  assert.equal(
+    (
+      await post(
+        {
+          action: "managerLogin",
+          login: "demo.hr",
+          code: "ORNEK-IK",
+          sequence: 0,
+        },
+        cookie,
+      )
+    ).status,
+    409,
+  );
+  assert.equal(
+    (
+      await post(
+        { action: "profile", sequence: 1, department: "etkinlik" },
+        cookie,
+      )
+    ).status,
+    400,
+  );
+  assert.equal(
+    (
+      await post(
+        {
+          action: "profile",
+          sequence: 1,
+          department: "serbest metin",
+          experience: "bir-sezon",
+          availability: "aksam",
+        },
+        cookie,
+      )
+    ).status,
+    400,
+  );
+  const credentials = (await a.json()).receipt;
+  assert.equal(
+    (
+      await post({
+        action: "candidateLogin",
+        login: credentials.login,
+        code: credentials.code,
+        sequence: 0,
+      })
+    ).status,
+    401,
+  );
+  console.log(
+    "HTTP guard: anonymous actions, strict body, same-origin, scoped encrypted cookie, role isolation and stale sequence passed.",
+  );
+
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH,
+    args: ["--no-sandbox"],
+  });
+  try {
+    const staticPage = await browser.newPage({ javaScriptEnabled: false });
+    await staticPage.goto(origin + "/");
+    await staticPage
+      .getByRole("heading", { name: /Otel vardiyaları/ })
+      .waitFor();
+    assert.equal(
+      await staticPage
+        .getByRole("link", { name: "İlanlara göz at" })
+        .getAttribute("href"),
+      "#ilanlar",
+    );
+    await staticPage.close();
+    for (const width of (process.env.DEMO_WIDTHS ?? "320,1280")
+      .split(",")
+      .map(Number)) {
+      const page = await browser.newPage({
+        viewport: { width, height: 900 },
+        serviceWorkers: "block",
+        reducedMotion: width === 320 ? "reduce" : "no-preference",
+      });
+      await page.addInitScript(() => {
+        globalThis.__landingFrames = [];
+        const started = globalThis.performance.now();
+        const sample = () => {
+          const hero = document.querySelector(".ls-hero");
+          const picture = hero?.querySelector(".ls-hero-visual");
+          if (hero?.dataset.motion === "playing" && picture) {
+            const transform = globalThis.getComputedStyle(picture).transform;
+            if (transform !== "none")
+              globalThis.__landingFrames.push(transform);
+          }
+          if (globalThis.performance.now() - started < 2500)
+            globalThis.requestAnimationFrame(sample);
+        };
+        globalThis.requestAnimationFrame(sample);
+      });
+      const observer = [];
+      const motionRequests = [];
+      page.on("pageerror", (error) => observer.push(error.message));
+      page.on("request", (r) => {
+        const target = new URL(r.url());
+        if (target.pathname.endsWith("/landing-motion.js"))
+          motionRequests.push(target.pathname);
+        if (target.origin !== origin || target.pathname.startsWith("/api/"))
+          observer.push(r.url());
+      });
+      const heading = (name) =>
+        page.getByRole("heading", { name, exact: true });
+      const link = (name) =>
+        page.getByRole("link", { name, exact: true }).first();
+      const btn = (name) =>
+        page.getByRole("button", { name, exact: true }).first();
+      const card = page
+        .getByRole("article")
+        .filter({ has: heading("Etkinlik kurulum görevlisi") });
+      const checks = async () =>
+        assert.equal(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+          true,
+        );
+      const start = await page.goto(origin + "/");
+      assert.equal(start.status(), 200);
+      await heading("Açık vardiya ilanları").waitFor();
+      await heading("Banket servis görevlisi").waitFor();
+      await page.locator("#landing-title").waitFor();
+      assert.equal(await page.locator(".ls-hero .ls-facilities").count(), 1);
+      const surfaces = page.locator(
+        ".ls-copy-plane, .ls-hero-visual, .ls-facilities",
+      );
+      assert.equal(await surfaces.count(), 3);
+      assert.match(
+        await page.locator("#landing-title").innerText(),
+        /Otel vardiyaları/,
+      );
+      const artwork = page.getByRole("img", {
+        name: /Bafra kıyısından esinlenen/,
+      });
+      await artwork.waitFor();
+      assert.equal(await artwork.evaluate((img) => img.naturalWidth), 1400);
+      assert.equal(await page.getByLabel("Önizleme anahtarı").count(), 0);
+      const marks = page.locator(".ls-facilities img");
+      assert.equal(await marks.count(), 5);
+      await marks.last().scrollIntoViewIfNeeded();
+      for (const mark of await marks.all()) {
+        await mark.evaluate((img) => img.decode());
+        assert.ok(await mark.evaluate((img) => img.naturalWidth > 0));
+      }
+      await page.evaluate(() => globalThis.scrollTo(0, 0));
+      if (width !== 320) {
+        const response = await page.request.get(
+          origin + "/concorde-demo/landing-motion.js",
+        );
+        assert.ok(response.ok());
+        assert.match(response.headers()["content-type"], /javascript/);
+        assert.ok((await response.body()).length < 100_000);
+        await page.waitForFunction(() =>
+          document.getAnimations().every((a) => a.playState !== "running"),
+        );
+        await page.locator('.ls-hero[data-motion="played"]').waitFor();
+        assert.ok(
+          await page.evaluate(
+            () => new Set(globalThis.__landingFrames).size >= 2,
+          ),
+        );
+        assert.equal(motionRequests.length, 1);
+      } else {
+        assert.equal(
+          await page.evaluate(() => globalThis.__landingFrames.length),
+          0,
+        );
+        assert.equal(motionRequests.length, 0);
+        assert.equal(
+          await page.locator(".ls-hero").getAttribute("data-motion"),
+          null,
+        );
+      }
+      await checks();
+      if (process.env.DEMO_SCREENSHOTS) {
+        await mkdir(process.env.DEMO_SCREENSHOTS, { recursive: true });
+        await page.screenshot({
+          path:
+            process.env.DEMO_SCREENSHOTS +
+            "/livestaff-landing-" +
+            width +
+            ".png",
+          fullPage: true,
+        });
+      }
+      const search = page.getByRole("search", { name: "Örnek vardiyada ara" });
+      await search
+        .getByRole("searchbox", { name: "Göreve göre ara" })
+        .fill("MUTFAK");
+      await search.getByRole("button", { name: "İlanları ara" }).click();
+      await heading("Mutfak destek görevlisi").waitFor();
+      assert.equal(await heading("Banket servis görevlisi").count(), 0);
+      await page.getByRole("button", { name: /Etkinlik ekibi Sahne/ }).click();
+      await page
+        .getByText("Bu seçimle eşleşen örnek ilan yok.", { exact: true })
+        .waitFor();
       assert.equal(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= innerWidth,
+        await page
+          .getByRole("group", { name: "Vardiya alanı" })
+          .getByRole("button", { name: "Etkinlik ekibi", exact: true })
+          .getAttribute("aria-pressed"),
+        "true",
+      );
+      await btn("Filtreleri temizle").click();
+      await heading("Banket servis görevlisi").waitFor();
+      await heading("Mutfak destek görevlisi").waitFor();
+      await btn("Tesis akışı").focus();
+      await page.keyboard.press("Enter");
+      assert.equal(
+        await btn("Tesis akışı").evaluate(
+          (el) => document.activeElement === el,
         ),
         true,
-        label,
       );
+      await page.getByText("Başvuruyu değerlendir", { exact: true }).waitFor();
+      assert.match(
+        await link("Tesis yönetimine git").getAttribute("href"),
+        /yonetim/,
+      );
+      await btn("Aday akışı").click();
+      await page.getByText("Örnek hesapla başvur", { exact: true }).waitFor();
+      assert.match(await link("Aday hesabını aç").getAttribute("href"), /aday/);
+      await checks();
+      await link("Tesis paneli").click();
+      await heading("Tesis yönetimi girişi").waitFor();
+      assert.equal(await page.locator("#landing-title").isVisible(), false);
+      assert.equal(await page.locator("#demo-title").isVisible(), true);
+      await btn("İK hesabını kullan").click();
+      await heading("Genel bakış").waitFor();
+      await btn("İlan yönetimi").click();
+      await page.getByLabel("Görev").selectOption("3");
+      await page.getByLabel("Kontenjan").selectOption("3");
+      await btn("İlanı demo içinde yayımla").click();
+      await card.waitFor();
+      await link("İlanlar").click();
+      await card.getByRole("link", { name: "İlanı incele ve başvur" }).click();
+      await heading("Aday girişi").waitFor();
+      assert.equal(await card.count(), 0);
+      await btn("Örnek aday hesabı oluştur").click();
+      await heading("Aday çalışma alanı").waitFor();
+      const issued = (await page.getByRole("complementary").innerText()).match(
+        /(aday-[a-f0-9]{6})\s*·\s*Kod:\s*(TEST-[a-zA-Z0-9_-]{12})/,
+      );
+      assert.ok(issued);
+      await card.getByRole("button", { name: "Başvur" }).click();
+      await page.getByText("Önce örnek aday profilini tamamlayın.").waitFor();
       assert.equal(
-        await page.evaluate(() => document.activeElement?.id),
-        "stage-heading",
+        await page
+          .locator('form[data-form="profile"] select[required]')
+          .count(),
+        3,
       );
-    };
-    await go("İlan yönetimi");
-    await page.getByLabel("Görev").selectOption("3");
-    await page.getByLabel("Kontenjan").selectOption("3");
-    await page
-      .getByRole("button", { name: "İlanı demo içinde yayımla" })
-      .click();
-    await go("Aday görünümü");
-    const card = () =>
-      page
-        .getByRole("article")
-        .filter({ hasText: "Etkinlik kurulum görevlisi" });
-    await card().getByRole("button", { name: "Başvur", exact: true }).click();
-    assert.equal(
-      await card().getByRole("button", { name: "Başvur", exact: true }).count(),
-      0,
-    );
-    await go("Başvurular");
-    await card()
-      .getByRole("button", { name: "Teklif gönder", exact: true })
-      .click();
-    await go("Aday görünümü");
-    await card().getByRole("button", { name: "Teklifi kabul et" }).click();
-    await go("Vardiya ve yoklama");
-    await card().getByLabel("Yoklama kodu").fill("YANLIS");
-    await card().getByRole("button", { name: "Girişi kaydet" }).click();
-    await page.getByText("Örnek kod eşleşmedi.", { exact: false }).waitFor();
-    const code = await card().locator("code").innerText();
-    await card().getByLabel("Yoklama kodu").fill(code);
-    await card().getByRole("button", { name: "Girişi kaydet" }).click();
-    await card().getByLabel("Yoklama kodu").fill(code);
-    await card().getByRole("button", { name: "Çıkışı kaydet" }).click();
-    await go("Örnek bordro");
-    await card()
-      .getByRole("button", { name: "Örnek bordroyu hesapla" })
-      .click();
-    assert.match(await card().innerText(), /870/);
-    await page.getByRole("button", { name: "Demoyu sıfırla" }).click();
-    await go("Aday görünümü");
-    assert.equal(await card().count(), 0);
-    assert.equal(await page.getByRole("article").count(), 2);
-    await page.reload();
-    await page
-      .getByRole("heading", { name: "Genel bakış", exact: true })
-      .waitFor();
-    assert.deepEqual(violations, []);
-    if (process.env.DEMO_SCREENSHOTS)
-      await page.screenshot({
-        path: process.env.DEMO_SCREENSHOTS + "/concorde-" + width + ".png",
-        fullPage: true,
-      });
-    await page.close();
-    console.log("Concorde demo passed:", width, "px");
+      await page.getByLabel("Örnek departman tercihi").selectOption("etkinlik");
+      await page.getByLabel("Temsili deneyim").selectOption("bir-sezon");
+      await page.getByLabel("Örnek vardiya uygunluğu").selectOption("aksam");
+      await btn("Örnek profili kaydet").click();
+      await page.getByText("Örnek profil hazır").waitFor();
+      await card.getByRole("button", { name: "Başvur" }).click();
+      await card.getByText("Yeni başvuru").waitFor();
+      await link("Tesis paneli").click();
+      await btn("İK hesabını kullan").click();
+      await heading("Genel bakış").waitFor();
+      await btn("Başvurular").click();
+      await card
+        .getByText("Örnek profil: Etkinlik ekibi · Bir sezon · Akşam")
+        .waitFor();
+      await card.getByRole("button", { name: "Başvuruyu incele" }).click();
+      await card.getByRole("button", { name: "Teklif gönder" }).click();
+      await card.getByText("Teklif gönderildi").waitFor();
+      await link("Aday girişi").click();
+      const signIn = async () => {
+        await page.getByLabel("Örnek kullanıcı adı").fill(issued[1]);
+        await page.getByLabel("Örnek aday kodu").fill(issued[2]);
+        await btn("Aday girişi yap").click();
+        await heading("Aday çalışma alanı").waitFor();
+      };
+      await signIn();
+      await card.getByRole("button", { name: "Teklifi kabul et" }).click();
+      await card.getByText("Teklif kabul edildi").waitFor();
+      for (const [dir, station] of [
+        ["Girişi kaydet", 1],
+        ["Çıkışı kaydet", 2],
+      ]) {
+        await link("Tesis paneli").click();
+        await btn("Kapı hesabını kullan").click();
+        await heading("Vardiya ve yoklama").waitFor();
+        await card
+          .getByRole("button", { name: station + ". istasyon QR" })
+          .click();
+        await page
+          .getByRole("img", {
+            name: "İstasyon " + station + " için örnek kapı QR kodu",
+          })
+          .waitFor();
+        assert.equal(
+          await page
+            .getByRole("img", {
+              name: "İstasyon " + station + " için örnek kapı QR kodu",
+            })
+            .evaluate((img) => img.naturalWidth),
+          260,
+        );
+        await btn("Kodu aday ekranına taşı").click();
+        await link("Aday girişi").click();
+        await signIn();
+        await card.getByRole("button", { name: dir }).click();
+        await card
+          .getByText(
+            dir === "Girişi kaydet" ? "Giriş kaydedildi" : "Çıkış kaydedildi",
+          )
+          .waitFor();
+      }
+      await link("Tesis paneli").click();
+      await btn("İK hesabını kullan").click();
+      await heading("Genel bakış").waitFor();
+      await btn("Örnek bordro").click();
+      await card
+        .getByRole("button", { name: "Örnek bordroyu hesapla" })
+        .click();
+      await card.getByText(/870/).waitFor();
+      await page.reload();
+      await heading("Genel bakış").waitFor();
+      await btn("Örnek bordro").click();
+      await card.getByText(/870/).waitFor();
+      const separate = await browser.newPage();
+      await separate.goto(origin + "/");
+      await separate
+        .getByRole("heading", { name: "Banket servis görevlisi" })
+        .waitFor();
+      assert.equal(
+        await separate
+          .getByRole("heading", { name: "Etkinlik kurulum görevlisi" })
+          .count(),
+        0,
+      );
+      await separate.close();
+      await checks();
+      assert.deepEqual(observer, []);
+      page.once("dialog", (dialog) => dialog.accept());
+      await btn("Örnek odayı sıfırla").click();
+      await heading("Tesis yönetimi girişi").waitFor();
+      await page.close();
+      console.log(
+        "Concorde public → candidate → HR → both QR stations → payroll, separate room and reset:",
+        width,
+        "px.",
+      );
+    }
+  } finally {
+    await browser.close();
   }
 } finally {
-  await browser.close();
+  if (server) await new Promise((resolve) => server.close(resolve));
 }
