@@ -149,22 +149,34 @@ const steps = [
   },
 ];
 
-function Home() {
+function Home({ privateConcorde = false }: { privateConcorde?: boolean }) {
   return (
     <>
       <section className="staff-hero">
         <div className="staff-hero-copy">
           <small className="staff-kicker">
-            <span /> KKTC · OTEL VE ETKİNLİK VARDİYALARI
+            <span />{" "}
+            {privateConcorde
+              ? "BAFRA TURİZM BÖLGESİ · ÖZEL TEST"
+              : "KKTC · OTEL VE ETKİNLİK VARDİYALARI"}
           </small>
           <h1>
-            Her vardiya
-            <br />
-            <em>yerli yerinde.</em>
+            {privateConcorde ? (
+              <>
+                Concorde <em>Luxury Resort</em>
+              </>
+            ) : (
+              <>
+                Her vardiya
+                <br />
+                <em>yerli yerinde.</em>
+              </>
+            )}
           </h1>
           <p>
-            Otel ve etkinliklerdeki açık vardiyaları keşfet. Ücreti, saati ve
-            tesisi gör; sana uyan göreve başvur.
+            {privateConcorde
+              ? "Bafra–İskele, KKTC. İlan, başvuru ve personel kapısı işlemlerini yalnız test verileriyle dene."
+              : "Otel ve etkinliklerdeki açık vardiyaları keşfet. Ücreti, saati ve tesisi gör; sana uyan göreve başvur."}
           </p>
           <div className="staff-hero-links">
             <a className="staff-primary" href="/ilanlar">
@@ -187,9 +199,9 @@ function Home() {
             <span>01</span> <span>KKTC / KONAKLAMA &amp; ETKİNLİK</span>
           </figcaption>
         </figure>
-        <PortalSearch />
+        <PortalSearch privateConcorde={privateConcorde} />
       </section>
-      <PublicListings compact />
+      <PublicListings compact privateConcorde={privateConcorde} />
       <section className="staff-process" aria-labelledby="process-heading">
         <div>
           <small className="staff-kicker">BAŞVURUDAN TESİSE</small>
@@ -227,7 +239,15 @@ function Home() {
   );
 }
 
-export function Landing({ path, preview }: { path: string; preview: boolean }) {
+export function Landing({
+  path,
+  preview,
+  privateConcorde = false,
+}: {
+  path: string;
+  preview: boolean;
+  privateConcorde?: boolean;
+}) {
   const route = path.replace(/\/$/, "") || "/";
   const text = copy[route];
   return (
@@ -258,21 +278,32 @@ export function Landing({ path, preview }: { path: string; preview: boolean }) {
           >
             İşletmeler
           </a>
-          <a href={CONCORDE_DEMO_PATH}>Concorde Bafra demosu</a>
+          {!privateConcorde && (
+            <a href={CONCORDE_DEMO_PATH}>Concorde Bafra demosu</a>
+          )}
           <a className="staff-signin" href="/giris">
             Oturum aç <ArrowRight />
           </a>
         </div>
       </header>
       <div className="staff-pilot-note">
-        <span /> {preview ? "Korumalı pilot" : "Yerel pilot"} · İlanlar ve
-        işlemler yalnızca test amaçlıdır.
+        <span />{" "}
+        {privateConcorde
+          ? "Concorde · Özel kabul testi"
+          : preview
+            ? "Korumalı pilot"
+            : "Yerel pilot"}{" "}
+        · İlanlar ve işlemler yalnızca test amaçlıdır.
       </div>
       <main id="public-main" tabIndex={-1}>
         {route === "/ilanlar" ? (
-          <PublicListings />
+          <PublicListings privateConcorde={privateConcorde} />
         ) : route === "/demo" ? (
-          <Demo />
+          privateConcorde ? (
+            <Home privateConcorde />
+          ) : (
+            <Demo />
+          )
         ) : text ? (
           <section className="public-section">
             <small>liveStaff pilotu</small>
@@ -296,15 +327,25 @@ export function Landing({ path, preview }: { path: string; preview: boolean }) {
             <div className="public-actions">
               <a
                 className="public-primary"
-                href={route === "/calisanlar" ? "/ilanlar" : "/demo"}
+                href={
+                  route === "/calisanlar"
+                    ? "/ilanlar"
+                    : privateConcorde
+                      ? "/giris"
+                      : "/demo"
+                }
               >
-                {route === "/calisanlar" ? "İlanları gör" : "Demo talebi"}
+                {route === "/calisanlar"
+                  ? "İlanları gör"
+                  : privateConcorde
+                    ? "Özel test girişini aç"
+                    : "Demo talebi"}
               </a>
               <a href="/nasil-calisir">Nasıl çalışır?</a>
             </div>
           </section>
         ) : (
-          <Home />
+          <Home privateConcorde={privateConcorde} />
         )}
       </main>
       <footer className="public-footer">

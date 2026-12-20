@@ -173,6 +173,14 @@ function App() {
       if (mode.preview) await api("pulse", {});
       const snapshot = await api("view");
       if (snapshot) {
+        if (
+          mode.privateSite === "concorde" &&
+          ["/", "/giris", "/kayit"].includes(location.pathname)
+        ) {
+          const panel = routeFor(snapshot.user.role, "home");
+          history.replaceState(null, "", panel);
+          setPathname(panel);
+        }
         useZone(snapshot.site.zone);
         document.documentElement.style.setProperty(
           "--accent",
@@ -196,9 +204,12 @@ function App() {
   }, []);
   useEffect(() => {
     if (!ctx || modal) return;
-    const id = setInterval(() => {
-      if (!document.hidden) void load();
-    }, 20000);
+    const id = setInterval(
+      () => {
+        if (!document.hidden) void load();
+      },
+      18000 + Math.floor(Math.random() * 4000),
+    );
     return () => clearInterval(id);
   }, [ctx, modal]);
   useEffect(() => {
@@ -296,19 +307,32 @@ function App() {
     if (modal?.action === "appealEvaluation") setCareerRevision((n) => n + 1);
     setModal(undefined);
     setSelected([]);
+    const scanReceipt =
+      modal?.action === "scan" && result.id
+        ? ((
+            {
+              in: "Giriş",
+              out: "Çıkış",
+              breakStart: "Mola başlangıcı",
+              breakEnd: "Mola bitişi",
+            } as Record<string, string>
+          )[modal.extra?.dir] ?? "Yoklama")
+        : undefined;
     setMsg(
-      result.results
-        ? result.results
-            .map((r: Obj) => r.id.slice(0, 5) + " " + (r.error ?? "✓"))
-            .join(" · ")
-        : result.requests
-          ? result.requests.length +
-            " vardiya talebi taslak olarak oluşturuldu."
-          : result.publication === "published"
-            ? "İlan yayınlandı. Başvuruya açık pozisyonlar aday ilanlarında görünür."
-            : result.publication === "pending"
-              ? "Talep İK onayına gönderildi. Henüz adaylara açık değil."
-              : "İşlem kaydedildi.",
+      scanReceipt
+        ? scanReceipt + " sunucu tarafından kaydedildi."
+        : result.results
+          ? result.results
+              .map((r: Obj) => r.id.slice(0, 5) + " " + (r.error ?? "✓"))
+              .join(" · ")
+          : result.requests
+            ? result.requests.length +
+              " vardiya talebi taslak olarak oluşturuldu."
+            : result.publication === "published"
+              ? "İlan yayınlandı. Başvuruya açık pozisyonlar aday ilanlarında görünür."
+              : result.publication === "pending"
+                ? "Talep İK onayına gönderildi. Henüz adaylara açık değil."
+                : "İşlem kaydedildi.",
     );
     await load();
     if (reviewAfterDraft && modal?.action === "request" && result.id) {
@@ -332,9 +356,17 @@ function App() {
     return <ResetPassword />;
   if (!ctx)
     return publicPath(pathname) ? (
-      <Landing path={pathname} preview={access.preview} />
+      <Landing
+        path={pathname}
+        preview={access.preview}
+        privateConcorde={access.privateSite === "concorde"}
+      />
     ) : (
-      <Login onLogin={load} preview={access.preview} />
+      <Login
+        onLogin={load}
+        preview={access.preview}
+        privateConcorde={access.privateSite === "concorde"}
+      />
     );
   const c = ctx,
     u = c.user,

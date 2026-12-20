@@ -7,6 +7,7 @@ const targets = {
   preview: "livestaff_preview",
   production: "livestaff_production",
 } as const;
+export const concordeStagingDatabase = "livestaff_concorde_staging";
 const productionHost = "live-ekstra.vercel.app";
 const generatedHost =
   /^live-ekstra-[a-z0-9]{6,20}-devlivencs-projects\.vercel\.app$/;
@@ -55,7 +56,21 @@ function hostedDatabase(url: string | undefined, database: string): PoolConfig {
 export function config(
   env: NodeJS.ProcessEnv,
   setup = false,
-): { db: PoolConfig; preview?: PreviewConfig } {
+): { db: PoolConfig; preview?: PreviewConfig; concordeStaging?: true } {
+  const wantsConcorde = env.CONCORDE_PRIVATE_STAGING !== undefined;
+  if (
+    wantsConcorde &&
+    (env.CONCORDE_PRIVATE_STAGING !== "1" ||
+      setup ||
+      env.VERCEL ||
+      env.VERCEL_ENV ||
+      env.NODE_ENV === "production" ||
+      (env.LIVE_STAFF_MODE && env.LIVE_STAFF_MODE !== "local") ||
+      env.DIRECT_URL ||
+      env.PREVIEW_ACCESS_KEY ||
+      env.DEMO_PASSWORD)
+  )
+    refuse();
   if (setup) {
     const target =
       env.PREVIEW_SETUP_CONFIRM === "SYNTHETIC_LIVESTAFF_PRODUCTION"
@@ -128,8 +143,12 @@ export function config(
     !["127.0.0.1", "localhost"].includes(local.hostname) ||
     local.search ||
     local.hash ||
-    Object.values(targets).some((db) => local.pathname === "/" + db)
+    Object.values(targets).some((db) => local.pathname === "/" + db) ||
+    (local.pathname === "/" + concordeStagingDatabase) !== wantsConcorde
   )
     refuse();
-  return { db: { connectionString: url, max: 8 } };
+  return {
+    db: { connectionString: url, max: 8 },
+    ...(wantsConcorde ? { concordeStaging: true } : {}),
+  };
 }

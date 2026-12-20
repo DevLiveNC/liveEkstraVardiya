@@ -8,7 +8,10 @@ const facilities = [
   { id: "tepe", name: "Tepe Suites" },
   { id: "ada", name: "Ada Hotel" },
 ] as const;
-type FacilityId = (typeof facilities)[number]["id"];
+const concorde = [
+  { id: "concorde", name: "Concorde Luxury Resort · Bafra" },
+] as const;
+type FacilityId = (typeof facilities)[number]["id"] | "concorde";
 type Shift = {
   id: string;
   data: {
@@ -32,10 +35,11 @@ type Bucket =
   | { listing?: undefined; error?: string; busy?: boolean };
 type SearchTerms = { facility: FacilityId | ""; q: string };
 
-function readTerms(): SearchTerms {
+function readTerms(privateConcorde: boolean): SearchTerms {
   const values = new URLSearchParams(location.search);
-  const facility =
-    facilities.find((s) => s.id === values.get("tesis"))?.id ?? "";
+  const facility = privateConcorde
+    ? "concorde"
+    : (facilities.find((s) => s.id === values.get("tesis"))?.id ?? "");
   return { facility, q: (values.get("q") ?? "").trim().slice(0, 80) };
 }
 
@@ -48,14 +52,17 @@ function getHref(terms: SearchTerms) {
 
 export function PortalSearch({
   terms = { facility: "", q: "" },
+  privateConcorde = false,
 }: {
   terms?: SearchTerms;
+  privateConcorde?: boolean;
 }) {
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
-    const facility =
-      facilities.find((s) => s.id === data.get("tesis"))?.id ?? "";
+    const facility = privateConcorde
+      ? "concorde"
+      : (facilities.find((s) => s.id === data.get("tesis"))?.id ?? "");
     const target = getHref({ facility, q: String(data.get("q") ?? "").trim() });
     // Navigating even when the query is unchanged also lets a failed search retry normally.
     location.assign(target);
@@ -84,9 +91,12 @@ export function PortalSearch({
         <span>
           <MapPin /> Tesis
         </span>
-        <select name="tesis" defaultValue={terms.facility}>
-          <option value="">Tüm tesisler</option>
-          {facilities.map((site) => (
+        <select
+          name="tesis"
+          defaultValue={privateConcorde ? "concorde" : terms.facility}
+        >
+          {!privateConcorde && <option value="">Tüm tesisler</option>}
+          {(privateConcorde ? concorde : facilities).map((site) => (
             <option key={site.id} value={site.id}>
               {site.name}
             </option>
@@ -165,9 +175,18 @@ function ShiftCard({
   );
 }
 
-export function PublicListings({ compact = false }: { compact?: boolean }) {
+export function PublicListings({
+  compact = false,
+  privateConcorde = false,
+}: {
+  compact?: boolean;
+  privateConcorde?: boolean;
+}) {
+  const options = privateConcorde ? concorde : facilities;
   const [terms] = useState(() =>
-    compact ? { facility: "" as const, q: "" } : readTerms(),
+    compact && !privateConcorde
+      ? { facility: "" as const, q: "" }
+      : readTerms(privateConcorde),
   );
   const [buckets, setBuckets] = useState<Partial<Record<FacilityId, Bucket>>>(
     {},
@@ -177,9 +196,7 @@ export function PublicListings({ compact = false }: { compact?: boolean }) {
   const limit = compact ? 3 : 6;
   useEffect(() => {
     let current = true;
-    const sites = chosen
-      ? facilities.filter((s) => s.id === chosen)
-      : facilities;
+    const sites = chosen ? options.filter((s) => s.id === chosen) : options;
     Promise.all(
       sites.map(async ({ id }) => {
         try {
@@ -195,7 +212,7 @@ export function PublicListings({ compact = false }: { compact?: boolean }) {
     return () => {
       current = false;
     };
-  }, [chosen, terms.q, limit, revision]);
+  }, [chosen, terms.q, limit, revision, options]);
   async function more(id: FacilityId, before: Result) {
     if (!before.next || buckets[id]?.busy) return;
     setBuckets((p) => ({ ...p, [id]: { listing: before, busy: true } }));
@@ -221,7 +238,7 @@ export function PublicListings({ compact = false }: { compact?: boolean }) {
       }));
     }
   }
-  const sites = facilities.filter((s) => !chosen || s.id === chosen);
+  const sites = options.filter((s) => !chosen || s.id === chosen);
   const results = sites
     .flatMap(({ id }) => {
       const result = buckets[id]?.listing;
@@ -236,7 +253,7 @@ export function PublicListings({ compact = false }: { compact?: boolean }) {
   const failures = sites.filter(
     ({ id }) => buckets[id]?.error && !buckets[id]?.listing,
   );
-  const clear = Boolean(terms.q || terms.facility);
+  const clear = Boolean(terms.q || (!privateConcorde && terms.facility));
   return (
     <section
       className={
@@ -268,28 +285,30 @@ export function PublicListings({ compact = false }: { compact?: boolean }) {
       </div>
       {!compact && (
         <>
-          <PortalSearch terms={terms} />
-          <div
-            className="staff-filter-tabs"
-            role="navigation"
-            aria-label="Tesise göre ilanlar"
-          >
-            <a
-              aria-current={!chosen ? "page" : undefined}
-              href={getHref({ ...terms, facility: "" })}
+          <PortalSearch terms={terms} privateConcorde={privateConcorde} />
+          {!privateConcorde && (
+            <div
+              className="staff-filter-tabs"
+              role="navigation"
+              aria-label="Tesise göre ilanlar"
             >
-              Tümü
-            </a>
-            {facilities.map((site) => (
               <a
-                key={site.id}
-                aria-current={chosen === site.id ? "page" : undefined}
-                href={getHref({ ...terms, facility: site.id })}
+                aria-current={!chosen ? "page" : undefined}
+                href={getHref({ ...terms, facility: "" })}
               >
-                {site.name}
+                Tümü
               </a>
-            ))}
-          </div>
+              {facilities.map((site) => (
+                <a
+                  key={site.id}
+                  aria-current={chosen === site.id ? "page" : undefined}
+                  href={getHref({ ...terms, facility: site.id })}
+                >
+                  {site.name}
+                </a>
+              ))}
+            </div>
+          )}
         </>
       )}
       <div aria-busy={waiting}>

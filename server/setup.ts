@@ -27,8 +27,8 @@ export async function migrate() {
     await db.query(readFileSync("db/" + name, "utf8"));
 }
 export async function seed(now = Date.now()) {
-  if (settings.preview)
-    throw Error("Örnek kayıtlar dağıtım sırasında oluşturulmaz.");
+  if (settings.preview || settings.concordeStaging)
+    throw Error("Korumalı ortamda varsayılan demo kayıtları oluşturulmaz.");
   const password = process.env.DEMO_PASSWORD;
   if (!password || password.length < 12)
     throw Error("Özgün yerel demo parolası gerekli.");

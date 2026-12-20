@@ -20,3 +20,7 @@ Tüm DB testleri ayrı PostgreSQL 17 şemaları ve sentetik hesapla çalışır.
 ## Concorde Bafra tarayıcı demosu
 
 `DEMO_BASE_URL=http://127.0.0.1:4097 CHROMIUM_PATH=/usr/bin/chromium node tests/concorde-demo-browser.mjs`: 320 ve 1280 px; ilan–başvuru–teklif–kabul–yoklama–bordro, yanlış yoklama kodu, reset ve API izolasyonu. Adres Vercel üretim alan adıyla tekrarlanabilir; özel pilot verisi gerekmez.
+
+## Concorde private acceptance
+
+See [reproducible browser and QR load tests](CONCORDE-STAGING.md#reproduce-the-load-test). Counters cover concurrent duplicate receipts, tenant/role rejection, expiry and logout revocation; no real facility network has been tested.

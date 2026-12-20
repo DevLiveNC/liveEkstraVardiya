@@ -59,7 +59,7 @@ import {
 } from "./core.ts";
 import { lockPreview } from "./preview.ts";
 import { workforce, tick } from "./work.ts";
-import { kiosk, attendance } from "./attendance.ts";
+import { kiosk, attendance, scanAssignment } from "./attendance.ts";
 import { finance, csv, compute } from "./finance.ts";
 
 const grants: Record<string, string[]> = {
@@ -277,6 +277,10 @@ const current = (req: Request) =>
   digest(
     (req.headers.cookie ?? "").match(/(?:^|; *)ev=([a-f0-9]{64})/)?.[1] ?? "",
   );
+const qrRequest = (req: Request) =>
+  req.method === "POST" && /^\/qr\/?$/i.test(req.path);
+const qrJSON = express.json({ limit: "8kb" });
+const appJSON = express.json({ limit: "3mb" });
 const cookie = {
   secure: !!settings.preview,
   httpOnly: true,
@@ -287,6 +291,11 @@ const cookie = {
 export function application(clock = Date.now) {
   const app = express();
   if (settings.preview) app.set("trust proxy", 1);
+  if (settings.concordeStaging)
+    app.use((_req, res, next) => {
+      res.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+      next();
+    });
   app.use(
     helmet({
       contentSecurityPolicy: {
@@ -317,14 +326,51 @@ export function application(clock = Date.now) {
     rateLimit({
       limit: 450,
       windowMs: 60000,
+      skip: qrRequest,
       message: { error: "İstek sınırı aşıldı." },
     }),
-    express.json({ limit: "3mb" }),
+    rateLimit({
+      windowMs: 60000,
+      limit: 900,
+      skip: (req) => !qrRequest(req),
+      message: { error: "Kapı çok yoğun. Bir dakika sonra tekrar okutun." },
+    }),
+    (req, res, next) => (qrRequest(req) ? qrJSON : appJSON)(req, res, next),
   );
   if (settings.preview) lockPreview(app, settings.preview);
   else
     app.get("/api/access", (_req, res) => {
-      res.json({ preview: false, unlocked: true });
+      res.json({
+        preview: false,
+        unlocked: true,
+        ...(settings.concordeStaging ? { privateSite: "concorde" } : {}),
+      });
+    });
+  if (settings.concordeStaging)
+    app.use("/api", (req, res, next) => {
+      const action =
+        typeof req.body?.action === "string" ? req.body.action.trim() : "";
+      if (
+        req.path.toLowerCase() === "/demo" ||
+        (req.path.toLowerCase().startsWith("/portal/") &&
+          req.path !== "/portal/concorde") ||
+        (["/login", "/context"].includes(req.path.toLowerCase()) &&
+          req.body?.slug !== "concorde") ||
+        [
+          "openSite",
+          "join",
+          "account",
+          "verifyBank",
+          "send",
+          "reconcile",
+          "retry",
+          "regroup",
+        ].includes(action)
+      )
+        return res
+          .status(403)
+          .json({ error: "Bu işlem özel Concorde test alanında kapalı." });
+      next();
     });
   app.get("/api/health", async (req, res) => {
     await db.query("select 1");
@@ -460,19 +506,32 @@ export function application(clock = Date.now) {
       message: { error: "Bir dakika sonra tekrar deneyin." },
     }),
   );
+  app.post(
+    "/api/qr",
+    rateLimit({
+      windowMs: 60000,
+      limit: 40,
+      keyGenerator: current,
+      message: {
+        error: "Bu oturumda çok sık QR okutuldu. Bir dakika bekleyin.",
+      },
+    }),
+  );
   app.all("/api/:op{/:id}", async (req, res) => {
     const op = req.params.op,
-      b = req.body ?? {};
+      b = req.body ?? {},
+      scans = op === "qr" || (op === "act" && b.action === "scan");
     check(
-      req.method === (op === "act" || op === "pulse" ? "POST" : "GET"),
+      req.method ===
+        (op === "act" || op === "pulse" || op === "qr" ? "POST" : "GET"),
       "Geçersiz yöntem.",
       405,
     );
     const result = await tx(async (q) => {
       const user: Member = (
         await q.query(
-          "select m.*,a.secret,s.token as session from sessions s join members m on m.id=s.member join accounts a on a.id=m.account where s.token=$1 and m.enabled and s.expires>now() for share" +
-            (settings.preview ? " of s" : ""),
+          "select m.*,a.secret,s.token as session from sessions s join members m on m.id=s.member join accounts a on a.id=m.account where s.token=$1 and m.enabled and s.expires>now()" +
+            (scans ? "" : settings.preview ? " for share of s" : " for share"),
           [current(req)],
         )
       ).rows[0];
@@ -498,6 +557,12 @@ export function application(clock = Date.now) {
         return workerCatalog(q, user, req.query, clock());
       if (op === "act" && b.action === "favoriteShift")
         return saveFavorite(q, user, b, clock());
+      if (scans)
+        return scanAssignment(q, user, { ...b, action: "scan" }, clock());
+      if (op === "kiosk") {
+        check(user.role === "gate", "Bu işlem için yetkiniz yok.", 403);
+        return kiosk(await Scope.loadView(q, user, clock(), []));
+      }
       const s =
         op === "view" || op === "platform-overview"
           ? await Scope.loadView(q, user, clock(), grants[user.role] ?? [])
@@ -527,8 +592,6 @@ export function application(clock = Date.now) {
           return workerApplication(s, String(req.params.id));
         case "onboarding":
           return getOnboarding(s);
-        case "kiosk":
-          return kiosk(s);
         case "csv":
           return { csv: csv(s, req.query) };
         case "file": {
@@ -675,13 +738,15 @@ export function application(clock = Date.now) {
         ? e
         : e instanceof z.ZodError || e.status === 400
           ? new Fault("Alanları ve sayısal değerleri kontrol edin.", 400)
-          : e.code === "23P01"
-            ? new Fault("Başka bir vardiya ile çakışıyor.")
-            : e.code === "23505"
-              ? new Fault("Kayıt zaten var.")
-              : ["23503", "22P02"].includes(e.code)
-                ? new Fault("Geçersiz tesis veya kayıt.", 400)
-                : null;
+          : e.status === 413
+            ? new Fault("İstek verisi çok büyük.", 413)
+            : e.code === "23P01"
+              ? new Fault("Başka bir vardiya ile çakışıyor.")
+              : e.code === "23505"
+                ? new Fault("Kayıt zaten var.")
+                : ["23503", "22P02"].includes(e.code)
+                  ? new Fault("Geçersiz tesis veya kayıt.", 400)
+                  : null;
     if (!known)
       console.error(
         JSON.stringify({ trace, type: "request", code: e.code ?? "unknown" }),

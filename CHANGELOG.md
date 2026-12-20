@@ -14,3 +14,5 @@
 - Açılıştan doğrudan vardiya arama; tesis filtresi, aday ilan kartında tarih, saat, ücret ve tesise özel giriş.
 - İK ve departman amiri için eylem odaklı işe alım görünümü; gruplu form, tutar ve tarih kontrolleri, taslak ve sunucu önizlemesi.
 - Yayın ve onay sonucu gerçek kayıt durumunu gösterir. Pilot kapısı ve SQL şeması değişmedi.
+
+- Private Concorde local acceptance lane, no default credentials, ordinary isolated applicant/HR flows, and concurrent QR receipts with a synthetic load test. See [Concorde runbook](CONCORDE-STAGING.md).

@@ -37,10 +37,18 @@ export function Logo() {
   );
 }
 export async function api(path: string, b?: Obj) {
+  const scan = path === "qr";
   const res = await fetch("/api/" + path, {
     method: b ? "POST" : "GET",
     body: b ? JSON.stringify(b) : undefined,
     headers: { "Content-Type": "application/json", "X-Pilot": "1" },
+    ...(scan ? { signal: AbortSignal.timeout(18000) } : {}),
+  }).catch((error: unknown) => {
+    if (scan)
+      throw Error(
+        "Sunucu onayı alınamadı. Bu ekranda aynı işlemi tekrar deneyin; önceki kayıt yinelenmez.",
+      );
+    throw error;
   });
   if (res.status === 401 && path !== "login") return null;
   const data = await res.json().catch(() => ({
@@ -227,12 +235,16 @@ function ConcordeDemoLink() {
 export function Login({
   onLogin,
   preview,
+  privateConcorde = false,
 }: {
   onLogin: () => void;
   preview: boolean;
+  privateConcorde?: boolean;
 }) {
   const target = legacyListing(location.pathname);
-  const [slug, setSlug] = useState(target?.site ?? "kiyi");
+  const [slug, setSlug] = useState(
+    privateConcorde ? "concorde" : (target?.site ?? "kiyi"),
+  );
   const [error, setError] = useState("");
   const [register, setRegister] = useState(
     !preview && location.pathname === "/kayit",
@@ -304,12 +316,21 @@ export function Login({
           </div>
         ) : (
           <>
-            <h1>
-              Her vardiya
-              <br />
-              yerli yerinde.
-            </h1>
-            <p>Tesisteki ilk adımdan gün sonu onayına.</p>
+            {privateConcorde ? (
+              <>
+                <h1>Concorde Luxury Resort</h1>
+                <p>Bafra–İskele, KKTC · Özel test alanı</p>
+              </>
+            ) : (
+              <>
+                <h1>
+                  Her vardiya
+                  <br />
+                  yerli yerinde.
+                </h1>
+                <p>Tesisteki ilk adımdan gün sonu onayına.</p>
+              </>
+            )}
             <Art />
           </>
         )}
@@ -338,6 +359,7 @@ export function Login({
           <input
             value={slug}
             onChange={(e) => setSlug(e.target.value)}
+            readOnly={privateConcorde}
             required
           />
         </label>
@@ -372,7 +394,7 @@ export function Login({
             <ChevronRight />
           </button>
         )}
-        <ConcordeDemoLink />
+        {!privateConcorde && <ConcordeDemoLink />}
         <small>Test ortamı. Gerçek kişi veya banka bilgisi girmeyin.</small>
       </form>
     </section>
