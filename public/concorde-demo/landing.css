@@ -1015,7 +1015,7 @@
     align-self: end;
     justify-self: center;
     inline-size: 42%;
-    block-size: 39%;
+    block-size: 71%;
     margin-inline-start: 5%;
     margin-bottom: 0.1rem;
     padding-bottom: clamp(1.05rem, 2.35cqw, 2rem);
