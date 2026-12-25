@@ -403,6 +403,18 @@ try {
         );
       }
       await checks();
+      const categories = page.locator(".ls-rebuild-category");
+      assert.equal(await categories.count(), 4);
+      for (const img of await categories.locator("img").all()) {
+        await img.evaluate((el)=>el.decode());
+        assert.ok(await img.evaluate((el)=>el.naturalWidth===600));
+      }
+      // Capture after decoding every lazy visual, irrespective of viewport scroll.
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        await Promise.all([...document.querySelectorAll(".ls-rebuild img")].map(image => image.decode()));
+        globalThis.scrollTo(0,0);
+      });
       if (process.env.DEMO_SCREENSHOTS) {
         await mkdir(process.env.DEMO_SCREENSHOTS, { recursive: true });
         await page.screenshot({
@@ -438,12 +450,6 @@ try {
       await btn("Filtreleri temizle").click();
       await heading("Banket servis görevlisi").waitFor();
       await heading("Mutfak destek görevlisi").waitFor();
-      const categories = page.locator(".ls-rebuild-category");
-      assert.equal(await categories.count(), 4);
-      for (const img of await categories.locator("img").all()) {
-        await img.evaluate((el)=>el.decode());
-        assert.ok(await img.evaluate((el)=>el.naturalWidth===600));
-      }
       await categories.nth(1).click();
       await heading("Mutfak destek görevlisi").waitFor();
       assert.equal(await heading("Banket servis görevlisi").count(),0);

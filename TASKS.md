@@ -22,4 +22,5 @@
 
 - [x] Aşama 4: dört iş alanı, gerçek ilan panosu/filtreler, işleyiş, aday ve tesis girişleri ve alt bilgi yeniden tasarlandı.
 - [x] Yerel lint, typecheck, derleme, altı model testi.
-- [ ] CI tarayıcı ve önceki üst bölümle piksel/geometri karşılaştırması; önizleme kabulü.
+- [x] CI tarayıcı ve önceki üst bölümle piksel/geometri karşılaştırması; önizleme HTTP kontrolü.
+- [ ] Kullanıcı önizleme kabulü ve üretim onayı.
