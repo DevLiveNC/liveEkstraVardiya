@@ -826,8 +826,12 @@ test("Otel paneli tarih, kayıt ve departman sayacı; rol ve tesis sınırı", a
     1,
   );
   // Closing a listing stops applications, not the scheduled shift or actual staffing plan.
-  const scheduled = shifts.find((r) => r.id === assignment.parent);
+  const scheduled = shifts.find((r) => r.id === c.shift.id);
+  const confirmedRow = (await c.hr.list("assignment")).find(
+    (r) => r.id === assignment.id,
+  );
   assert.ok(scheduled);
+  assert.equal(confirmedRow?.parent, scheduled.id);
   await c.hr.act("closeShift", scheduled.id);
   const closed = await c.hr.req("hotel-overview");
   assert.equal(closed.metrics.capacity, content.metrics.capacity);
