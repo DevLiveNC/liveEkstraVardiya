@@ -28,3 +28,5 @@
 
 ## Yerel doğrulama kaydı
 Lint, TypeScript, Vercel artifact build, 11/11 UI ve 6/6 landing model testi başarılı; eski hero HTML segmenti 10.163 byte birebir aynı. Backend/migration/package değişikliği yok. İzole PostgreSQL ve Chromium onayları GitHub CI'da bekleniyor.
+
+- Tarayıcı/PWA tema renkleri de aynı palet; çevrimdışı ekran kendi gömülü stilinde çalışır. Service worker yalnız zaten önbelleğe alınan `/offline.html` için sürüm numarasını v3'e taşır; oturum/API/kişisel veri önbelleğe alınmaz.

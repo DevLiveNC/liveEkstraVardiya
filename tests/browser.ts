@@ -391,6 +391,10 @@ try {
   await installCheck
     .getByRole("heading", { name: "Bağlantınız kesildi." })
     .waitFor();
+  await installCheck
+    .locator('meta[name="theme-color"][content="#163c3a"]')
+    .waitFor({ state: "attached" });
+  assert.match(await installCheck.evaluate(() => getComputedStyle(document.body).backgroundImage), /gradient/);
   await installCheck.close();
   const newWorker = await browser.newPage({
     viewport: { width: 390, height: 900 },
