@@ -10,3 +10,9 @@
 - [x] İK ve departman amiri yeni talep, önizleme ve rol bazlı yayın/iletme.
 - [x] Yerel PostgreSQL, Chromium, UI ve Vercel çıktı testleri.
 - [ ] Bu güncellemeyi korumalı Vercel pilotunda yayınla ve canlıda doğrula.
+
+## 23 Aralık Aşama 2
+- [x] Aday giriş, hesap oluşturma, örnek profil ve ilan bağlamı; yerel pilot giriş/onboarding ve kurtarma güvenlik sınırları.
+- [x] Yerel Vercel çıktısı ve sentetik PostgreSQL, Chromium, güvenlik testleri.
+- [ ] Korumalı Vercel önizlemesi → günlükler → üretim → salt okunur kontrol.
+- [ ] Aşama 3: tesis ve platform yönetim ekranlarının bağımsız geliştirmesi.

@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { api } from "../../controls";
+import { useSubmission } from "../auth/Submission";
 
 const steps = [
   [
@@ -47,7 +48,7 @@ type Draft = {
 
 export function Onboarding({ done }: { done: () => void }) {
   const [draft, setDraft] = useState<Draft>();
-  const [busy, setBusy] = useState(false);
+  const { busy, submit: withSubmission } = useSubmission();
   const [error, setError] = useState("");
   const [revision, setRevision] = useState(0);
   useEffect(() => {
@@ -75,22 +76,24 @@ export function Onboarding({ done }: { done: () => void }) {
       draft.step === 2
         ? { ...values, consent: values.consent === "on" }
         : values;
-    setBusy(true);
     setError("");
-    try {
-      const result = await api("act", {
-        action: "saveOnboarding",
-        step: draft.step,
-        fields,
-      });
-      if (!result?.id) throw Error("Adım kaydedilemedi.");
-      if (result.submitted) done();
-      else setRevision((n) => n + 1);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Adım kaydedilemedi.");
-    } finally {
-      setBusy(false);
-    }
+    await withSubmission(async () => {
+      try {
+        const result = await api("act", {
+          action: "saveOnboarding",
+          step: draft.step,
+          fields,
+        });
+        if (!result?.id) throw Error("Adım kaydedilemedi.");
+        if (result.submitted) done();
+        else {
+          setDraft(undefined);
+          setRevision((n) => n + 1);
+        }
+      } catch (e) {
+        setError(e instanceof Error ? e.message : "Adım kaydedilemedi.");
+      }
+    });
   }
   if (error && !draft)
     return (
@@ -114,47 +117,69 @@ export function Onboarding({ done }: { done: () => void }) {
       <p>
         Yalnız sentetik seçimler kullanın. Taslak bu tesis hesabınızda saklanır.
       </p>
-      <form key={draft.step} onSubmit={submit} aria-busy={busy}>
-        {steps[draft.step]?.map(([key, label, options]) => (
-          <label key={key}>
-            {label}
-            <select name={key} required defaultValue="">
-              <option value="" disabled>
-                Seçin
-              </option>
-              {options.map((x) => (
-                <option key={x}>{x}</option>
-              ))}
-            </select>
-          </label>
+      <ol className="onboarding-steps" aria-label="Profil adımları">
+        {[
+          "İş bilgileri",
+          "Dil ve uygunluk",
+          "Belge beyanı",
+          "Özet ve gönderim",
+        ].map((label, index) => (
+          <li
+            key={label}
+            aria-current={index === draft.step ? "step" : undefined}
+            data-done={index < draft.step ? "" : undefined}
+          >
+            {index + 1}. {label}
+          </li>
         ))}
-        {draft.step === 2 && (
-          <label className="check">
-            <input name="consent" type="checkbox" required /> Pilot profilimin
-            bu tesisteki yetkili İK birimi tarafından görüleceğini anladım.
-          </label>
-        )}
-        {draft.step === 3 && (
-          <dl>
-            {Object.values(draft.data)
-              .flatMap(Object.entries)
-              .filter(([key]) => key !== "consent")
-              .map(([key, value]) => (
-                <div key={key}>
-                  <dt>{labels[key]}</dt>
-                  <dd>{String(value)}</dd>
-                </div>
-              ))}
-          </dl>
-        )}
-        {error && <p role="alert">{error}</p>}
-        <button disabled={busy}>
-          {busy
-            ? "Kaydediliyor…"
-            : draft.step === 3
-              ? "İK incelemesine gönder"
-              : "Kaydet ve devam et"}
-        </button>
+      </ol>
+      <form key={draft.step} onSubmit={submit} aria-busy={busy}>
+        <fieldset disabled={busy}>
+          {steps[draft.step]?.map(([key, label, options]) => (
+            <label key={key}>
+              {label}
+              <select name={key} required defaultValue="">
+                <option value="" disabled>
+                  Seçin
+                </option>
+                {options.map((x) => (
+                  <option key={x}>{x}</option>
+                ))}
+              </select>
+            </label>
+          ))}
+          {draft.step === 2 && (
+            <label className="check">
+              <input name="consent" type="checkbox" required /> Pilot profilimin
+              bu tesisteki yetkili İK birimi tarafından görüleceğini anladım.
+            </label>
+          )}
+          {draft.step === 3 && (
+            <dl>
+              {Object.values(draft.data)
+                .flatMap(Object.entries)
+                .filter(([key]) => key !== "consent")
+                .map(([key, value]) => (
+                  <div key={key}>
+                    <dt>{labels[key]}</dt>
+                    <dd>{String(value)}</dd>
+                  </div>
+                ))}
+            </dl>
+          )}
+          {error && (
+            <p className="auth-error" role="alert">
+              {error}
+            </p>
+          )}
+          <button disabled={busy}>
+            {busy
+              ? "Kaydediliyor…"
+              : draft.step === 3
+                ? "İK incelemesine gönder"
+                : "Kaydet ve devam et"}
+          </button>
+        </fieldset>
       </form>
     </section>
   );

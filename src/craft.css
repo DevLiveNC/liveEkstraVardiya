@@ -109,3 +109,83 @@ select {
 .card {
   border-color: #d7e0ea;
 }
+
+/* Accessible pilot auth and profile forms. The existing access boundary is unchanged. */
+.login .auth-form {
+  width: min(440px, 88%);
+  padding-block: 2rem;
+}
+.auth-form-header {
+  margin-bottom: 1.15rem;
+}
+.auth-kicker {
+  color: var(--sub);
+  text-transform: uppercase;
+  font-weight: 750;
+  letter-spacing: 0.075em;
+  font-size: 0.75rem;
+}
+.auth-form-header p {
+  color: var(--sub);
+  margin: 0;
+}
+.auth-fields {
+  display: grid;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  gap: 1rem;
+}
+.auth-fields button[type="submit"] {
+  width: 100%;
+  min-height: 46px;
+}
+.auth-error {
+  padding: 0.75rem 0.9rem;
+  border-inline-start: 3px solid #a13232;
+  background: #fff0ee;
+  color: #85292a;
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+}
+.auth-fields[disabled] {
+  opacity: 0.8;
+}
+.onboarding-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  list-style: none;
+  padding: 0;
+  gap: 0.45rem;
+  margin: 0.9rem 0 1.15rem;
+}
+.onboarding-steps li {
+  border-top: 3px solid var(--line);
+  padding-top: 0.45rem;
+  color: var(--sub);
+  font-size: 0.76rem;
+  overflow-wrap: anywhere;
+}
+.onboarding-steps li[data-done],
+.onboarding-steps li[aria-current="step"] {
+  border-color: var(--accent);
+  color: var(--ink);
+  font-weight: 700;
+}
+.onboarding-panel fieldset {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+@media (max-width: 480px) {
+  .login .auth-form {
+    width: min(440px, 90%);
+  }
+  .onboarding-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

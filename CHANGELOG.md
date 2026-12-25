@@ -28,3 +28,8 @@
 - Çizimden uyarlanan bağımsız metin, otel seçkisi ve fotoğraf yüzeyleri; küçük ekran için kesilmeyen dikey düzen.
 - İşlevsel vardiya arama panosu, görev/saat/kontenjan ayrımı ve aday/tesis adımları.
 - GSAP açılışı artık boşta kalma gecikmesine bağlı değil; görsel hareketi belirginleştirirken metin erişilebilir kaldı. Resmî otel iş ortaklığı iddiası, üretim yayını veya veri değişikliği yoktur.
+
+## 2026-12-23 · Aşama 1–2 (yayın adayı)
+- Aday işe alım vitrini; gerçek örnek ilan sayımları, aday giriş ve kayıt akışında seçili ilan, profil ve başvuru ilerleme göstergesi.
+- Pilot giriş, önizleme anahtarı, kayıt, profil onboarding ve parola kurtarma formlarında tek işlem koruması.
+- PostgreSQL şeması ve rol kapsamı değişmedi.

@@ -33,6 +33,8 @@ assert.equal(
   destination("/concorde-demo-api/state"),
   "/concorde-demo-api?__concorde_op=state",
 );
+const entryPath =
+  process.env.DEMO_ENTRY === "/concorde-demo/" ? "/concorde-demo/" : "/";
 let server;
 let origin = process.env.DEMO_BASE_URL;
 if (!origin) {
@@ -223,7 +225,7 @@ try {
   });
   try {
     const staticPage = await browser.newPage({ javaScriptEnabled: false });
-    await staticPage.goto(origin + "/");
+    await staticPage.goto(origin + entryPath);
     await staticPage
       .getByRole("heading", { name: /Otel vardiyaları/ })
       .waitFor();
@@ -284,7 +286,7 @@ try {
           ),
           true,
         );
-      const start = await page.goto(origin + "/");
+      const start = await page.goto(origin + entryPath);
       assert.equal(start.status(), 200);
       await heading("Açık vardiya ilanları").waitFor();
       await heading("Banket servis görevlisi").waitFor();
@@ -391,7 +393,10 @@ try {
       );
       await btn("Aday akışı").click();
       await page.getByText("Vardiyayı incele", { exact: true }).waitFor();
-      assert.match(await link("Açık ilanlara dön").getAttribute("href"), /#ilanlar/);
+      assert.match(
+        await link("Açık ilanlara dön").getAttribute("href"),
+        /#ilanlar/,
+      );
       await checks();
       await link("Tesis paneli").click();
       await heading("Tesis yönetimi girişi").waitFor();
@@ -408,6 +413,15 @@ try {
       await card.getByRole("link", { name: "İlanı incele" }).click();
       await heading("Aday girişi").waitFor();
       assert.equal(await card.count(), 0);
+      await page
+        .locator(".candidate-intent")
+        .getByText("Etkinlik kurulum görevlisi")
+        .waitFor();
+      assert.match(page.url(), /#ilan-\d+$/);
+      await page.screenshot({
+        path: "test-results/candidate-login-" + width + ".png",
+        fullPage: true,
+      });
       await btn("Örnek aday hesabı oluştur").click();
       await heading("Aday çalışma alanı").waitFor();
       const issued = (await page.getByRole("complementary").innerText()).match(
@@ -422,11 +436,29 @@ try {
           .count(),
         3,
       );
+      await btn("Örnek profili tamamla").click();
+      assert.equal(
+        await page
+          .getByLabel("Örnek departman tercihi")
+          .evaluate((el) => el === document.activeElement),
+        true,
+      );
       await page.getByLabel("Örnek departman tercihi").selectOption("etkinlik");
       await page.getByLabel("Temsili deneyim").selectOption("bir-sezon");
       await page.getByLabel("Örnek vardiya uygunluğu").selectOption("aksam");
       await btn("Örnek profili kaydet").click();
       await page.getByText("Örnek profil hazır").waitFor();
+      await btn("Seçtiğin ilana dön").click();
+      assert.equal(
+        await page
+          .locator("#selected-listing-title")
+          .evaluate((el) => el === document.activeElement),
+        true,
+      );
+      await page.screenshot({
+        path: "test-results/candidate-profile-" + width + ".png",
+        fullPage: true,
+      });
       await card.getByRole("button", { name: "Başvur" }).click();
       await card.getByText("Yeni başvuru").waitFor();
       await link("Tesis paneli").click();
@@ -446,6 +478,15 @@ try {
         await btn("Aday girişi yap").click();
         await heading("Aday çalışma alanı").waitFor();
       };
+      await page.getByLabel("Örnek kullanıcı adı").fill(issued[1]);
+      await page.getByLabel("Örnek aday kodu").fill("TEST-wrongcode12");
+      await btn("Aday girişi yap").click();
+      await page.locator("#feedback[data-error=true]").waitFor();
+      assert.equal(
+        await page.getByLabel("Örnek kullanıcı adı").inputValue(),
+        issued[1],
+      );
+      assert.equal(await page.getByLabel("Örnek aday kodu").inputValue(), "");
       await signIn();
       await card.getByRole("button", { name: "Teklifi kabul et" }).click();
       await card.getByText("Teklif kabul edildi").waitFor();

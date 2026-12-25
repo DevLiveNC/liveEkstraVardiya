@@ -1,4 +1,5 @@
 import { legacyListing } from "./routes";
+import { useSubmission } from "./features/auth/Submission";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { DateTime } from "luxon";
 import { ArrowRight, ChevronRight, Clock3, MapPin, X } from "lucide-react";
@@ -237,7 +238,7 @@ export function Login({
   preview,
   privateConcorde = false,
 }: {
-  onLogin: () => void;
+  onLogin: () => void | Promise<void>;
   preview: boolean;
   privateConcorde?: boolean;
 }) {
@@ -246,6 +247,7 @@ export function Login({
     privateConcorde ? "concorde" : (target?.site ?? "kiyi"),
   );
   const [error, setError] = useState("");
+  const { busy, submit } = useSubmission();
   const [register, setRegister] = useState(
     !preview && location.pathname === "/kayit",
   );
@@ -339,61 +341,88 @@ export function Login({
         </small>
       </div>
       <form
-        onSubmit={async (e) => {
+        className="auth-form"
+        aria-busy={busy}
+        onSubmit={(e) => {
           e.preventDefault();
-          try {
-            await api("login", {
-              ...Object.fromEntries(new FormData(e.currentTarget)),
-              slug,
-              register,
-            });
-            onLogin();
-          } catch (e: any) {
-            setError(e.message);
-          }
+          const fields = Object.fromEntries(new FormData(e.currentTarget));
+          setError("");
+          void submit(async () => {
+            try {
+              await api("login", { ...fields, slug, register });
+              await onLogin();
+            } catch (e: unknown) {
+              setError(e instanceof Error ? e.message : "Giriş yapılamadı.");
+            }
+          });
         }}
       >
-        <h2>{register ? "Çalışan hesabı oluştur" : "Oturum aç"}</h2>
-        <label>
-          Tesis kodu
-          <input
-            value={slug}
-            onChange={(e) => setSlug(e.target.value)}
-            readOnly={privateConcorde}
-            required
+        <div className="auth-form-header">
+          <small className="auth-kicker">
+            {preview ? "Korumalı önizleme" : "Yerel sentetik pilot"}
+          </small>
+          <h2>{register ? "Çalışan hesabı oluştur" : "Oturum aç"}</h2>
+          <p>
+            {register
+              ? "Sentetik bir çalışan hesabı açıp profilini tamamla."
+              : "Tesis hesabını kullanarak kaldığın yerden devam et."}
+          </p>
+        </div>
+        <fieldset disabled={busy} className="auth-fields">
+          <label>
+            Tesis kodu
+            <input
+              value={slug}
+              onChange={(e) => setSlug(e.target.value)}
+              readOnly={privateConcorde}
+              required
+            />
+          </label>
+          {register && <Field name="name" label="Görünen ad" maxLength={120} />}
+          <Field
+            label="Kullanıcı adı"
+            name="login"
+            autoComplete="username"
+            placeholder={slug + (register || target ? ".worker" : ".hr")}
+            pattern="[a-z0-9._\-]{3,48}"
+            maxLength={48}
+            autoCapitalize="none"
           />
-        </label>
-        {register && <Field name="name" label="Görünen ad" />}
-        <Field
-          label="Kullanıcı adı"
-          name="login"
-          autoComplete="username"
-          placeholder={slug + (target ? ".worker" : ".hr")}
-        />
-        <Field
-          label="Parola"
-          name="password"
-          autoComplete={register ? "new-password" : "current-password"}
-          type="password"
-        />
-        {error && <p role="alert">{error}</p>}
-        <button>
-          {register ? "Kaydol" : "Devam et"}
-          <ArrowRight />
-        </button>
-        {!preview && !register && (
-          <a href="/parola">Pilot kurtarma kodum var</a>
-        )}
-        {!preview && (
-          <button
-            type="button"
-            className="quiet"
-            onClick={() => setRegister(!register)}
-          >
-            {register ? "Girişe dön" : "Çalışan olarak kayıt ol"}
-            <ChevronRight />
+          <Field
+            label="Parola"
+            name="password"
+            autoComplete={register ? "new-password" : "current-password"}
+            type="password"
+            minLength={register ? 12 : undefined}
+            maxLength={128}
+          />
+          {register && <small>En az 12 karakterli örnek parola kullan.</small>}
+          {error && (
+            <p className="auth-error" role="alert">
+              {error}
+            </p>
+          )}
+          <button type="submit">
+            {busy ? "İşleniyor…" : register ? "Kaydol" : "Devam et"}
+            {!busy && <ArrowRight />}
           </button>
-        )}
+          {!preview && !register && (
+            <a href="/parola">Pilot kurtarma kodum var</a>
+          )}
+          {!preview && (
+            <button
+              type="button"
+              className="quiet"
+              onClick={() => {
+                setError("");
+                setRegister(!register);
+              }}
+            >
+              {register ? "Girişe dön" : "Çalışan olarak kayıt ol"}
+              <ChevronRight />
+            </button>
+          )}
+        </fieldset>
         {!privateConcorde && <ConcordeDemoLink />}
         <small>Test ortamı. Gerçek kişi veya banka bilgisi girmeyin.</small>
       </form>
@@ -459,8 +488,13 @@ export function Camera({ onRead }: { onRead: (v: string) => void }) {
   );
 }
 
-export function PreviewAccess({ unlocked }: { unlocked: () => void }) {
+export function PreviewAccess({
+  unlocked,
+}: {
+  unlocked: () => void | Promise<void>;
+}) {
   const [error, setError] = useState("");
+  const { busy, submit } = useSubmission();
   return (
     <section className="login">
       <div className="canvas">
@@ -475,32 +509,42 @@ export function PreviewAccess({ unlocked }: { unlocked: () => void }) {
         <small>liveDevelopment</small>
       </div>
       <form
-        onSubmit={async (e) => {
+        className="auth-form"
+        aria-busy={busy}
+        onSubmit={(e) => {
           e.preventDefault();
-          try {
-            await api("unlock", {
-              key: new FormData(e.currentTarget).get("key"),
-            });
-            unlocked();
-          } catch (x: any) {
-            setError(x.message);
-          }
+          const key = new FormData(e.currentTarget).get("key");
+          setError("");
+          void submit(async () => {
+            try {
+              await api("unlock", { key });
+              await unlocked();
+            } catch (x: unknown) {
+              setError(x instanceof Error ? x.message : "Önizleme açılamadı.");
+            }
+          });
         }}
       >
         <ConcordeDemoLink />
         <h2>Önizlemeyi aç</h2>
         <p>Yalnızca test verisi kullanın. Kişisel bilgi girmeyin.</p>
-        <Field
-          name="key"
-          label="Önizleme anahtarı"
-          type="password"
-          autoComplete="off"
-        />
-        {error && <p role="alert">{error}</p>}
-        <button>
-          Devam et
-          <ArrowRight />
-        </button>
+        <fieldset disabled={busy} className="auth-fields">
+          <Field
+            name="key"
+            label="Önizleme anahtarı"
+            type="password"
+            autoComplete="off"
+          />
+          {error && (
+            <p className="auth-error" role="alert">
+              {error}
+            </p>
+          )}
+          <button type="submit">
+            {busy ? "Kontrol ediliyor…" : "Devam et"}
+            {!busy && <ArrowRight />}
+          </button>
+        </fieldset>
       </form>
     </section>
   );

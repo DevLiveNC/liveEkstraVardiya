@@ -1,31 +1,31 @@
 import { useState, type FormEvent } from "react";
 import { api, Logo } from "../../controls";
+import { useSubmission } from "../auth/Submission";
 
 export function RecoveryCode() {
   const [code, setCode] = useState("");
-  const [busy, setBusy] = useState(false);
+  const { busy, submit: withSubmission } = useSubmission();
   const [error, setError] = useState("");
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (busy) return;
     const element = e.currentTarget,
       values = new FormData(element);
-    setBusy(true);
     setError("");
     setCode("");
-    try {
-      const result = await api("act", {
-        action: "makeRecovery",
-        password: values.get("password"),
-      });
-      if (!result?.code) throw Error("Kod oluşturulamadı.");
-      setCode(result.code);
-      element.reset();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Kod oluşturulamadı.");
-    } finally {
-      setBusy(false);
-    }
+    await withSubmission(async () => {
+      try {
+        const result = await api("act", {
+          action: "makeRecovery",
+          password: values.get("password"),
+        });
+        if (!result?.code) throw Error("Kod oluşturulamadı.");
+        setCode(result.code);
+        element.reset();
+      } catch (e) {
+        setError(e instanceof Error ? e.message : "Kod oluşturulamadı.");
+      }
+    });
   }
   return (
     <section className="panel onboarding-panel">
@@ -38,7 +38,7 @@ export function RecoveryCode() {
           Kod 24 saat geçerlidir; yeni kod eskisini iptal eder. Kod e-postayla
           gönderilmez.
         </p>
-        <form onSubmit={submit}>
+        <form onSubmit={submit} aria-busy={busy}>
           <label>
             Geçerli parola
             <input
@@ -69,30 +69,29 @@ export function RecoveryCode() {
 }
 
 export function ResetPassword() {
-  const [busy, setBusy] = useState(false);
+  const { busy, submit: withSubmission } = useSubmission();
   const [result, setResult] = useState<{ error: boolean; text: string }>();
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (busy) return;
     const form = e.currentTarget;
-    setBusy(true);
     setResult(undefined);
-    try {
-      const r = await api("recovery", Object.fromEntries(new FormData(form)));
-      if (!r?.ok) throw Error("Parola güncellenemedi.");
-      form.reset();
-      setResult({
-        error: false,
-        text: "Pilot parolanız değişti. Önceki oturumlar kapatıldı.",
-      });
-    } catch (e) {
-      setResult({
-        error: true,
-        text: e instanceof Error ? e.message : "Parola güncellenemedi.",
-      });
-    } finally {
-      setBusy(false);
-    }
+    await withSubmission(async () => {
+      try {
+        const r = await api("recovery", Object.fromEntries(new FormData(form)));
+        if (!r?.ok) throw Error("Parola güncellenemedi.");
+        form.reset();
+        setResult({
+          error: false,
+          text: "Pilot parolanız değişti. Önceki oturumlar kapatıldı.",
+        });
+      } catch (e) {
+        setResult({
+          error: true,
+          text: e instanceof Error ? e.message : "Parola güncellenemedi.",
+        });
+      }
+    });
   }
   return (
     <main className="public-pilot">
@@ -106,7 +105,7 @@ export function ResetPassword() {
           Daha önce hesabınızda oluşturduğunuz kodu kullanın. Kodunuz yoksa bu
           ekrandan yeni kod verilemez.
         </p>
-        <form className="demo-form" onSubmit={submit}>
+        <form className="demo-form" onSubmit={submit} aria-busy={busy}>
           <label>
             Kullanıcı adı
             <input name="login" autoComplete="username" required />

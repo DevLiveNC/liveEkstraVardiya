@@ -100,7 +100,10 @@ try {
   await dialog.getByRole("heading", { name: "Test Banket Salonu" }).waitFor();
   await screenshot(hr, "draft-mobile", true);
   await actions(hr, "Kaydet ve yayın kontrolüne geç");
-  await dialog.getByRole("button", { name: "İlanı yayınla" }).waitFor();
+  // Publication preview is asynchronous. Require the button to become actionable, not merely visible.
+  await dialog
+    .getByRole("button", { name: "İlanı yayınla" })
+    .click({ trial: true });
   assert.equal(
     await dialog.getByRole("button", { name: "İlanı yayınla" }).isEnabled(),
     true,
