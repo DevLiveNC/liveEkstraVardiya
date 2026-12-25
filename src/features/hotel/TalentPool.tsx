@@ -1,4 +1,10 @@
-import { useState, useEffect, type ReactNode } from "react";
+import {
+  useState,
+  useEffect,
+  useRef,
+  type ReactNode,
+  type FormEvent,
+} from "react";
 import { api, at, Empty, type Obj } from "../../controls";
 import { Line, Panel } from "../../ui/Panel";
 
@@ -7,11 +13,13 @@ export function TalentPool({
   invite,
   review,
   revision,
+  offline,
 }: {
   edit: (r: Obj) => void;
   invite: (r: Obj, choices: Record<string, string>) => void;
   review: (r: Obj) => ReactNode;
   revision: number;
+  offline: boolean;
 }) {
   const [values, setValues] = useState({
       q: "",
@@ -24,6 +32,53 @@ export function TalentPool({
     [data, setData] = useState<Obj>(),
     [error, setError] = useState(""),
     [tryAgain, setTryAgain] = useState(0);
+  const [picked, setPicked] = useState<Record<string, string>>({});
+  const [inviteShift, setInviteShift] = useState("");
+  const [inviteBusy, setInviteBusy] = useState(false);
+  const [inviteError, setInviteError] = useState("");
+  const [inviteResults, setInviteResults] = useState<Obj[]>([]);
+  const inviteLock = useRef(false);
+  const names = Object.values(picked);
+  async function sendInvites(e: FormEvent) {
+    e.preventDefault();
+    if (
+      offline ||
+      inviteLock.current ||
+      !inviteShift ||
+      !names.length ||
+      !data?.shifts.some((s: Obj) => s.id === inviteShift)
+    )
+      return;
+    inviteLock.current = true;
+    setInviteBusy(true);
+    setInviteError("");
+    setInviteResults([]);
+    const ids = Object.keys(picked);
+    try {
+      const result = await api("act", {
+        action: "bulkInvite",
+        ids,
+        shift: inviteShift,
+      });
+      if (!result) throw Error("Oturumunuzu tekrar açın.");
+      setInviteResults(
+        result.results.map((r: Obj) => ({
+          ...r,
+          name: picked[r.id] ?? "Aday",
+        })),
+      );
+      setPicked({});
+      setInviteShift("");
+      setTryAgain((n) => n + 1);
+    } catch (e) {
+      setInviteError(
+        e instanceof Error ? e.message : "Davet sonucu alınamadı.",
+      );
+    } finally {
+      inviteLock.current = false;
+      setInviteBusy(false);
+    }
+  }
   useEffect(() => {
     let mounted = true;
     setError("");
@@ -52,6 +107,8 @@ export function TalentPool({
         onSubmit={(e) => {
           e.preventDefault();
           setPage(0);
+          setPicked({});
+          setInviteShift("");
           setFilter({ ...values });
         }}
       >
@@ -100,7 +157,7 @@ export function TalentPool({
             ))}
           </select>
         </label>
-        <button>Filtrele</button>
+        <button disabled={inviteBusy}>Filtrele</button>
       </form>
       {error && (
         <p role="alert">
@@ -113,10 +170,93 @@ export function TalentPool({
       {!data && !error && <p role="status">Adaylar yükleniyor…</p>}
       {data && (
         <>
+          <section
+            className="hotel-bulk-invite"
+            aria-labelledby="hotel-bulk-invite-title"
+          >
+            <div>
+              <h3 id="hotel-bulk-invite-title">Acil personel çağrısı</h3>
+              <p>
+                İletişim izni veren ve profili onaylı adayları seçin. En fazla
+                20 adaya uygulama içi örnek vardiya daveti gönderilir; otomatik
+                teklif veya atama yapılmaz.
+              </p>
+            </div>
+            <form onSubmit={sendInvites}>
+              <label>
+                Vardiya seçin
+                <select
+                  required
+                  value={inviteShift}
+                  disabled={inviteBusy || offline}
+                  onChange={(e) => setInviteShift(e.target.value)}
+                >
+                  <option value="">Açık vardiya seçin</option>
+                  {data.shifts.map((s: Obj) => (
+                    <option key={s.id} value={s.id}>
+                      {s.title} · {at(s.start)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <p>{names.length} / 20 aday seçildi</p>
+              <button
+                type="submit"
+                disabled={
+                  !names.length || !inviteShift || inviteBusy || offline
+                }
+              >
+                {inviteBusy
+                  ? "Davetler kaydediliyor…"
+                  : "Örnek davetleri gönder"}
+              </button>
+              <button
+                type="button"
+                className="quiet"
+                disabled={!names.length || inviteBusy}
+                onClick={() => setPicked({})}
+              >
+                Seçimi temizle
+              </button>
+            </form>
+            {inviteError && <p role="alert">{inviteError}</p>}
+            {inviteResults.length > 0 && (
+              <ul aria-label="Toplu davet sonuçları" role="status">
+                {inviteResults.map((r: Obj) => (
+                  <li key={r.id}>
+                    <strong>{r.name}</strong> ·{" "}
+                    {r.ok ? "Örnek davet gönderildi" : r.error}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
           {!data.rows.length && <Empty />}
           {data.rows.map((r: Obj) => (
             <Line
               key={r.id}
+              tag={
+                r.invites && r.state === "approved" ? (
+                  <input
+                    type="checkbox"
+                    aria-label={r.name + " çağrı için seç"}
+                    checked={Object.hasOwn(picked, r.id)}
+                    disabled={
+                      offline ||
+                      inviteBusy ||
+                      (!Object.hasOwn(picked, r.id) && names.length >= 20)
+                    }
+                    onChange={(e) =>
+                      setPicked((before) => {
+                        const next = { ...before };
+                        if (e.target.checked) next[r.id] = r.name;
+                        else delete next[r.id];
+                        return next;
+                      })
+                    }
+                  />
+                ) : undefined
+              }
               name={r.name}
               state={r.state}
               info={[
@@ -159,8 +299,12 @@ export function TalentPool({
             <div className="career-actions">
               <button
                 className="quiet"
-                disabled={page === 0}
-                onClick={() => setPage(page - 1)}
+                disabled={page === 0 || inviteBusy}
+                onClick={() => {
+                  setPicked({});
+                  setInviteShift("");
+                  setPage(page - 1);
+                }}
               >
                 Önceki adaylar
               </button>
@@ -170,8 +314,12 @@ export function TalentPool({
               </span>
               <button
                 className="quiet"
-                disabled={(page + 1) * 20 >= data.total}
-                onClick={() => setPage(page + 1)}
+                disabled={(page + 1) * 20 >= data.total || inviteBusy}
+                onClick={() => {
+                  setPicked({});
+                  setInviteShift("");
+                  setPage(page + 1);
+                }}
               >
                 Sonraki adaylar
               </button>

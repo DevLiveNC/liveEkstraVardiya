@@ -825,6 +825,22 @@ test("Otel paneli tarih, kayıt ve departman sayacı; rol ve tesis sınırı", a
     content.departments.reduce((n: number, r: Body) => n + r.confirmed, 0),
     1,
   );
+  // Closing a listing stops applications, not the scheduled shift or actual staffing plan.
+  const scheduled = shifts.find((r) => r.id === c.shift.id);
+  const confirmedRow = (await c.hr.list("assignment")).find(
+    (r) => r.id === assignment.id,
+  );
+  assert.ok(scheduled);
+  assert.equal(confirmedRow?.parent, scheduled.id);
+  await c.hr.act("closeShift", scheduled.id);
+  const closed = await c.hr.req("hotel-overview");
+  assert.equal(closed.metrics.capacity, content.metrics.capacity);
+  assert.equal(closed.metrics.confirmed, content.metrics.confirmed);
+  assert.equal(closed.metrics.plannedCost, content.metrics.plannedCost);
+  assert.equal(
+    closed.departments.reduce((n: number, r: Body) => n + r.confirmed, 0),
+    1,
+  );
   const lead = await c.lead.req("hotel-overview");
   assert.equal(lead.departments.length, 1);
   assert.equal("plannedCost" in lead.metrics, false);
@@ -904,9 +920,37 @@ test("İK havuzu not gizliliği, izinli vardiya daveti, karma toplu sonuç ve be
   });
   assert.equal((await ctx.hr.req("hr-pool?view=invite")).total, 1);
   await other.act("inviteWorker", p.id, { shift: ctx.shift.id }, 404);
-  const invite = await ctx.hr.act("inviteWorker", p.id, {
+  // Bulk invitation reuses the ordinary invitation checks: one consented
+  // candidate, one candidate without opt-in, repeated candidate deduplication.
+  await other.act(
+    "bulkInvite",
+    undefined,
+    { ids: [p.id], shift: ctx.shift.id },
+    404,
+  );
+  await worker.act(
+    "bulkInvite",
+    undefined,
+    { ids: [p.id], shift: ctx.shift.id },
+    403,
+  );
+  const calls = await ctx.hr.act("bulkInvite", undefined, {
+    ids: [p.id, q.id, p.id],
     shift: ctx.shift.id,
   });
+  assert.equal(calls.results.length, 2);
+  assert.deepEqual(
+    calls.results.map((r: Body) => Boolean(r.ok)),
+    [true, false],
+  );
+  assert.match(calls.results[1].error, /izin vermiyor/);
+  const invite = { id: calls.results[0].invitation };
+  const duplicate = await ctx.hr.act("bulkInvite", undefined, {
+    ids: [p.id],
+    shift: ctx.shift.id,
+  });
+  assert.equal(Boolean(duplicate.results[0].ok), false);
+  assert.match(duplicate.results[0].error, /zaten davet edilmiş/);
   await ctx.hr.act("inviteWorker", p.id, { shift: ctx.shift.id }, 409);
   assert.equal((await worker.list("invitation"))[0].id, invite.id);
   assert.equal((await denied.list("invitation")).length, 0);

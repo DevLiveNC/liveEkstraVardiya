@@ -279,7 +279,9 @@ const current = (req: Request) =>
     (req.headers.cookie ?? "").match(/(?:^|; *)ev=([a-f0-9]{64})/)?.[1] ?? "",
   );
 const qrRequest = (req: Request) =>
-  settings.concordeStaging === true && req.method === "POST" && /^\/qr\/?$/i.test(req.path);
+  settings.concordeStaging === true &&
+  req.method === "POST" &&
+  /^\/qr\/?$/i.test(req.path);
 const qrJSON = express.json({ limit: "8kb" });
 const appJSON = express.json({ limit: "3mb" });
 const cookie = {
@@ -511,21 +513,23 @@ export function application(clock = Date.now) {
       message: { error: "Bir dakika sonra tekrar deneyin." },
     }),
   );
-  if (settings.concordeStaging) app.post(
-    "/api/qr",
-    rateLimit({
-      windowMs: 60000,
-      limit: 40,
-      keyGenerator: current,
-      message: {
-        error: "Bu oturumda çok sık QR okutuldu. Bir dakika bekleyin.",
-      },
-    }),
-  );
+  if (settings.concordeStaging)
+    app.post(
+      "/api/qr",
+      rateLimit({
+        windowMs: 60000,
+        limit: 40,
+        keyGenerator: current,
+        message: {
+          error: "Bu oturumda çok sık QR okutuldu. Bir dakika bekleyin.",
+        },
+      }),
+    );
   app.all("/api/:op{/:id}", async (req, res) => {
     const op = req.params.op,
       b = req.body ?? {},
-      scans = settings.concordeStaging === true &&
+      scans =
+        settings.concordeStaging === true &&
         (op === "qr" || (op === "act" && b.action === "scan"));
     if (op === "qr") check(settings.concordeStaging, "İşlem bulunamadı.", 404);
     check(
@@ -647,6 +651,39 @@ export function application(clock = Date.now) {
             const progress = await saveOnboarding(s, b);
             await s.flush();
             return progress;
+          }
+          if (action === "bulkInvite") {
+            s.allow("hr");
+            const ids = [
+              ...new Set(z.array(z.uuid()).min(1).max(20).parse(b.ids)),
+            ];
+            const shift = z.uuid().parse(b.shift);
+            // The same single-invite validation checks consent, tenancy, eligibility,
+            // deadline and existing invitations before creating any row.
+            s.get("shift", shift, ["published"]);
+            const results = [];
+            for (const id of ids) {
+              try {
+                const r = await hrAction(s, {
+                  action: "inviteWorker",
+                  id,
+                  shift,
+                });
+                check(r, "Davet oluşturulamadı.");
+                s.audit("inviteWorker", r);
+                results.push({ id, invitation: r.id, ok: true });
+              } catch (e) {
+                if (!(e instanceof Fault) && !(e instanceof z.ZodError))
+                  throw e;
+                results.push({
+                  id,
+                  error:
+                    e instanceof Fault ? e.message : "Alanları kontrol edin.",
+                });
+              }
+            }
+            await s.flush();
+            return { results };
           }
           if (action === "bulk") {
             s.allow("hr");

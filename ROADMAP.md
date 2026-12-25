@@ -10,3 +10,5 @@
 Aday açılışı ve otel işe alımı: yerel doğrulama tamamlandı. Sonraki yayın adımı korumalı Vercel önizlemesinde oturumlu İK → aday yolculuğu ve fiziksel cihaz kontrolü.
 
 Aşama 1–2 yerel kabul sonrası korumalı önizleme ve aynı commit'in production doğrulaması. Aşama 3'te otel operasyonları ve liveDevelopment platform yönetimi ayrı rol sınırlarında geliştirilecektir.
+
+- Aşama 3: otel dashboard, gerçek filtreler ve izinli acil çağrı. Kalan önerilerin bağımlılık sırası [14 modül matrisinde](docs/development/2026-12-26-hotel-workspace.md).

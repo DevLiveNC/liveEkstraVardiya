@@ -33,3 +33,8 @@
 - Aday işe alım vitrini; gerçek örnek ilan sayımları, aday giriş ve kayıt akışında seçili ilan, profil ve başvuru ilerleme göstergesi.
 - Pilot giriş, önizleme anahtarı, kayıt, profil onboarding ve parola kurtarma formlarında tek işlem koruması.
 - PostgreSQL şeması ve rol kapsamı değişmedi.
+
+## 2026-12-26 · Otel çalışma alanı (geliştirme)
+- Rol bazlı menü, veri odaklı genel bakış, hızlı tarih ve departman filtreleri, finans özeti, Concorde örnek yönetim paneli.
+- Başvurusu kapalı vardiya kapasitesi; opt-in kontrollü toplu örnek çağrı ve regresyon testleri.
+- SQL göçü ya da gerçek veriye erişim yok; önizleme ve kabul beklenir.

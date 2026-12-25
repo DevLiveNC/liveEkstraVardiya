@@ -1,4 +1,13 @@
 import { landingView } from "./landing-view.js";
+import {
+  hrTabs,
+  managerCounts,
+  managerNavigation,
+  managerOverview,
+  managerMatches,
+  managerFilters,
+  managerAttendance,
+} from "./manager-view.js";
 const root = document.querySelector("#workspace");
 const paths = {
   landing: "/concorde-demo/",
@@ -55,7 +64,8 @@ let state,
   filtering = "",
   copiedCode = "",
   candidateLoginName = "",
-  profileDraft = {};
+  profileDraft = {},
+  managerFilter = { query: "", slot: "", status: "" };
 const info = { hr: ["demo.hr", "ORNEK-IK"], gate: ["demo.kapi", "ORNEK-KAPI"] };
 const links = (name, label, primary = false) =>
   `<a class="btn ${primary ? "" : "alt"}" href="${paths[name]}" data-route="${name}">${label}</a>`;
@@ -186,17 +196,21 @@ function managerLogin() {
  <label>Demo kodu<input type="password" name="code" required autocomplete="off" maxlength="18"></label></div>
  <div class="actions"><button class="btn" type="submit">Tesis hesabına giriş yap</button></div></form>`;
 }
-const hrTabs = {
-  overview: "Genel bakış",
-  recruit: "İlan yönetimi",
-  applications: "Başvurular",
-  pay: "Örnek bordro",
-};
 function management() {
   if (state.actor !== "hr" && state.actor !== "gate") return managerLogin();
   const gate = state.actor === "gate",
     title = gate ? "Vardiya ve yoklama" : (hrTabs[pane] ?? hrTabs.overview);
   let section = "";
+  const matches = (jobs) => managerMatches(jobs, managerFilter, roles, slots);
+  const filterForm = (jobs) =>
+    managerFilters({
+      filter: managerFilter,
+      pane,
+      slots,
+      statuses,
+      escape,
+      count: jobs.length,
+    });
   if (gate) {
     section = `<p class="support">Yoğunluk senaryosu: 17.00–17.15 · 120 temsili çalışan · 2 QR noktası.</p>
    ${receipt.code && receipt.image && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(receipt.image) ? `<aside class="form-pane"><img width="260" height="260" alt="İstasyon ${receipt.station} için örnek kapı QR kodu" src="${receipt.image}"><p>Kod: <code>${escape(receipt.code)}</code> · Geçici kod</p>${actions(button("copyCode", "Kodu aday ekranına taşı"))}</aside>` : ""}
@@ -210,23 +224,35 @@ function management() {
    )}
    <p class="meta">Aynı tarayıcı odasında aday hesabınıza geçip kodu girin. Fiziksel kamera veya ikinci cihaz bağlantısı bu sürümde yoktur.</p>`;
   } else if (pane === "recruit") {
+    const jobs = matches(state.jobs);
     section = `<form class="form-pane" data-form="publish"><h3>Yeni örnek ilan</h3><div class="fields">
     <label>Görev<select name="role">${options(roles)}</select></label>
     <label>Vardiya<select name="slot">${options(slots)}</select></label>
     <label>Kontenjan<select name="seats">${[1, 2, 3, 4, 5, 6, 8, 10].map((i) => `<option>${i}</option>`).join("")}</select></label></div>
     <div class="actions"><button type="submit" class="btn">İlanı demo içinde yayımla</button></div></form>
-    ${cards(state.jobs, (j) => (!j.closed && j.phase === 0 ? actions(button("close", "İlanı kapat", j.id, true)) : ""))}`;
+    ${filterForm(jobs)}${cards(jobs, (j) => (!j.closed && j.phase === 0 ? actions(button("close", "İlanı kapat", j.id, true)) : ""))}`;
   } else if (pane === "applications") {
-    section = cards(
-      state.jobs.filter((j) => j.phase >= 1),
-      (j) =>
-        profileSummary() +
-        (j.phase === 1
-          ? actions(button("review", "Başvuruyu incele", j.id))
-          : j.phase === 2
-            ? actions(button("offer", "Teklif gönder", j.id))
-            : ""),
-    );
+    const jobs = matches(state.jobs.filter((j) => j.phase >= 1));
+    section =
+      filterForm(jobs) +
+      cards(
+        jobs,
+        (j) =>
+          profileSummary() +
+          (j.phase === 1
+            ? actions(button("review", "Başvuruyu incele", j.id))
+            : j.phase === 2
+              ? actions(button("offer", "Teklif gönder", j.id))
+              : ""),
+      );
+  } else if (pane === "shifts") {
+    const jobs = matches(state.jobs);
+    section = `<p class="support">Tesisin bütün örnek vardiyaları. Yeni ilan oluşturmak veya açık bir ilanı kapatmak için İlan yönetimi bölümüne geçin.</p>${filterForm(jobs)}${cards(jobs, (j) => `<p class="meta">${j.phase >= 4 ? "Aday teklifi kabul etti." : "Teyitli örnek aday henüz yok."}</p>`)}`;
+  } else if (pane === "attendance") {
+    const jobs = matches(state.jobs.filter((j) => j.phase >= 4));
+    section =
+      filterForm(jobs) +
+      managerAttendance({ state, jobs, cards, escape, statuses });
   } else if (pane === "pay") {
     section = `<p class="support">Altı saat × örnek ücret. Gerçek bordro veya ödeme oluşturulmaz.</p>${cards(
       state.jobs.filter((j) => j.phase >= 6),
@@ -236,23 +262,19 @@ function management() {
           : `<p><strong>Örnek tutar: ${lira.format(rates[j.role] * 6)}</strong> · Transfer yapılmadı.</p>`,
     )}`;
   } else {
-    section = `<div class="stats"><div class="stat"><strong>${curr().length}</strong><span>Yayındaki örnek ilan</span></div><div class="stat"><strong>${state.jobs.filter((j) => j.phase >= 1).length}</strong><span>Temsili başvuru</span></div><div class="stat"><strong>${state.jobs.filter((j) => j.phase >= 4).length}</strong><span>Kabul edilen teklif</span></div></div><h3>Bir vardiyayı baştan sona dene</h3><ol class="flow"><li>İlanı yayımla</li><li>Aday hesabıyla başvur</li><li>İK olarak incele ve teklif gönder</li><li>Aday olarak kabul et, kapı koduyla giriş ve çıkış yap</li><li>Örnek bordroyu hesapla</li></ol>`;
+    section = managerOverview({
+      state,
+      roles,
+      slots,
+      statuses,
+      rates,
+      lira,
+      escape,
+    });
   }
-  return `${heading(title, escape(state.display) + " · " + roleName() + " test alanı")}${announce()}
-  <div class="actor-line">${button("logout", "Hesap değiştir", null, true)}${links("candidate", "Aday alanına git")}</div>
-  ${
-    gate
-      ? ""
-      : `<nav class="demo-tabs" aria-label="İK bölümleri">${Object.entries(
-          hrTabs,
-        )
-          .map(
-            ([id, label]) =>
-              `<button class="btn alt" type="button" data-pane="${id}" ${pane === id ? 'aria-current="page"' : ""}>${label}</button>`,
-          )
-          .join("")}</nav>`
-  }
-  ${section}`;
+  return `<div class="demo-manager-heading">${heading(title, escape(state.display) + " · " + roleName() + " test alanı")}${announce()}
+    <div class="actor-line">${button("logout", "Hesap değiştir", null, true)}${links("candidate", "Aday alanına git")}</div></div>
+    ${gate ? `<div class="demo-gate-workspace">${section}</div>` : `<div class="demo-manager-shell">${managerNavigation(pane, managerCounts(state.jobs))}<div class="demo-manager-main">${section}</div></div>`}`;
 }
 let filterRole = "",
   filterSlot = "",
@@ -264,6 +286,11 @@ function syncShell() {
   const landing = route === "landing";
   document.body.classList.toggle("landing-shell", landing);
   document.body.dataset.demoRoute = route;
+  document.body.classList.toggle(
+    "manager-active",
+    route === "manager" &&
+      Boolean(state && ["hr", "gate"].includes(state.actor)),
+  );
   document.querySelectorAll("[data-landing]").forEach((node) => {
     node.hidden = !landing;
   });
@@ -332,6 +359,7 @@ function render(focus = false) {
 function navigate(id, hash = "", replace = false) {
   route = id;
   pane = "overview";
+  managerFilter = { query: "", slot: "", status: "" };
   err = "";
   message = "";
   if (!receipt.login) receipt = {};
@@ -384,7 +412,10 @@ async function run(action, inputs = {}) {
     receipt = data.receipt ?? {};
     if (action === "reset" || action === "in" || action === "out")
       copiedCode = "";
-    if (action === "managerLogin" || action === "reset") pane = "overview";
+    if (action === "managerLogin" || action === "reset") {
+      pane = "overview";
+      managerFilter = { query: "", slot: "", status: "" };
+    }
     if (action === "profile") profileDraft = {};
     if (
       action === "candidateLogin" ||
@@ -478,6 +509,10 @@ document.addEventListener("click", (event) => {
     return;
   }
   if (target.dataset.pane) {
+    if (state.actor !== "hr" || !Object.hasOwn(hrTabs, target.dataset.pane))
+      return;
+    if (pane !== target.dataset.pane)
+      managerFilter = { query: "", slot: "", status: "" };
     pane = target.dataset.pane;
     receipt = {};
     err = "";
@@ -495,6 +530,11 @@ document.addEventListener("click", (event) => {
   }
   if (action === "returnListing") {
     root.querySelector("#selected-listing-title")?.focus();
+    return;
+  }
+  if (action === "clearManagerFilters" && state.actor === "hr") {
+    managerFilter = { query: "", slot: "", status: "" };
+    render(true);
     return;
   }
   if (action === "clearFilters") {
@@ -546,6 +586,22 @@ root.addEventListener("submit", (event) => {
     filterSlot = slots.some((_, i) => String(i) === slot) ? slot : "";
     const order = data.get("order");
     sortOrder = order === "pay" || order === "seats" ? order : "shift";
+    render(true);
+    return;
+  }
+  if (kind === "managerSearch" && state.actor === "hr") {
+    const status = String(data.get("status") ?? "");
+    const slot = String(data.get("slot") ?? "");
+    managerFilter = {
+      query: String(data.get("query") ?? "")
+        .trim()
+        .slice(0, 60),
+      slot: slots.some((_, i) => String(i) === slot) ? slot : "",
+      status:
+        status === "closed" || statuses.some((_, i) => String(i) === status)
+          ? status
+          : "",
+    };
     render(true);
     return;
   }

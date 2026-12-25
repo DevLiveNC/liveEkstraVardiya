@@ -64,6 +64,8 @@ import { Onboarding } from "./features/onboarding/Onboarding";
 import { ShiftCalendar } from "./features/hotel/Calendar";
 import { TalentPool } from "./features/hotel/TalentPool";
 import { HotelOverview } from "./features/hotel/Overview";
+import { hotelNavigation } from "./features/hotel/workspace";
+import { FinanceBrief } from "./features/hotel/FinanceBrief";
 import { Recruitment, RecruitmentBrief } from "./features/hotel/Recruitment";
 import { PlatformOverview } from "./features/platform/Overview";
 import { Recommendations } from "./features/Recommendations";
@@ -149,6 +151,9 @@ function App() {
       setFilter("");
       setUnit("");
       setSelected([]);
+      setAttendanceFilter("");
+      setFinanceStatus("");
+      setFinanceDept("");
       setModal(undefined);
     };
     addEventListener("popstate", onPop);
@@ -223,7 +228,7 @@ function App() {
     await api("logout", {});
     location.href = "/";
   }
-  function go(next: string) {
+  function go(next: string, context?: { date?: string; unit?: string }) {
     setMsg("");
     setMenu(false);
     if (ctx) {
@@ -232,10 +237,13 @@ function App() {
       setPathname(target);
     }
     setQ("");
-    setDate("");
+    setDate(context?.date ?? "");
     setFilter("");
-    setUnit("");
+    setUnit(context?.unit ?? "");
     setSelected([]);
+    setAttendanceFilter("");
+    setFinanceStatus("");
+    setFinanceDept("");
     window.scrollTo(0, 0);
     requestAnimationFrame(() =>
       document.getElementById("page-heading")?.focus({ preventScroll: true }),
@@ -737,14 +745,15 @@ function App() {
           );
         return (
           <>
-            {(hr || lead) && <RecruitmentBrief c={c} navigate={go} />}
             <HotelOverview
-              key={c.site.id}
+              key={c.site.id + ":" + role}
               c={c}
               navigate={go}
+              offline={offline}
               tabs={tabs[role]}
               selectSite={(m) => act("context", {}, "Tesis değiştir", m)}
             />
+            {(hr || lead) && <RecruitmentBrief c={c} navigate={go} />}
             {["hr", "lead"].includes(role) && (
               <Recommendations worker={false} navigate={go} />
             )}
@@ -1033,6 +1042,8 @@ function App() {
 
             {hr ? (
               <TalentPool
+                key={c.site.id}
+                offline={offline}
                 revision={c.now + talentRevision}
                 edit={(r) =>
                   act("talentEdit", { id: r.id, data: r }, "İK notu ve grup")
@@ -1519,6 +1530,7 @@ function App() {
       case "payroll":
         return (
           <>
+            {finance && <FinanceBrief c={c} navigate={go} />}
             {finance && (
               <Panel title="Dönemler">
                 {no(periods)}
@@ -1953,6 +1965,12 @@ function App() {
     }
   }
   const navigation = tabs[role];
+  const hotelShell = ["hr", "lead", "admin", "prepare", "approve"].includes(
+    role,
+  );
+  const navGroups = hotelShell
+    ? hotelNavigation(navigation)
+    : [{ title: worker ? "ÇALIŞAN" : "PLATFORM", pages: navigation }];
   const navigationView = (mobile: boolean) => (
     <nav
       className={mobile ? "drawer-nav" : "desktop-nav"}
@@ -1979,26 +1997,32 @@ function App() {
           </small>
         </div>
       </div>
-      <small className="caption">
-        {finance ? "FİNANS" : worker ? "ÇALIŞAN" : "OPERASYON"}
-      </small>
-      {navigation.map((p: string) => {
-        const Icon = icons[p];
-        return (
-          <button
-            key={p}
-            aria-current={page === p ? "page" : undefined}
-            onClick={() => go(p)}
-          >
-            <Icon />
-            {pages[p]}
-            {p === "messages" && messageCount > 0 && <b>{messageCount}</b>}
-            {p === "applications" && pending.length > 0 && (
-              <b>{pending.length}</b>
-            )}
-          </button>
-        );
-      })}
+      <div className="nav-groups">
+        {navGroups.map((group) => (
+          <section key={group.title} aria-label={group.title}>
+            <small className="caption">{group.title}</small>
+            {group.pages.map((p: string) => {
+              const Icon = icons[p];
+              return (
+                <button
+                  key={p}
+                  aria-current={page === p ? "page" : undefined}
+                  onClick={() => go(p)}
+                >
+                  <Icon aria-hidden="true" />
+                  {pages[p]}
+                  {p === "messages" && messageCount > 0 && (
+                    <b>{messageCount}</b>
+                  )}
+                  {p === "applications" && pending.length > 0 && (
+                    <b>{pending.length}</b>
+                  )}
+                </button>
+              );
+            })}
+          </section>
+        ))}
+      </div>
       <footer>
         {c.other
           .filter((x: Obj) => x.slug !== c.site.slug || x.role !== role)
@@ -2021,7 +2045,11 @@ function App() {
     </nav>
   );
   return (
-    <div className={"shell " + (worker ? "worker" : "")}>
+    <div
+      className={
+        "shell " + (worker ? "worker" : hotelShell ? "hotel-shell" : "")
+      }
+    >
       <a className="skip" href="#main-content">
         İçeriğe geç
       </a>

@@ -404,9 +404,38 @@ try {
       assert.equal(await page.locator("#demo-title").isVisible(), true);
       await btn("İK hesabını kullan").click();
       await heading("Genel bakış").waitFor();
+      await heading("Öncelikli işlemler").waitFor();
+      await checks();
+      await page.screenshot({
+        path: "test-results/manager-overview-" + width + ".png",
+        fullPage: true,
+      });
+      const manager = page.getByRole("navigation", { name: "İK bölümleri" });
+      await manager
+        .getByRole("button", { name: "Vardiyalar", exact: true })
+        .click();
+      await heading("Vardiyalar").waitFor();
+      const managerSearch = page.getByRole("form", {
+        name: "Tesis kayıtlarında ara",
+      });
+      await managerSearch
+        .getByRole("searchbox", { name: "Görev veya konum" })
+        .fill("MUTFAK");
+      await managerSearch.getByRole("button", { name: "Filtrele" }).click();
+      await heading("Mutfak destek görevlisi").waitFor();
+      assert.equal(await heading("Banket servis görevlisi").count(), 0);
+      await managerSearch.getByRole("button", { name: "Temizle" }).click();
+      await heading("Banket servis görevlisi").waitFor();
+      await manager
+        .getByRole("button", { name: "Canlı yoklama", exact: true })
+        .click();
+      await heading("Canlı yoklama").waitFor();
+      assert.equal(await card.count(), 0);
+      await checks();
       await btn("İlan yönetimi").click();
-      await page.getByLabel("Görev").selectOption("3");
-      await page.getByLabel("Kontenjan").selectOption("3");
+      const publicationForm = page.locator('form[data-form="publish"]');
+      await publicationForm.getByLabel("Görev").selectOption("3");
+      await publicationForm.getByLabel("Kontenjan").selectOption("3");
       await btn("İlanı demo içinde yayımla").click();
       await card.waitFor();
       await link("İlanlar").click();

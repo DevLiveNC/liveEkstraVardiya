@@ -8,3 +8,6 @@
 
 ## 23 Aralık geliştirme: Aşama 1–2
 Aday giriş/kayıt ve profil, ilan bağlamı ve çift gönderim koruması yerel sentetik ortamda uygulandı. Aşama 1 ve 2 birlikte inceleme/yayın adımına hazırlanıyor; canlı sürüm doğrulanmadan yayımlandı sayılmaz. [Aşama 2 raporu](docs/development/2026-12-23-stage2-candidate.md).
+
+## 26 Aralık: Aşama 3
+Otel yönetim çalışma alanı ve Concorde örnek tesis ekranı geliştirme dalında; doğrulama/yayın bilgisi [kapsam raporunda](docs/development/2026-12-26-hotel-workspace.md). PR #8 Aşama 1–2 25 Aralıkta canlı doğrulandı.
