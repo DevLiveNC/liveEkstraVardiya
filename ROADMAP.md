@@ -8,3 +8,5 @@
 ## Pilot sonrası işe alım iyileştirmesi
 
 Aday açılışı ve otel işe alımı: yerel doğrulama tamamlandı. Sonraki yayın adımı korumalı Vercel önizlemesinde oturumlu İK → aday yolculuğu ve fiziksel cihaz kontrolü.
+
+Aşama 1–2 yerel kabul sonrası korumalı önizleme ve aynı commit'in production doğrulaması. Aşama 3'te otel operasyonları ve liveDevelopment platform yönetimi ayrı rol sınırlarında geliştirilecektir.

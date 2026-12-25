@@ -394,11 +394,23 @@ try {
   await newWorker.locator("[name=password]").fill(password);
   await click(newWorker, "Kaydol");
   await click(newWorker, "Profilim");
+  assert.equal(
+    await newWorker
+      .locator(".onboarding-steps [aria-current=step]")
+      .innerText(),
+    "1. İş bilgileri",
+  );
   await newWorker.locator("[name=region]").selectOption("Lefkoşa");
   await newWorker.locator("[name=specialty]").selectOption("Banket servisi");
   await newWorker.locator("[name=experience]").selectOption("İlk vardiya");
   await click(newWorker, "Kaydet ve devam et");
   await newWorker.locator("[name=language]").waitFor();
+  assert.equal(
+    await newWorker
+      .locator(".onboarding-steps [aria-current=step]")
+      .innerText(),
+    "2. Dil ve uygunluk",
+  );
   await newWorker.reload();
   await newWorker.locator("[name=language]").selectOption("Türkçe");
   await newWorker.locator("[name=availability]").selectOption("Akşam");

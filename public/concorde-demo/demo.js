@@ -53,7 +53,9 @@ let state,
   message = "",
   receipt = {},
   filtering = "",
-  copiedCode = "";
+  copiedCode = "",
+  candidateLoginName = "",
+  profileDraft = {};
 const info = { hr: ["demo.hr", "ORNEK-IK"], gate: ["demo.kapi", "ORNEK-KAPI"] };
 const links = (name, label, primary = false) =>
   `<a class="btn ${primary ? "" : "alt"}" href="${paths[name]}" data-route="${name}">${label}</a>`;
@@ -104,27 +106,42 @@ const profileSummary = () =>
     : "";
 const profile = () =>
   state.profile
-    ? '<p><span class="tag">Örnek profil hazır</span></p>' + profileSummary()
-    : `<form class="form-pane" data-form="profile"><h3>Başvurudan önce örnek profil</h3><p class="meta">Yalnız kurgusal seçeneklerden üçünü seçin. Ad, iletişim bilgisi veya belge istenmez.</p><div class="fields">
+    ? `<section class="candidate-profile profile-ready" aria-label="Örnek profil"><div><p class="card-kicker">PROFİL DURUMU</p><h3>Örnek profil hazır</h3>${profileSummary()}</div>${wanted ? button("returnListing", "Seçtiğin ilana dön", null, true) : ""}</section>`
+    : `<form class="form-pane candidate-profile" id="candidate-profile" data-form="profile"><p class="card-kicker">ADIM 02 / 03 · PROFİL</p><h3>Başvurudan önce örnek profil</h3><p class="meta">Yalnız kurgusal seçeneklerden üçünü seçin. Ad, iletişim bilgisi veya belge istenmez.</p><div class="fields">
     ${Object.entries(profileFields)
       .map(
         ([field, [label, values]]) =>
           `<label>${label}<select name="${field}" required><option value="">Seçin</option>${Object.entries(
             values,
           )
-            .map(([key, text]) => `<option value="${key}">${text}</option>`)
+            .map(
+              ([key, text]) =>
+                `<option value="${key}"${profileDraft[field] === key ? " selected" : ""}>${text}</option>`,
+            )
             .join("")}</select></label>`,
       )
       .join("")}</div>
     <div class="actions"><button type="submit" class="btn">Örnek profili kaydet</button></div></form>`;
 const curr = () => state.jobs.filter((r) => !r.closed);
 function candidateLogin() {
-  return `${heading("Aday girişi", "Bu tarayıcı için örnek aday hesabı oluşturun veya mevcut örnek hesapla giriş yapın.")}${announce()}
- ${!state.registered ? actions(button("register", "Örnek aday hesabı oluştur")) : ""}
- <form class="form-pane" data-form="candidateLogin"><h3>Örnek aday hesabıyla giriş</h3><div class="fields two">
- <label>Örnek kullanıcı adı<input name="login" required autocomplete="off" placeholder="aday-000000" pattern="aday-[0-9a-f]{6}" maxlength="11"></label>
- <label>Örnek aday kodu<input type="password" name="code" required autocomplete="off" placeholder="TEST-…" maxlength="17"></label></div>
- <div class="actions"><button type="submit" class="btn">Aday girişi yap</button></div></form>`;
+  const job = state.jobs.find((j) => j.id === wanted && !j.closed);
+  return `${heading("Aday girişi", "Güvenli örnek oda · gerçek kişisel bilgi girmeyin.")}${announce()}
+  <div class="candidate-entry">
+    <aside class="candidate-entry-info">
+      <p class="card-kicker">ADAY DENEYİMİ</p><h3>İlk vardiyana üç adım.</h3>
+      <ol class="candidate-steps"><li aria-current="step"><strong>01</strong><span>Örnek hesap</span></li><li><strong>02</strong><span>Örnek profil</span></li><li><strong>03</strong><span>İlan ve başvuru</span></li></ol>
+      ${job ? `<div class="candidate-intent"><p class="card-kicker">SEÇTİĞİN İLAN</p><h3>${escape(roles[job.role])}</h3><p>${escape(slots[job.slot])} · Bafra</p><p><strong>${lira.format(rates[job.role])}/saat</strong> · ${job.seats} kontenjan</p><p class="meta">Girişten sonra bu ilandan devam edeceksin. Otomatik başvuru yapılmaz.</p></div>` : wanted ? '<p class="meta">Bu örnek ilan artık açık değil. Giriş yaptıktan sonra diğer ilanları inceleyebilirsin.</p>' : ""}
+      ${links("landing", "Açık ilanlara dön")}
+    </aside>
+    <div class="candidate-entry-forms">
+      ${!state.registered ? `<section class="form-pane candidate-register"><p class="card-kicker">YENİ ADAY</p><h3>Örnek hesabınızı oluşturun</h3><p class="meta">Bu tarayıcıya özel kullanıcı adı ve kod sunucu tarafından oluşturulur. E-posta, telefon veya kimlik bilgisi gerekmez.</p>${actions(button("register", "Örnek aday hesabı oluştur"))}</section>` : '<p class="meta">Bu örnek odada bir aday hesabı zaten bulunuyor. Önceden verilen kullanıcı adı ve kod ile devam edin.</p>'}
+      <form class="form-pane candidate-signin" data-form="candidateLogin"><p class="card-kicker">MEVCUT HESAP</p><h3>Örnek aday hesabıyla giriş</h3><div class="fields">
+        <label>Örnek kullanıcı adı<input name="login" required autocomplete="off" placeholder="aday-000000" pattern="aday-[0-9a-f]{6}" maxlength="11" value="${escape(candidateLoginName)}"></label>
+        <label>Örnek aday kodu<input type="password" name="code" required autocomplete="off" placeholder="TEST-…" maxlength="17"></label></div>
+        <div class="actions"><button type="submit" class="btn">Aday girişi yap</button></div>
+        <p class="meta">Örnek hesap kodları yalnız bu tarayıcı odasında geçerlidir.</p></form>
+    </div>
+  </div>`;
 }
 function candidate() {
   if (state.actor !== "candidate") return candidateLogin();
@@ -132,7 +149,9 @@ function candidate() {
   const marked = state.jobs.filter((j) => j.phase > 0);
   const cardAction = (j) =>
     j.phase === 0
-      ? actions(button("apply", "Başvur", j.id))
+      ? j.closed
+        ? '<p class="meta">Bu ilan başvuruya kapalı.</p>'
+        : actions(button("apply", "Başvur", j.id))
       : j.phase === 3
         ? actions(button("accept", "Teklifi kabul et", j.id))
         : j.phase === 4 || j.phase === 5
@@ -140,9 +159,11 @@ function candidate() {
           : "";
   return `${heading("Aday çalışma alanı", "Örnek hesabınızla profil, başvuru, teklif ve test yoklamasını yönetebilirsiniz.")}${announce()}
  ${receipt.login && receipt.code ? `<aside class="form-pane"><h3>Örnek aday hesabınızı saklayın</h3><p>Kullanıcı: <code>${escape(receipt.login)}</code> · Kod: <code>${escape(receipt.code)}</code></p><p>Yalnız bu tarayıcıya ait demo şifresidir. Çıkış sonrası tekrar girişte kullanılır.</p></aside>` : ""}
- <div class="actor-line"><strong>${escape(state.display)}</strong>${button("logout", "Çıkış yap", null, true)}</div>
+ <div class="actor-line candidate-account"><div><p class="card-kicker">ÖRNEK ADAY HESABI</p><strong>${escape(state.display)}</strong></div>${button("logout", "Çıkış yap", null, true)}</div>
+ <div class="candidate-metrics" aria-label="Örnek başvuru özeti"><div><strong>${marked.length}</strong><span>Başvuru</span></div><div><strong>${marked.filter((j) => j.phase === 3).length}</strong><span>Bekleyen teklif</span></div><div><strong>${marked.filter((j) => j.phase >= 4).length}</strong><span>Kabul edilen</span></div></div>
  ${profile()}
- ${job ? `<h3>Seçtiğiniz örnek vardiya</h3>${cards([job], cardAction)}` : ""}
+ ${err && !state.profile && job ? actions(button("completeProfile", "Örnek profili tamamla", null, true)) : ""}
+ ${job ? `<section class="candidate-selected" aria-labelledby="selected-listing-title"><h3 id="selected-listing-title" tabindex="-1">Seçtiğiniz örnek vardiya</h3>${cards([job], cardAction)}</section>` : wanted ? '<p class="empty">Seçtiğiniz ilan artık bu örnek odada bulunmuyor. Diğer ilanları inceleyebilirsiniz.</p>' : ""}
  <h3>Başvurularım ve tekliflerim</h3>${cards(
    marked.filter((j) => j.id !== wanted),
    cardAction,
@@ -242,6 +263,7 @@ let landingMotionPending = false;
 function syncShell() {
   const landing = route === "landing";
   document.body.classList.toggle("landing-shell", landing);
+  document.body.dataset.demoRoute = route;
   document.querySelectorAll("[data-landing]").forEach((node) => {
     node.hidden = !landing;
   });
@@ -341,10 +363,14 @@ async function run(action, inputs = {}) {
   err = "";
   message = "";
   const active = document.activeElement;
+  const draftForm = root.querySelector('form[data-form="profile"]');
+  if (draftForm) profileDraft = Object.fromEntries(new FormData(draftForm));
   root
     .querySelectorAll("button,input,select")
     .forEach((control) => (control.disabled = true));
   root.setAttribute("aria-busy", "true");
+  const feedback = root.querySelector("#feedback");
+  if (feedback) feedback.textContent = "İşlem kaydediliyor…";
   try {
     const response = await fetch("/concorde-demo-api/action", {
       method: "POST",
@@ -359,7 +385,18 @@ async function run(action, inputs = {}) {
     if (action === "reset" || action === "in" || action === "out")
       copiedCode = "";
     if (action === "managerLogin" || action === "reset") pane = "overview";
-    if (action === "reset") wanted = null;
+    if (action === "profile") profileDraft = {};
+    if (
+      action === "candidateLogin" ||
+      action === "logout" ||
+      action === "reset"
+    )
+      candidateLoginName = "";
+    if (action === "logout" || action === "reset") profileDraft = {};
+    if (action === "reset") {
+      wanted = null;
+      history.replaceState(null, "", paths[route]);
+    }
     message = data.receipt?.duplicate
       ? "Bu işlem daha önce kaydedildi."
       : action === "logout"
@@ -374,6 +411,8 @@ async function run(action, inputs = {}) {
     root.removeAttribute("aria-busy");
     busy = false;
     render(!err);
+    if (err && action === "candidateLogin")
+      root.querySelector('input[name="code"]')?.focus();
     if (err && active instanceof HTMLButtonElement && active.dataset.action)
       [...root.querySelectorAll("button")]
         .find(
@@ -392,6 +431,10 @@ document.addEventListener("click", (event) => {
         )
       : null;
   if (!target) return;
+  if (busy) {
+    event.preventDefault();
+    return;
+  }
   if (target.dataset.route) {
     if (
       event.metaKey ||
@@ -420,7 +463,9 @@ document.addEventListener("click", (event) => {
     if (!Number.isInteger(step) || step < 0 || step > 2) return;
     flowStep = step;
     render();
-    root.querySelector('[data-flow-step="' + step + '"]')?.focus({ preventScroll: true });
+    root
+      .querySelector('[data-flow-step="' + step + '"]')
+      ?.focus({ preventScroll: true });
     return;
   }
   if (target.dataset.flow) {
@@ -441,6 +486,17 @@ document.addEventListener("click", (event) => {
     return;
   }
   const { action, id } = target.dataset;
+  if (action === "completeProfile") {
+    const fields = [
+      ...root.querySelectorAll('form[data-form="profile"] select'),
+    ];
+    (fields.find((el) => !el.value) || fields[0])?.focus();
+    return;
+  }
+  if (action === "returnListing") {
+    root.querySelector("#selected-listing-title")?.focus();
+    return;
+  }
   if (action === "clearFilters") {
     filtering = "";
     filterRole = "";
@@ -483,7 +539,9 @@ root.addEventListener("submit", (event) => {
   const kind = form.dataset.form,
     data = new FormData(form);
   if (kind === "search") {
-    filtering = String(data.get("query") ?? "").trim().slice(0, 60);
+    filtering = String(data.get("query") ?? "")
+      .trim()
+      .slice(0, 60);
     const slot = String(data.get("slot") ?? "");
     filterSlot = slots.some((_, i) => String(i) === slot) ? slot : "";
     const order = data.get("order");
@@ -492,6 +550,7 @@ root.addEventListener("submit", (event) => {
     return;
   }
   if (kind === "profile") {
+    profileDraft = Object.fromEntries(data);
     void run(kind, {
       department: data.get("department"),
       experience: data.get("experience"),
@@ -514,6 +573,8 @@ root.addEventListener("submit", (event) => {
     });
     return;
   }
+  if (kind === "candidateLogin")
+    candidateLoginName = String(data.get("login") ?? "").trim();
   void run(kind, {
     login: String(data.get("login") ?? "").trim(),
     code: String(data.get("code") ?? "").trim(),

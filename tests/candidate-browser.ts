@@ -79,9 +79,28 @@ try {
     if (width === 390) {
       const slug = await page.getByLabel("Tesis kodu").inputValue();
       await page.getByLabel("Kullanıcı adı").fill(slug + ".worker");
-      await page.locator("[name=password]").fill(process.env.DEMO_PASSWORD!);
+      await page.locator("[name=password]").fill("sentetik-yanlis-parola");
       await page.getByRole("button", { name: "Devam et" }).click();
+      await page
+        .getByRole("alert")
+        .getByText("Tesis, kullanıcı adı veya parola hatalı.")
+        .waitFor();
+      assert.equal(
+        await page.getByLabel("Kullanıcı adı").inputValue(),
+        slug + ".worker",
+      );
+      await page.locator("[name=password]").fill(process.env.DEMO_PASSWORD!);
+      let loginRequests = 0;
+      page.on("request", (req) => {
+        if (req.url().endsWith("/api/login") && req.method() === "POST")
+          loginRequests++;
+      });
+      await page.locator("form.auth-form").evaluate((form: HTMLFormElement) => {
+        form.requestSubmit();
+        form.requestSubmit();
+      });
       await page.getByRole("heading", { name: "Vardiya ayrıntısı" }).waitFor();
+      assert.equal(loginRequests, 1);
       await page.getByRole("button", { name: "Başvur", exact: true }).waitFor();
     }
     await page.close();

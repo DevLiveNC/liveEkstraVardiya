@@ -5,3 +5,5 @@
 - Ölçüm, tek yerel PostgreSQL/Chromium koşumuna aittir; gerçek tesis yük kapasitesi veya SLO değildir. Genel görünüm SQL'de rol/tesis/üye kapsamıyla daraltıldı; iş kuralı işlemleri hâlâ tesis kapsamlı veri kümesi kullanır.
 - İzole mantıksal restore deneyi, üretim PITR/cluster/şifreli yedeklerin yerine geçmez.
 - 00–15 korumalı pilotta yayında; işe alım yenilemesi henüz dağıtılmadı. Açılış ve ilanlar, pilot anahtarı olmadan görünmez. Sentetik ilan tarihi geçtiyse yeni, ileri tarihli test ilanı yayınlanana kadar katalog boş kalabilir. Bağımsız güvenlik, erişilebilirlik ve mevzuat incelemesi üretim öncesi açık kalır.
+
+- Aşama 1–2 yayın adayı henüz Vercel üretim alanına atanmadı. Yerel testler gerçek tesis saha doğrulaması değildir. Fiziksel cihaz, canlı veri ve banka entegrasyonu kapsam dışı.

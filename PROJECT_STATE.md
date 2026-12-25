@@ -5,3 +5,6 @@
 - [Faz tablosu](docs/liveStaff-progress.md) · [Yerel kurulum](README.md) · [Doğrulama](TESTING.md)
 
 - Concorde: database-backed private local acceptance implementation; production authorization, separate infrastructure and physical capacity test remain gates. The public browser demo stays synthetic.
+
+## 23 Aralık geliştirme: Aşama 1–2
+Aday giriş/kayıt ve profil, ilan bağlamı ve çift gönderim koruması yerel sentetik ortamda uygulandı. Aşama 1 ve 2 birlikte inceleme/yayın adımına hazırlanıyor; canlı sürüm doğrulanmadan yayımlandı sayılmaz. [Aşama 2 raporu](docs/development/2026-12-23-stage2-candidate.md).

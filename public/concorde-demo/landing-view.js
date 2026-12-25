@@ -37,18 +37,20 @@ export function landingView({
     query: filtering, role: filterRole, slot: filterSlot, order: sortOrder, roles, slots, rates,
   });
   const facets = [["", "Tüm alanlar", total], ...categories.map(({ title }, i) => [String(i), title, counts[i]])];
+  const availableByArea = categories.map((_, i) => jobs.filter((job) => job.role === i).length);
+  const seatCount = jobs.reduce((sum, job) => sum + Number(job.seats), 0);
   const availableSlots = [...new Set(jobs.map((job) => job.slot))].sort((a, b) => a - b);
   const hasFilters = Boolean(filterRole || filtering || filterSlot || sortOrder !== "shift");
 
   return `<section class="ls-section ls-departments" id="is-alanlari" aria-labelledby="categories-heading">
     <div class="ls-section-head ls-editorial-head">
       <div><p class="ls-editorial-label">Otel operasyonları</p><h2 id="categories-heading">Çalışma alanını keşfet.</h2><p>Her ekibin işini tanı, ilgini çeken alandaki örnek vardiyaları aç.</p></div>
-      <span class="ls-department-count" aria-hidden="true">01–04 / İŞ ALANLARI</span>
+      <span class="ls-department-count">4 iş alanı · temsili senaryo</span>
     </div>
     <div class="ls-category-grid ls-editorial-grid">${categories.map(({ title, summary, art }, i) =>
       `<button class="ls-tile ls-editorial-tile" type="button" data-role-filter="${i}" data-filter-scroll="yes">
         <span class="ls-tile-index" aria-hidden="true">0${i + 1}</span>
-        <span class="ls-editorial-copy"><strong>${title}</strong><small>${summary}</small>
+        <span class="ls-editorial-copy"><span class="ls-tile-availability">${availableByArea[i] ? `${availableByArea[i]} örnek ilan` : "Şu an örnek ilan yok"}</span><strong>${title}</strong><small>${summary}</small>
           <span class="ls-tile-cta">İlanları gör ${arrow(16)}</span></span>
         <img class="ls-role-visual" src="/concorde-demo/roles/${art}.webp" width="600" height="450" alt="" loading="lazy" decoding="async" />
       </button>`).join("")}</div>
@@ -58,7 +60,8 @@ export function landingView({
       <p class="ls-editorial-label">Örnek ilan panosu</p>
       <h2 tabindex="-1" id="stage-heading">Açık vardiya ilanları</h2>
       <p>Görevi, saati ve örnek ücreti karşılaştır. Başvuru için örnek aday hesabı gerekir.</p>
-    </div><span class="ls-workboard-context">Bafra · Demo</span></div>
+    </div><span class="ls-workboard-context">Bafra · Bağımsız demo</span></div>
+    <dl class="ls-board-overview" aria-label="Örnek ilan havuzu"><div><dt>Açık örnek ilan</dt><dd>${jobs.length}</dd></div><div><dt>İlanlarda belirtilen kontenjan</dt><dd>${seatCount}</dd></div><div><dt>İlanı bulunan iş alanı</dt><dd>${availableByArea.filter(Boolean).length} / ${categories.length}</dd></div></dl>
     <div class="ls-workboard-tools">
       <form class="ls-search ls-workboard-form" data-form="search" role="search" aria-label="Örnek vardiyada ara">
         <label>Görev veya konum<input type="search" name="query" maxlength="60" value="${escape(filtering)}" placeholder="Örn. mutfak Bafra"></label>
@@ -74,7 +77,7 @@ export function landingView({
       ${hasFilters ? '<button class="ls-reset-filters" type="button" data-action="clearFilters">Filtreleri temizle</button>' : ""}
     </div>
     ${list.length ? `<div class="ls-job-list">${list.map((j) => `<article class="ls-job">
-      <div class="ls-job-role"><div><p class="ls-job-category">${categories[j.role]?.title ?? ""}</p><h3>${escape(roles[j.role])}</h3></div></div>
+      <div class="ls-job-role"><div><p class="ls-job-category">${categories[j.role]?.title ?? ""} · Örnek ilan ${String(j.id).padStart(2, "0")}</p><h3>${escape(roles[j.role])}</h3></div></div>
       <dl class="ls-job-data"><div><dt>Vardiya</dt><dd>${escape(slots[j.slot])}</dd></div><div><dt>Saatlik örnek ücret</dt><dd>${lira.format(rates[j.role])}</dd></div></dl>
       <div class="ls-job-action-group"><span>Bafra · ${Number(j.seats)} kontenjan</span>
         <a class="ls-action ls-action-secondary" href="${paths.candidate}#ilan-${Number(j.id)}" data-route="candidate" data-wanted="${Number(j.id)}">İlanı incele ${arrow(16)}</a></div>

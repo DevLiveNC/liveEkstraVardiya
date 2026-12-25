@@ -140,3 +140,220 @@ body:not(.landing-shell) footer {
     max-width: 14rem;
   }
 }
+
+/* Candidate journey: use the same navy/cream tokens as the public landing. */
+.candidate-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1fr);
+  gap: clamp(1rem, 3vw, 2.5rem);
+  margin-block: 1.6rem;
+  align-items: start;
+}
+.candidate-entry-info {
+  padding: clamp(1.25rem, 3vw, 2.4rem);
+  border-radius: 0.65rem;
+  background: var(--soft);
+  min-width: 0;
+}
+.candidate-entry-info h3 {
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+  margin: 0.6rem 0 1.2rem;
+}
+.candidate-steps {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 1.5rem;
+  display: grid;
+  gap: 0.3rem;
+}
+.candidate-steps li {
+  border-top: 1px solid #c5d2e0;
+  padding: 0.7rem 0;
+  display: flex;
+  gap: 0.9rem;
+  align-items: baseline;
+  color: var(--muted);
+}
+.candidate-steps li[aria-current="step"] {
+  color: var(--ink);
+  font-weight: 750;
+}
+.candidate-steps strong {
+  font-size: 0.72rem;
+  color: #355575;
+  letter-spacing: 0.08em;
+}
+.candidate-intent {
+  border-top: 1px solid #c5d2e0;
+  padding-block: 1.15rem;
+  overflow-wrap: anywhere;
+}
+.candidate-intent h3 {
+  font-size: 1.2rem;
+  margin: 0.45rem 0 0.4rem;
+}
+.candidate-intent .meta {
+  margin: 0.6rem 0 0;
+}
+.candidate-entry-forms {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+body:not(.landing-shell) .candidate-entry-forms .form-pane {
+  padding: clamp(1rem, 3vw, 1.8rem);
+  background: #fffdf9;
+}
+.candidate-entry-forms h3 {
+  font-size: 1.25rem;
+  margin: 0.5rem 0;
+}
+.candidate-entry-forms .fields {
+  grid-template-columns: 1fr;
+}
+.candidate-signin .meta {
+  margin-top: 0.8rem;
+}
+.candidate-account {
+  border-block: 1px solid var(--line);
+  padding-block: 0.8rem;
+}
+.candidate-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 1.25rem 0;
+  border-block: 1px solid var(--line);
+  padding-block: 1rem;
+}
+.candidate-metrics div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding-inline: 1rem;
+}
+.candidate-metrics div:first-child {
+  padding-left: 0;
+}
+.candidate-metrics div + div {
+  border-left: 1px solid var(--line);
+}
+.candidate-metrics strong {
+  font-size: 1.75rem;
+  line-height: 1.1;
+  color: var(--ink);
+}
+.candidate-metrics span {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.candidate-profile {
+  margin-block: 1.2rem;
+}
+.candidate-profile h3 {
+  margin: 0.5rem 0;
+}
+.profile-ready {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background: var(--soft);
+  border-radius: 0.55rem;
+  padding: 1.2rem;
+}
+.candidate-selected {
+  margin-block: 1.5rem;
+}
+.candidate-selected .card {
+  border-left: 3px solid #2a4d7c;
+}
+@media (max-width: 720px) {
+  .candidate-entry {
+    grid-template-columns: 1fr;
+  }
+  .candidate-entry-info {
+    padding: 1.2rem;
+  }
+  .candidate-metrics div {
+    padding-inline: 0.65rem;
+  }
+  .candidate-metrics span {
+    font-size: 0.72rem;
+  }
+}
+@media (max-width: 410px) {
+  .candidate-entry-forms .btn,
+  .candidate-profile .btn {
+    width: 100%;
+  }
+  .candidate-steps li {
+    padding: 0.4rem 0;
+  }
+}
+
+/* The candidate sign-in is a workspace, not a second marketing hero. */
+body[data-demo-route="candidate"] .intro {
+  padding: clamp(0.85rem, 2vw, 1.4rem);
+}
+body[data-demo-route="candidate"] .intro h1 {
+  font-size: clamp(1.7rem, 3vw, 2.7rem);
+  margin: 0.28rem 0;
+}
+body[data-demo-route="candidate"] .intro .lede {
+  font-size: 0.96rem;
+}
+body[data-demo-route="candidate"] .intro .notice {
+  font-size: 0.79rem;
+  max-width: 76ch;
+}
+body[data-demo-route="candidate"] .intro .stamp {
+  width: 8.5rem;
+  padding: 0.45rem;
+}
+body[data-demo-route="candidate"] .intro .stamp svg {
+  width: 2.4rem;
+}
+@media (max-width: 720px) {
+  body[data-demo-route="candidate"] .intro {
+    gap: 0.4rem;
+  }
+  body[data-demo-route="candidate"] .intro .stamp {
+    display: none;
+  }
+  body[data-demo-route="candidate"] .candidate-entry {
+    margin-block: 0.8rem;
+  }
+  body[data-demo-route="candidate"] .candidate-entry-info {
+    padding: 0.9rem;
+  }
+  .candidate-entry-info > h3 {
+    font-size: 1.15rem;
+    margin: 0.45rem 0;
+  }
+  .candidate-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.45rem;
+    margin: 0.65rem 0;
+  }
+  .candidate-steps li {
+    flex-direction: column;
+    gap: 0.2rem;
+    line-height: 1.3;
+    font-size: 0.72rem;
+  }
+  .candidate-intent {
+    padding-block: 0.6rem;
+  }
+  .candidate-intent h3 {
+    font-size: 1.03rem;
+  }
+  .candidate-intent p {
+    font-size: 0.8rem;
+  }
+  .candidate-entry-info .btn {
+    min-height: 40px;
+  }
+}
