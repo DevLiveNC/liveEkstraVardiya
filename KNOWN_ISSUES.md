@@ -7,3 +7,5 @@
 - 00–15 korumalı pilotta yayında; işe alım yenilemesi henüz dağıtılmadı. Açılış ve ilanlar, pilot anahtarı olmadan görünmez. Sentetik ilan tarihi geçtiyse yeni, ileri tarihli test ilanı yayınlanana kadar katalog boş kalabilir. Bağımsız güvenlik, erişilebilirlik ve mevzuat incelemesi üretim öncesi açık kalır.
 
 - Aşama 1–2 yayın adayı henüz Vercel üretim alanına atanmadı. Yerel testler gerçek tesis saha doğrulaması değildir. Fiziksel cihaz, canlı veri ve banka entegrasyonu kapsam dışı.
+
+- Aşama 3: açık Concorde demo hâlâ tek aday ve tarayıcı odası ile sınırlı; fiziksel çok cihazlı yoklama kanıtı değildir. Öneri matrisi/PMS, lojistik ve ekipman modülleri ayrı kabul ister.

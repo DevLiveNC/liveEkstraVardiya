@@ -84,8 +84,8 @@ export async function hotelOverview(
       (select count(*)::int from shifts) as shifts,
       (select count(*)::int from shifts where state='pending') as "pendingShifts",
       (select count(distinct parent)::int from shifts) as operations,
-      (select coalesce(sum((data->>'capacity')::int),0)::int from shifts where state in ('published','full')) as capacity,
-      (select count(*)::int from assignments where state='active') as confirmed,
+      (select coalesce(sum((data->>'capacity')::int),0)::int from shifts where state in ('published','full','closed')) as capacity,
+      (select count(*)::int from assignments a join shifts p on p.site=a.site and p.id=a.parent where a.state='active' and p.state in ('published','full','closed')) as confirmed,
       (select count(distinct worker)::int from sheets where (data->>'rawIn')::bigint <= $5::bigint and data->>'rawOut' is null) as onsite,
       (select count(distinct worker)::int from sheets where (data->>'rawIn')::bigint >= $3::bigint and (data->>'rawIn')::bigint < $4::bigint) as attended,
       (select count(*)::int from assignments where state='absent') as absent,
@@ -93,19 +93,19 @@ export async function hotelOverview(
       (select count(*)::int from sheets where state in ('waiting','review')) as "pendingSheets",
       (select count(*)::int from reviews where state='pending') as "pendingReviews",
       (select coalesce(sum((data->>'over')::int),0)::int from sheets where state='approved') as "approvedOvertime",
-      case when $6::boolean then (select coalesce(sum(round((data->>'capacity')::numeric * (data->>'rate')::numeric * case when data->>'mode'='hour' then (((data->>'end')::numeric - (data->>'start')::numeric) / 60000 - (data->>'break')::numeric) / 60 else 1 end)),0)::bigint from shifts where state in ('published','full')) end as "plannedCost"`,
+      case when $6::boolean then (select coalesce(sum(round((data->>'capacity')::numeric * (data->>'rate')::numeric * case when data->>'mode'='hour' then (((data->>'end')::numeric - (data->>'start')::numeric) / 60000 - (data->>'break')::numeric) / 60 else 1 end)),0)::bigint from shifts where state in ('published','full','closed')) end as "plannedCost"`,
       [...window, user.role === "hr"],
     )
   ).rows[0];
   const departments = (
     await q.query(
       `select d.id,d.label,
-      coalesce(sum((p.data->>'capacity')::int) filter (where p.state in ('published','full')),0)::int capacity,
-      coalesce(sum(coalesce(a.confirmed,0)),0)::int confirmed,
+      coalesce(sum((p.data->>'capacity')::int) filter (where p.state in ('published','full','closed')),0)::int capacity,
+      coalesce(sum(coalesce(a.confirmed,0)) filter (where p.state in ('published','full','closed')),0)::int confirmed,
       count(p.id) filter(where p.state='pending')::int pending
      from departments d
      left join records p on p.site=d.site and p.dept=d.id and p.kind='shift'
-       and p.state in ('pending','published','full') and (p.data->>'start')::bigint < $4::bigint and (p.data->>'end')::bigint > $3::bigint
+       and p.state in ('pending','published','full','closed') and (p.data->>'start')::bigint < $4::bigint and (p.data->>'end')::bigint > $3::bigint
      left join lateral (select count(*)::int confirmed from records r where r.site=p.site and r.parent=p.id and r.kind='assignment' and r.state='active') a on true
      where d.site=$1 and ($2::uuid is null or d.id=$2)
      group by d.id,d.label order by d.label`,

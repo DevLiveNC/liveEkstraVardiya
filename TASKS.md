@@ -16,3 +16,6 @@
 - [x] Yerel Vercel çıktısı ve sentetik PostgreSQL, Chromium, güvenlik testleri.
 - [ ] Korumalı Vercel önizlemesi → günlükler → üretim → salt okunur kontrol.
 - [ ] Aşama 3: tesis ve platform yönetim ekranlarının bağımsız geliştirmesi.
+
+- [x] Aşama 3 rol menüleri, otel dashboard, Concorde yönetim ekranları, filtreler ve toplu örnek davet kodu.
+- [ ] CI, korumalı preview ve gerçek telefon kabulü; gerçek tesis/PMS/ödeme ayrı onay gerektirir.

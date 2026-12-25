@@ -64,7 +64,32 @@ try {
   await seed(now);
   const hr = await login("hr", 1440);
   await hr.getByRole("heading", { name: "İşe alım, tek bakışta" }).waitFor();
+  await hr.getByRole("heading", { name: "Kontenjan doluluk oranı" }).waitFor();
+  await hr.getByRole("button", { name: "7 gün", exact: true }).click();
+  await hr
+    .getByRole("button", { name: "7 gün", exact: true })
+    .getAttribute("aria-pressed")
+    .then((v) => assert.equal(v, "true"));
+  await hr.getByRole("button", { name: "Bugün", exact: true }).click();
+  await hr
+    .getByRole("button", { name: "Bugün", exact: true })
+    .getAttribute("aria-pressed")
+    .then((v) => assert.equal(v, "true"));
+  await hr
+    .getByRole("region", { name: "Otel operasyon genel bakışı" })
+    .getByRole("button", { name: /Vardiyalara git/ })
+    .click();
+  await hr.getByRole("heading", { name: "Vardiya takvimi" }).waitFor();
+  assert.ok(await hr.getByLabel("Tarih", { exact: true }).inputValue());
+  await hr
+    .getByRole("button", { name: "Genel bakış", exact: true })
+    .first()
+    .click();
+  await hr.getByRole("heading", { name: "Kontenjan doluluk oranı" }).waitFor();
   await screenshot(hr, "dashboard-desktop");
+  await hr.setViewportSize({ width: 320, height: 900 });
+  await screenshot(hr, "dashboard-mobile");
+  await hr.setViewportSize({ width: 1440, height: 900 });
   await actions(hr, "İlanları yönet");
   await hr.getByRole("heading", { name: "Personel ilanları" }).waitFor();
   await screenshot(hr, "list-desktop");

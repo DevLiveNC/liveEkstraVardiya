@@ -71,3 +71,5 @@ Configuration boundary checks: `node --test tests/concorde-staging-config.ts`. T
 
 ### Aşama 1–2 aday giriş kontrolleri
 `node --test tests/concorde-landing-view.mjs`; kök için `DEMO_WIDTHS=320,390,1280`, doğrudan demo için `DEMO_ENTRY=/concorde-demo/ DEMO_WIDTHS=390` ile mevcut tarayıcı harness. Yerel PostgreSQL 17.12, Chromium çalıştırıldı; girişte yanlış parola, birden fazla gönderimde tek API çağrısı, profilde aktif adım ve odak, aynı ilana elle dönüş ve üretim kilidi sınırları kontrol edildi. Ayrıntı [rapor](docs/development/2026-12-23-stage2-candidate.md).
+
+Aşama 3: npm run test:ui 11 test (rol grupları, kapsam, sıfır payda, demo kayıt filtreleri); tests/pilot.ts toplu davet ve kapanan ilan sayacı; test:recruitment ve concorde-demo-browser CI içinde 320/390/1280 örnek yönetim yolları. Yerel browser CDN erişimi ve PostgreSQL kurulumu mevcut değildi.

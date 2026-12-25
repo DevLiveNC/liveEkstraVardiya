@@ -357,3 +357,392 @@ body[data-demo-route="candidate"] .intro .stamp svg {
     min-height: 40px;
   }
 }
+
+/* Hotel workspace: separate role navigation and actual demo-state indicators. */
+body[data-demo-route="manager"] .demo-manager-heading {
+  display: grid;
+  gap: 0.3rem;
+  padding-bottom: 1.15rem;
+}
+body[data-demo-route="manager"] .demo-manager-heading .actor-line {
+  justify-content: flex-start;
+  margin: 0;
+  gap: 0.5rem;
+}
+.demo-manager-shell {
+  display: grid;
+  grid-template-columns: minmax(155px, 0.7fr) minmax(0, 3fr);
+  gap: 1rem;
+  align-items: start;
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+}
+.demo-manager-nav {
+  display: grid;
+  gap: 0.95rem;
+  padding: 0.75rem;
+  background: #f7f8fa;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  min-width: 0;
+}
+.demo-nav-group {
+  display: grid;
+  gap: 3px;
+}
+.demo-nav-group > p {
+  padding: 0.3rem 0.5rem;
+  font-size: 10px;
+  color: #4c5d74;
+  font-weight: 800;
+  letter-spacing: 0.075em;
+}
+.demo-manager-nav button {
+  display: flex;
+  background: transparent;
+  color: #243b5b;
+  border: 0;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  text-align: left;
+  padding: 0.6rem;
+  font-weight: 700;
+  font-size: 13px;
+  border-radius: 8px;
+}
+.demo-manager-nav button[aria-current="page"],
+.demo-manager-nav button:hover {
+  color: #17325c;
+  background: #dfe9f6;
+}
+.demo-manager-nav button[aria-current="page"] {
+  box-shadow: inset 3px 0 #17325c;
+  font-weight: 800;
+}
+.demo-manager-nav button b {
+  color: #17325c;
+  background: white;
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-size: 11px;
+}
+.demo-nav-arrow {
+  margin-left: auto;
+}
+.demo-manager-main {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.demo-manager-intro {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  padding: clamp(16px, 2.4vw, 25px);
+  background: #e9eff7;
+  border: 1px solid #d5e0ed;
+  border-radius: 12px;
+}
+.demo-manager-intro h3 {
+  font-size: clamp(21px, 3vw, 30px);
+  letter-spacing: -0.05em;
+  margin: 0.4rem 0;
+}
+.demo-manager-intro p:not(.card-kicker),
+.demo-manager-surface small {
+  color: #4c5d74;
+}
+.demo-manager-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 0.55rem;
+}
+.demo-manager-metrics article {
+  display: grid;
+  align-content: start;
+  gap: 0.45rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 1rem;
+  min-width: 0;
+  background: #fffdf9;
+}
+.demo-manager-metrics article > span {
+  color: #4c5d74;
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 650;
+}
+.demo-manager-metrics strong {
+  font-size: clamp(29px, 3vw, 37px);
+  font-weight: 800;
+  letter-spacing: -0.06em;
+  line-height: 1;
+}
+.demo-manager-metrics small {
+  font-size: 11px;
+  color: #4c5d74;
+  overflow-wrap: anywhere;
+}
+.demo-manager-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.8rem;
+  align-items: start;
+}
+.demo-manager-surface {
+  min-width: 0;
+  display: grid;
+  gap: 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: clamp(12px, 2vw, 20px);
+  background: #fffdf9;
+}
+.demo-manager-section-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.demo-manager-section-title h3 {
+  margin: 0.25rem 0 0;
+  font-size: 20px;
+  letter-spacing: -0.04em;
+}
+.demo-manager-section-title .btn {
+  padding: 0.4rem 0.65rem;
+  font-size: 12px;
+  min-height: 40px;
+}
+.demo-manager-queue,
+.demo-manager-list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.demo-manager-queue li + li,
+.demo-manager-list li + li {
+  border-top: 1px solid var(--line);
+}
+.demo-manager-queue button {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  color: #14233c;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) 16px;
+  gap: 0.6rem;
+  padding: 0.75rem 0;
+  align-items: center;
+  border-radius: 5px;
+}
+.demo-manager-queue button:hover {
+  background: #edf2f8;
+}
+.demo-manager-queue button > b {
+  display: grid;
+  place-items: center;
+  min-height: 32px;
+  border-radius: 7px;
+  color: #17325c;
+  background: #e7eef6;
+}
+.demo-manager-queue span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.demo-manager-queue strong,
+.demo-manager-list strong {
+  font-size: 13px;
+}
+.demo-manager-queue small,
+.demo-manager-list small {
+  font-size: 11px;
+  color: #4c5d74;
+}
+.demo-manager-queue i {
+  color: #17325c;
+  font-style: normal;
+}
+.demo-manager-list li {
+  padding: 0.75rem 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.65rem;
+  align-items: center;
+}
+.demo-manager-list li > span {
+  display: grid;
+  min-width: 0;
+}
+.demo-manager-list li > b {
+  font-size: 12px;
+  flex-shrink: 0;
+  color: #17325c;
+}
+.demo-manager-summary {
+  border-top: 1px solid var(--line);
+  padding-top: 0.8rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.demo-manager-summary > span {
+  display: grid;
+  gap: 0.15rem;
+}
+.demo-manager-summary strong {
+  font-size: 22px;
+  letter-spacing: -0.055em;
+  overflow-wrap: anywhere;
+}
+.demo-manager-flow {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.demo-manager-flow li {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.65rem;
+  color: #263f63;
+  border-top: 2px solid #d6e0ec;
+}
+.demo-manager-flow li > b {
+  font-size: 12px;
+  color: #17325c;
+  letter-spacing: 0.1em;
+}
+.demo-manager-flow li > span {
+  font-size: 12px;
+  font-weight: 650;
+}
+.demo-role-boundary {
+  color: #4c5d74;
+  font-size: 12px;
+}
+.demo-role-boundary summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.demo-role-boundary p {
+  margin: 0.6rem 0;
+}
+.demo-manager-filter {
+  display: grid;
+  grid-template-columns:
+    minmax(120px, 1.3fr) repeat(2, minmax(90px, 1fr))
+    repeat(2, auto);
+  gap: 0.55rem;
+  align-items: end;
+  min-width: 0;
+  margin: 0;
+  padding: 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #f5f7fa;
+}
+.demo-manager-filter label {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 12px;
+  min-width: 0;
+}
+.demo-manager-filter select,
+.demo-manager-filter input {
+  min-width: 0;
+  width: 100%;
+}
+.demo-manager-filter .btn {
+  min-height: 44px;
+  padding-inline: 0.65rem;
+}
+.demo-manager-main .cards {
+  margin: 0;
+}
+.demo-manager-main .form-pane {
+  margin: 0;
+}
+.demo-gate-workspace .form-pane img {
+  max-width: 100%;
+  height: auto;
+}
+@media (max-width: 980px) {
+  .demo-manager-filter {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 840px) {
+  .demo-manager-shell {
+    grid-template-columns: 1fr;
+  }
+  .demo-manager-nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.3rem;
+    padding: 0.5rem;
+  }
+  .demo-manager-split {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 520px) {
+  .demo-manager-nav {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+  .demo-nav-group {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .demo-nav-group > p {
+    grid-column: 1/-1;
+  }
+  .demo-manager-nav button {
+    font-size: 12px;
+  }
+  .demo-manager-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .demo-manager-flow {
+    grid-template-columns: 1fr;
+  }
+  .demo-manager-flow li {
+    grid-template-columns: 30px minmax(0, 1fr);
+  }
+  .demo-manager-filter {
+    grid-template-columns: 1fr;
+  }
+}
+body.manager-active .intro {
+  padding: clamp(12px, 2.1vw, 22px);
+  gap: 0.8rem;
+}
+body.manager-active .intro h1 {
+  font-size: clamp(22px, 3vw, 34px);
+  line-height: 1.13;
+  margin: 0.25rem 0;
+}
+body.manager-active .intro .lede {
+  font-size: 0.88rem;
+}
+body.manager-active .intro .notice {
+  margin-top: 0.3rem;
+  font-size: 0.76rem;
+  max-width: 76ch;
+}
+body.manager-active .intro .stamp {
+  display: none;
+}
+body.manager-active .stage {
+  margin-top: 1rem;
+}

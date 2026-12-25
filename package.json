@@ -17,7 +17,7 @@
     "setup:preview": "node --env-file=.env.preview.setup --import tsx server/preview-setup.ts",
     "test:vercel": "node --env-file=.env --import tsx --test tests/preview.ts",
     "test:routes": "node --import tsx --test tests/routes.ts",
-    "test:ui": "node --import tsx --test tests/routes.ts tests/worker-overview.ts",
+    "test:ui": "node --import tsx --test tests/routes.ts tests/worker-overview.ts tests/hotel-workspace.ts tests/concorde-manager-view.mjs",
     "test:ops": "node --env-file=.env --import tsx tests/ops.ts",
     "test:recruitment": "node --env-file=.env --import tsx tests/candidate-browser.ts && node --env-file=.env --import tsx tests/hotel-recruitment-browser.ts"
   },
