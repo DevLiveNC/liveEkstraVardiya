@@ -461,7 +461,7 @@ try {
       await emptyShift.getByLabel("Vardiya").selectOption("2");
       await emptyShift.getByRole("button",{name:"Sonuçları getir"}).click();
       await page.getByText("Eşleşen örnek ilan yok.",{exact:true}).waitFor();
-      assert.equal(await page.getByLabel("Vardiya").inputValue(),"2");
+      assert.equal(await page.getByRole("search",{name:"Örnek vardiyada ara"}).getByLabel("Vardiya",{exact:true}).inputValue(),"2");
       await btn("Tüm ilanlara dön").click();
       await heading("Banket servis görevlisi").waitFor();
       await checks();
