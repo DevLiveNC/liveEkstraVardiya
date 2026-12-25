@@ -433,8 +433,9 @@ try {
       assert.equal(await card.count(), 0);
       await checks();
       await btn("İlan yönetimi").click();
-      await page.getByLabel("Görev").selectOption("3");
-      await page.getByLabel("Kontenjan").selectOption("3");
+      const publicationForm = page.locator('form[data-form="publish"]');
+      await publicationForm.getByLabel("Görev").selectOption("3");
+      await publicationForm.getByLabel("Kontenjan").selectOption("3");
       await btn("İlanı demo içinde yayımla").click();
       await card.waitFor();
       await link("İlanlar").click();
