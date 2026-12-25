@@ -429,7 +429,12 @@ export function HotelOverview({
             {!current.departments.length ? (
               <Empty />
             ) : (
-              <div className="hotel-department-list">
+              <div
+                className="hotel-department-list"
+                role="region"
+                aria-label="Departman dağılımı tablosu"
+                tabIndex={0}
+              >
                 {current.departments.map((r: Obj) => {
                   const d = staffingCoverage(r.capacity, r.confirmed);
                   return (
