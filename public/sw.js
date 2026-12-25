@@ -1,4 +1,4 @@
-const CACHE = "livestaff-offline-v2";
+const CACHE = "livestaff-offline-v3";
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((store) => store.add("/offline.html")));
   self.skipWaiting();

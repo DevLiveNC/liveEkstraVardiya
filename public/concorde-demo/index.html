@@ -4,15 +4,18 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow, noarchive" />
-    <meta name="theme-color" content="#f6f3ee" />
+    <meta name="theme-color" content="#F6F4EF" />
     <title>Concorde Bafra · liveStaff ürün demosu</title>
     <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/concorde-demo/hospitality-tokens.css" />
     <link rel="stylesheet" href="/concorde-demo/demo.css" />
     <link rel="stylesheet" href="/concorde-demo/landing.css" />
     <link rel="stylesheet" href="/concorde-demo/landing-editorial.css" />
     <link rel="stylesheet" href="/concorde-demo/landing-process.css" />
     <link rel="stylesheet" href="/concorde-demo/landing-craft.css" />
     <link rel="stylesheet" href="/concorde-demo/demo-craft.css" />
+    <link rel="stylesheet" href="/concorde-demo/landing-rebuild.css" />
+    <link rel="stylesheet" href="/concorde-demo/hospitality-ui.css" />
     <script type="module" src="/concorde-demo/demo.js"></script>
   </head>
   <body class="landing-shell">
@@ -236,23 +239,20 @@
       </div>
     </main>
     <footer>
-      <div data-landing class="ls-footer">
+      <div data-landing class="ls-rebuild-footer">
         <div>
-          <a class="brand" href="/concorde-demo/" data-route="landing"
-            >live<span>Staff</span></a
-          >
-          <p>Konaklama ve etkinlik vardiyaları için ürün demosu.</p>
+          <a class="brand" href="/concorde-demo/" data-route="landing" aria-label="liveStaff ana sayfa">live<span>Staff</span></a>
+          <p>Konaklama ve etkinlik ekiplerinin vardiya, başvuru ve yoklama süreçlerini buluşturan ürün demosu.</p>
         </div>
-        <nav aria-label="Diğer demo bağlantıları">
-          <a href="/concorde-demo/aday/" data-route="candidate">Aday girişi</a
-          ><a href="/concorde-demo/yonetim/" data-route="manager"
-            >Tesis paneli</a
-          ><a href="/giris">Korumalı pilot girişi</a>
-        </nav>
-        <small
-          >Concorde Bafra senaryosu temsili ve bağımsızdır. Gerçek başvuru
-          alınmaz.</small
-        >
+        <div><h2>Keşfet</h2><nav aria-label="Alt bilgi sayfa bölümleri">
+          <a href="#is-alanlari">İş alanları</a><a href="#ilanlar">Açık ilanlar</a><a href="#isleyis">Nasıl çalışır?</a>
+        </nav></div>
+        <div><h2>Çalışma alanları</h2><nav aria-label="Diğer demo bağlantıları">
+          <a href="/concorde-demo/aday/" data-route="candidate">Aday girişi</a>
+          <a href="/concorde-demo/yonetim/" data-route="manager">Tesis paneli</a>
+          <a href="/giris">Korumalı pilot girişi</a>
+        </nav></div>
+        <small>liveStaff · Bağımsız ürün demosu. Concorde Bafra senaryosu temsilidir; gerçek başvuru, iş ortaklığı veya ödeme anlamına gelmez.</small>
       </div>
       <div data-inner hidden>
         liveStaff · Örnek oturum iki saat geçerlidir ve bu tarayıcıya aittir.

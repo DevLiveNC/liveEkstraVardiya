@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { landingView, selectLandingJobs } from "../public/concorde-demo/landing-view.js";
+import { landingView, landingStatus, selectLandingJobs } from "../public/concorde-demo/landing-view.js";
 
 const jobs = [
   { id: 1, role: 0, slot: 0, seats: 4 },
@@ -45,4 +45,26 @@ test("walkthrough step indicator is consistent with displayed role stage", () =>
   assert.match(view,/Tesis operasyonu <span>·<\/span> Adım 02 \/ 03/);
   assert.equal((view.match(/class="is-filled"/g) ?? []).length,2);
   assert.match(view,/href="\/concorde-demo\/yonetim\/" data-route="manager">Tesis paneline git/);
+});
+
+test("loading, offline and service error are distinguishable without invented listings", () => {
+  const loading = landingStatus({loading:true,offline:false,notice:""});
+  const offline = landingStatus({loading:false,offline:true,notice:""});
+  const error = landingStatus({loading:false,offline:false,notice:""});
+  assert.match(loading,/aria-busy="true"/);
+  assert.match(loading,/İlanlar hazırlanıyor/);
+  assert.doesNotMatch(loading,/data-action="retry"/);
+  assert.match(offline,/İnternet bağlantısı bulunamadı/);
+  assert.match(error,/Demo yüklenemedi/);
+  assert.match(error,/data-action="retry"/);
+  assert.doesNotMatch(error,/data-wanted=/);
+});
+
+test("no listings, selected empty shift, and four editable role choices are rendered truthfully", () => {
+  const filtered = landingView({...params,jobs:[],filterSlot:"2"});
+  assert.match(filtered,/<option value="2" selected>/);
+  assert.match(filtered,/Açık örnek ilan<\/dt><dd>0<\/dd>/);
+  assert.match(filtered,/Bu örnek odada şu an açık ilan yok/);
+  assert.equal((filtered.match(/class="ls-rebuild-category"/g) ?? []).length,4);
+  assert.doesNotMatch(filtered,/data-wanted=/);
 });

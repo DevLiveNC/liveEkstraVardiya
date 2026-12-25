@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { Badge } from "../controls";
 
 export function Line({
@@ -28,18 +28,24 @@ export function Line({
 }
 export function Panel({
   title,
+  description,
   extra,
   children,
 }: {
   title: string;
+  description?: ReactNode;
   extra?: ReactNode;
   children: ReactNode;
 }) {
+  const titleId = useId();
   return (
-    <section className="panel">
+    <section className="panel" aria-labelledby={titleId}>
       <header>
-        <h2>{title}</h2>
-        {extra}
+        <div className="panel-heading">
+          <h2 id={titleId}>{title}</h2>
+          {description && <p className="panel-description">{description}</p>}
+        </div>
+        {extra && <div className="panel-heading-actions">{extra}</div>}
       </header>
       {children}
     </section>

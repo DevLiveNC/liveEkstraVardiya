@@ -1,11 +1,11 @@
 .recruit-brief,
 .recruit-list,
 .recruit-action-form {
-  --recruit-ink: #14233c;
-  --recruit-muted: #4c5d74;
-  --recruit-line: #d7e0ea;
-  --recruit-light: #e7eef6;
-  --recruit-strong: #17325c;
+  --recruit-ink: var(--brand-ink);
+  --recruit-muted: var(--brand-muted);
+  --recruit-line: var(--brand-line);
+  --recruit-light: var(--brand-sage);
+  --recruit-strong: var(--brand-primary);
 }
 .recruit-brief,
 .recruit-list {
@@ -66,7 +66,7 @@
   gap: 12px;
   min-width: 0;
   padding: 14px 12px;
-  border-block-start: 2px solid #8aa0bc;
+  border-block-start: 2px solid #879d90;
   background: #fff;
   border-radius: 2px 2px 10px 10px;
 }
@@ -217,8 +217,8 @@
   gap: 4px;
   align-self: start;
   padding: 4px 8px;
-  color: #3d5674;
-  background: #e7eef6;
+  color: var(--brand-muted);
+  background: var(--brand-sage);
   border-radius: 6px;
   font-size: 0.78rem;
   font-weight: 780;

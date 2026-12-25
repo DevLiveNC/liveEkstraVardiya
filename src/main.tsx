@@ -81,6 +81,7 @@ import {
 } from "./features/worker/Applications";
 import { withinQrWindow, workerOverview } from "./features/worker/overview";
 import { RecoveryCode, ResetPassword } from "./features/onboarding/Recovery";
+import "./workspace-design.css";
 
 const icons: Obj = {
   home: LayoutGrid,
@@ -112,6 +113,28 @@ const names: Obj = {
   bank: "Ödeme mutabakatı",
   payroll: "Bordro dönemleri",
   profile: "Profil ve belgeler",
+};
+const pageGuide: Record<string, string> = {
+  home: "Güncel vardiyaları, personel ihtiyacını ve tamamlanması gereken işleri bir arada takip edin.",
+  operations: "Personel talebini hazırlayın, onay adımlarını izleyin ve açık ilanları düzenleyin.",
+  shifts: "Vardiya planını, kontenjanı ve iş alanlarına göre atamaları inceleyin.",
+  applications: "Başvuruları ve teklifler için gerekli kararları aynı çalışma alanında yönetin.",
+  pool: "Tesisin aday havuzunda uygunluk durumunu inceleyin ve davetleri takip edin.",
+  attendance: "Giriş ve çıkış kayıtlarını, mola ve puantaj durumlarını kontrol edin.",
+  review: "İtirazları ve istisnaları yetki kapsamınızda çözümleyin.",
+  reports: "Seçilen tarih ve departmana ait operasyon veya finans verisini inceleyin.",
+  payroll: "Örnek bordro dönemlerini ve ödeme hazırlığı veya onay adımlarını izleyin.",
+  bank: "Örnek ödeme grupları ile mutabakat sonuçlarını kontrol edin.",
+  jobs: "Size uygun yayınlanmış vardiyaları bulun ve ilan bilgilerini inceleyin.",
+  mine: "Teyitli vardiyalarınızı ve giriş-çıkış işlemlerinizi takip edin.",
+  myApplications: "Başvurularınızın durumunu ve önceki kayıtlarınızı inceleyin.",
+  myOffers: "Vardiya tekliflerinin yanıt sürelerini kontrol edin.",
+  earnings: "Tahmini, onaylanan ve örnek ödenen kazanç ayrıntılarını inceleyin.",
+  profile: "Tesis profilinizi, yeterlilik ve test belgelerinizi yönetin.",
+  notice: "Tesis bildirimlerini ve ilgili işlemleri takip edin.",
+  messages: "Yetkiniz kapsamındaki konuşmaları görüntüleyin.",
+  settings: "Yetkiniz içindeki çalışma alanı yapılandırmalarını yönetin.",
+  audit: "Yetki kapsamındaki işlem ve denetim kayıtlarını inceleyin.",
 };
 function App() {
   const [ctx, setCtx] = useState<Obj | null>(),
@@ -189,7 +212,7 @@ function App() {
         }
         useZone(snapshot.site.zone);
         document.documentElement.style.setProperty(
-          "--accent",
+          "--tenant-accent",
           snapshot.site.policy.color,
         );
         for (let i = 1; i < Math.ceil(snapshot.total / 250); i++) {
@@ -526,6 +549,11 @@ function App() {
         value={date}
         onChange={(e) => setDate(e.target.value)}
       />
+      {(q || unit || date) && (
+        <button className="quiet filter-reset" type="button" onClick={() => { setQ(""); setUnit(""); setDate(""); }}>
+          Filtreleri temizle
+        </button>
+      )}
     </div>
   );
   function shiftLine(r: Obj) {
@@ -801,7 +829,7 @@ function App() {
                 )
               }
             />
-            <Panel title={shown.length + " vardiya"}>
+            <Panel title={shown.length + " vardiya"} description="Seçilen filtrelere göre görev, vardiya saati, kontenjan ve işlem durumu.">
               {no(shown)}
               {shown.map(shiftLine)}
             </Panel>
@@ -1409,6 +1437,7 @@ function App() {
             </select>
             <Panel
               title="Canlı giriş ve çıkış"
+              description="Durum kutularından kayıtları filtreleyin; ham ve onaylı süreleri ayrı inceleyin."
               extra={
                 <label>
                   Puantaj durumu
@@ -1501,7 +1530,7 @@ function App() {
       }
       case "review":
         return (
-          <Panel title="İtiraz ve istisnalar">
+          <Panel title="İtiraz ve istisnalar" description="İşlem bekleyen ve yetki kapsamınıza giren kayıtlar.">
             {no(checks)}
             {checks.map((r) => (
               <Line
@@ -1532,7 +1561,7 @@ function App() {
           <>
             {finance && <FinanceBrief c={c} navigate={go} />}
             {finance && (
-              <Panel title="Dönemler">
+              <Panel title="Dönemler" description="Hazırlık, kontrol ve onay durumuna göre örnek bordro dönemlerini inceleyin.">
                 {no(periods)}
                 {periods.map((r) => {
                   const items = payments.filter((p) => p.data.period === r.id);
@@ -1680,7 +1709,7 @@ function App() {
       case "bank":
         return (
           <>
-            <Panel title="Ödeme grupları">
+            <Panel title="Ödeme grupları" description="Ödeme hazırlığı, iki yetkili onayı ve örnek banka sonuçları.">
               {no(list("batch"))}
               {list("batch").map((r) => (
                 <Line
@@ -1714,7 +1743,7 @@ function App() {
                 </Line>
               ))}
             </Panel>
-            <Panel title="Ödeme satırları">
+            <Panel title="Ödeme satırları" description="Yalnız yetkili tesisin mevcut örnek mutabakat kayıtları.">
               {no(transfers)}
               {transfers.map((t) => (
                 <Line
@@ -1944,7 +1973,7 @@ function App() {
                 ))}
               </Panel>
             )}
-            <Panel title="Denetim izi">
+            <Panel title="Denetim izi" description="Yetki kapsamındaki işlemlerin kim, ne zaman ve hangi kayıt üzerinde gerçekleştirildiğini inceleyin.">
               {no(list("audit"))}
               {list("audit").map((r) => (
                 <Line
@@ -1971,6 +2000,7 @@ function App() {
   const navGroups = hotelShell
     ? hotelNavigation(navigation)
     : [{ title: worker ? "ÇALIŞAN" : "PLATFORM", pages: navigation }];
+  const activeSection = navGroups.find((group) => group.pages.includes(page))?.title ?? roles[role];
   const navigationView = (mobile: boolean) => (
     <nav
       className={mobile ? "drawer-nav" : "desktop-nav"}
@@ -1991,10 +2021,9 @@ function App() {
       <div className="tenant">
         <Building2 />
         <div>
-          {c.site.name}
-          <small>
-            {c.site.policy.brand} · {roles[role]}
-          </small>
+          <small className="tenant-kicker"><span aria-hidden="true" /> Aktif çalışma alanı</small>
+          <strong>{c.site.name}</strong>
+          <small>{c.site.policy.brand} · {roles[role]}</small>
         </div>
       </div>
       <div className="nav-groups">
@@ -2023,7 +2052,10 @@ function App() {
           </section>
         ))}
       </div>
-      <footer>
+      <footer className="nav-footer">
+        {c.other.some((x: Obj) => x.slug !== c.site.slug || x.role !== role) && (
+          <small className="nav-footer-label">Diğer yetkili tesis ve roller</small>
+        )}
         {c.other
           .filter((x: Obj) => x.slug !== c.site.slug || x.role !== role)
           .map((x: Obj) => (
@@ -2035,6 +2067,7 @@ function App() {
             </button>
           ))}
         <small>
+          <span className="nav-session-dot" aria-hidden="true" />
           {access.preview ? "Önizleme" : "Yerel pilot"} · Test verisi
         </small>
         <button onClick={logout}>
@@ -2068,15 +2101,23 @@ function App() {
           >
             <Menu />
           </button>
-          <span>{c.site.name}</span>
+          <div className="top-context">
+            <Building2 aria-hidden="true" />
+            <div><small>Çalışma alanı</small><span>{c.site.name}</span></div>
+          </div>
           <div className="spacer" />
-          <button aria-label="Yenile" className="icon" onClick={load}>
+          <span className={"connection-state " + (offline ? "is-offline" : "is-online")}>
+            <span aria-hidden="true" />{offline ? "Bağlantı yok" : "Ağ açık"}
+          </span>
+          <button aria-label="Yenile" className="icon top-refresh" onClick={load}>
             <RefreshCw />
           </button>
-          <i>{u.name.slice(0, 1).toLocaleUpperCase("tr")}</i>
-          <span>{roles[role]}</span>
+          <div className="top-profile">
+            <i aria-hidden="true">{u.name.slice(0, 1).toLocaleUpperCase("tr")}</i>
+            <div><strong>{u.name}</strong><small>{roles[role]}</small></div>
+          </div>
         </header>
-        <div className="inner">
+        <div className="inner" data-workspace-page={page}>
           {c.bulletins?.map((b: Obj) => (
             <p className="test" key={b.id}>
               Sistem duyurusu: {b.body}
@@ -2088,13 +2129,13 @@ function App() {
             </p>
           )}
           <header className="heading">
-            <div>
-              <small>
-                {at(c.now, "d LLLL yyyy, cccc")} · {c.site.zone}
-              </small>
-              <h1 id="page-heading" tabIndex={-1}>
-                {headline}
-              </h1>
+            <div className="heading-copy">
+              <div className="page-context">
+                <small>{activeSection}</small><span aria-hidden="true">/</span><small>{roles[role]}</small>
+              </div>
+              <h1 id="page-heading" tabIndex={-1}>{headline}</h1>
+              <p>{worker && page === "home" ? "Yaklaşan vardiyalarınızı, başvurularınızı ve kazançlarınızı bir arada görün." : pageGuide[page]}</p>
+              <div className="page-date"><CalendarDays aria-hidden="true" /><small>{at(c.now, "d LLLL yyyy, cccc")} · {c.site.zone}</small></div>
             </div>
             {(hr || lead) && ["home", "shifts"].includes(page) && (
               <button
@@ -2128,7 +2169,7 @@ function App() {
             </p>
           )}
           {error && <p role="alert">{error}</p>}
-          {content()}
+          <div className="workspace-content">{content()}</div>
         </div>
       </main>
       {worker && (

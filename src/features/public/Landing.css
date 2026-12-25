@@ -1,10 +1,10 @@
 .public-pilot {
-  --staff-pine: #17325c;
-  --staff-pine-deep: #14233c;
-  --staff-paper: #f6f3ee;
-  --staff-quiet: #4c5d74;
-  --staff-rule: #d7e0ea;
-  color: #14233c;
+  --staff-pine: var(--brand-primary);
+  --staff-pine-deep: var(--brand-ink);
+  --staff-paper: var(--brand-ivory);
+  --staff-quiet: var(--brand-muted);
+  --staff-rule: var(--brand-line);
+  color: var(--brand-ink);
   max-width: 1334px;
   min-height: 100dvh;
   margin-inline: auto;
@@ -42,7 +42,7 @@
   text-underline-offset: 4px;
 }
 .public-pilot a:focus-visible {
-  outline: 3px solid #137cb7;
+  outline: 3px solid var(--brand-focus);
   outline-offset: 4px;
   border-radius: 2px;
 }
@@ -62,7 +62,7 @@
   align-items: center;
   gap: 7px;
   font-size: 11px;
-  color: #4c5d74;
+  color: var(--brand-muted);
   letter-spacing: 0.025em;
 }
 .staff-pilot-note > span,
@@ -70,7 +70,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #17325c;
+  background: var(--brand-primary);
   flex: 0 0 7px;
 }
 .staff-hero {
@@ -87,14 +87,14 @@
   position: absolute;
   inset: 0 calc(-1 * clamp(18px, 4vw, 54px)) 64px;
   border-radius: 2px 2px 100px 2px;
-  background: #efeae3;
+  background: #e6dccb;
   z-index: -1;
 }
 .staff-kicker {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  color: #3d5674;
+  color: var(--brand-muted);
   font-size: 10px;
   font-weight: 830;
   letter-spacing: 0.14em;
@@ -146,10 +146,10 @@
   text-decoration: none;
 }
 .public-pilot .staff-primary:hover {
-  background: #102544;
+  background: var(--brand-deep);
 }
 .public-pilot .staff-primary:active {
-  background: #0d1d36;
+  background: var(--brand-deep);
 }
 .public-pilot .staff-text-link {
   color: var(--staff-pine);
@@ -157,11 +157,11 @@
 }
 .staff-hero-visual {
   margin: 0;
-  background: #e7eef6;
-  color: #14233c;
+  background: var(--brand-sage);
+  color: var(--brand-ink);
   overflow: hidden;
   border-radius: 3px 52px 3px 3px;
-  border: 1px solid #d7e0ea;
+  border: 1px solid var(--brand-line);
 }
 .staff-hero-visual img {
   display: block;
@@ -176,7 +176,7 @@
   align-items: center;
   gap: 12px;
   padding: 11px 15px;
-  border-top: 1px solid #d7e0ea;
+  border-top: 1px solid var(--brand-line);
   font-size: 9px;
   letter-spacing: 0.13em;
   font-weight: 810;
@@ -211,7 +211,7 @@
 }
 .staff-search input,
 .staff-search select {
-  border-color: #c5d2e0;
+  border-color: var(--brand-line-strong);
   border-radius: 5px;
   color: var(--staff-pine-deep);
 }
@@ -260,17 +260,17 @@
   align-items: center;
   padding: 7px 12px;
   color: var(--staff-pine);
-  border: 1px solid #c5d2e0;
+  border: 1px solid var(--brand-line-strong);
   border-radius: 4px;
   font-weight: 720;
   text-decoration: none;
 }
 .public-pilot .staff-filter-tabs a:hover {
-  background: #e7eef6;
+  background: var(--brand-sage);
 }
 .public-pilot .staff-filter-tabs a[aria-current] {
-  background: #17325c;
-  border-color: #17325c;
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
   color: #f7f4ee;
 }
 .staff-result-label {
@@ -290,8 +290,8 @@
   flex-direction: column;
   min-width: 0;
   border: 1px solid var(--staff-rule);
-  border-top: 3px solid #17325c;
-  background: #fffdf9;
+  border-top: 3px solid var(--brand-primary);
+  background: var(--brand-paper);
   border-radius: 6px;
   padding: 15px;
   overflow-wrap: anywhere;
@@ -311,7 +311,7 @@
 }
 .staff-card-top > small {
   color: var(--staff-pine-deep);
-  background: #e7eef6;
+  background: var(--brand-sage);
   border-radius: 4px;
   padding: 3px 6px;
 }
@@ -364,7 +364,7 @@
   text-decoration-thickness: 2px;
 }
 .staff-list-message {
-  background: #e7eef6;
+  background: var(--brand-sage);
   border: 1px solid var(--staff-rule);
   padding: 14px 18px;
   margin: 0 0 12px;
@@ -407,7 +407,7 @@
     650 18px/1 "Manrope Variable",
     "Segoe UI",
     sans-serif;
-  color: #2a4d7c;
+  color: var(--brand-secondary);
   display: flex;
   align-items: center;
   gap: 10px;
@@ -436,8 +436,8 @@
   flex-wrap: wrap;
   gap: 14px 24px;
   padding: clamp(18px, 4vw, 35px);
-  background: #e7eef6;
-  border: 1px solid #d7e0ea;
+  background: var(--brand-sage);
+  border: 1px solid var(--brand-line);
   border-radius: 6px 6px 32px 6px;
 }
 .staff-hotel-callout h2 {

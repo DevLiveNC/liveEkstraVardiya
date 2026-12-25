@@ -9,3 +9,7 @@
 - Aşama 1–2 yayın adayı henüz Vercel üretim alanına atanmadı. Yerel testler gerçek tesis saha doğrulaması değildir. Fiziksel cihaz, canlı veri ve banka entegrasyonu kapsam dışı.
 
 - Aşama 3: açık Concorde demo hâlâ tek aday ve tarayıcı odası ile sınırlı; fiziksel çok cihazlı yoklama kanıtı değildir. Öneri matrisi/PMS, lojistik ve ekipman modülleri ayrı kabul ister.
+
+- Aşama 4: Bulut Chromium kurulum CDN'i HTTP 403, yerel sistem Chromium ikilisi mevcut değil. Görsel karşılaştırma GitHub CI gerçek Chromium üzerinden; fiziksel iOS/Android ve manuel korumalı önizleme kabulü ayrıca gerekir.
+
+- Aşama 5: Yerel Playwright indirme CDN'i HTTP 403 (önceki Aşama 4'te de). Gerçek Chromium izole GitHub CI ve indirilen sentetik ekran görüntüleriyle doğrulama yapılır. Korumalı Vercel önizlemede pilot DB/anahtar taşınmaz; pilot bazı yolları güvenli şekilde kapalı kalır. Gerçek saha kapasite, fiziksel telefon ve müşteri verisi test kapsamı dışındadır.

@@ -4,7 +4,8 @@ import { once } from "node:events";
 import process from "node:process";
 import console from "node:console";
 import { URL } from "node:url";
-import { randomBytes } from "node:crypto";
+import { randomBytes, createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
 import { createServer } from "node:http";
 import { mkdir, readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -224,6 +225,49 @@ try {
     args: ["--no-sandbox"],
   });
   try {
+    // Reproduce approved hero geometry with previous source and styles. The new palette must change pixels.
+    if (process.env.DEMO_COMPARE_HERO) {
+      const base = process.env.DEMO_COMPARE_HERO;
+      const files = ["index.html","demo.js","landing-view.js","landing-process.js","demo.css","landing.css","landing-editorial.css","landing-process.css","landing-craft.css","demo-craft.css","landing-rebuild.css"];
+      const prior = Object.fromEntries(files.map((file)=>[file, execFileSync("git",["show",base+":public/concorde-demo/"+file],{encoding:"utf8"})]));
+      const digest = (bytes)=>createHash("sha256").update(bytes).digest("hex");
+      for (const width of [320,390,768,1280,1440,1920]) {
+        const snapshots = [];
+        for (const old of [true,false]) {
+          const comparison = await browser.newPage({ viewport:{width,height:900},reducedMotion:"reduce" });
+          if (old) await comparison.route("**/*",async (route)=>{
+            const pathname=new URL(route.request().url()).pathname;
+            const key=pathname==="/"||pathname==="/concorde-demo/" ? "index.html" : pathname.split("/").pop();
+            if (Object.hasOwn(prior,key)) return route.fulfill({status:200,body:prior[key],contentType:key==="index.html"?"text/html; charset=utf-8":key.endsWith(".css")?"text/css; charset=utf-8":"application/javascript; charset=utf-8"});
+            return route.continue();
+          });
+          await comparison.goto(origin + entryPath);
+          await comparison.getByRole("heading",{name:"Açık vardiya ilanları",exact:true}).waitFor();
+          await comparison.evaluate(async ()=>{
+            await document.fonts.ready;
+            await Promise.all([...document.querySelectorAll(".ls-hero img")].map((image)=>image.decode()));
+            globalThis.scrollTo(0,0);
+          });
+          const hero = comparison.locator(".ls-hero"), mast = comparison.locator(".mast");
+          const geometry = await comparison.locator(".mast,.ls-hero,.ls-hero-copy,.ls-copy-plane,.ls-hero-visual,.ls-quick,.ls-facilities").evaluateAll((nodes)=>nodes.map(node=>{
+            const r=node.getBoundingClientRect();return [r.x,r.y,r.width,r.height];
+          }));
+          snapshots.push({ geometry, hero:digest(await hero.screenshot({animations:"disabled"})),mast:digest(await mast.screenshot({animations:"disabled"})), paint:await comparison.evaluate(()=>({
+            hero:globalThis.getComputedStyle(document.querySelector(".ls-copy-plane")).background,
+            primary:globalThis.getComputedStyle(document.body).getPropertyValue("--brand-primary").trim().toLowerCase(),
+            ambient:[globalThis.getComputedStyle(document.body).backgroundImage,globalThis.getComputedStyle(document.body,"::before").backgroundImage,globalThis.getComputedStyle(document.documentElement).backgroundImage].join(" ")
+          })) });
+          await comparison.close();
+        }
+        assert.deepEqual(snapshots[0].geometry, snapshots[1].geometry, "Approved hero/mast geometry changed at "+width+"px");
+        assert.notEqual(snapshots[0].hero,snapshots[1].hero,"Hero retains old pixels at "+width+"px");
+        assert.notEqual(snapshots[0].mast,snapshots[1].mast,"Mast retains old palette at "+width+"px");
+        assert.notEqual(snapshots[0].paint.hero,snapshots[1].paint.hero,"Hero paint did not change");
+        assert.equal(snapshots[1].paint.primary,"#163c3a");
+        assert.match(snapshots[1].paint.ambient,/gradient/);
+        console.log("Approved hero/mast geometry preserved; unified evergreen theme and ambient paint verified:",width,"px.");
+      }
+    }
     const staticPage = await browser.newPage({ javaScriptEnabled: false });
     await staticPage.goto(origin + entryPath);
     await staticPage
@@ -236,6 +280,31 @@ try {
       "#ilanlar",
     );
     await staticPage.close();
+    const failurePage = await browser.newPage({ viewport:{width:390,height:900}, reducedMotion:"reduce" });
+    let unblock;
+    let notifyRequest;
+    const requestStarted = new Promise(resolve=>{notifyRequest=resolve;});
+    let attempt = 0;
+    await failurePage.route("**/concorde-demo-api/state",async route=>{
+      attempt++;
+      if (attempt === 1) {
+        await new Promise(resolve=>{unblock=resolve;notifyRequest();});
+        return route.fulfill({status:503,body:'{"error":"unavailable"}',contentType:"application/json"});
+      }
+      return route.continue();
+    });
+    await failurePage.goto(origin + entryPath);
+    await failurePage.getByRole("heading",{name:"İlanlar hazırlanıyor…"}).waitFor();
+    assert.equal(await failurePage.locator("[data-quick-shifts]").isVisible(),false);
+    await requestStarted;
+    unblock();
+    await failurePage.getByRole("heading",{name:"Demo yüklenemedi"}).waitFor();
+    await failurePage.getByRole("button",{name:"Yeniden dene"}).click();
+    await failurePage.getByRole("heading",{name:"Açık vardiya ilanları"}).waitFor();
+    assert.equal(attempt,2);
+    assert.equal(await failurePage.locator("[data-quick-shifts]").isVisible(),true);
+    await failurePage.close();
+    console.log("Landing loading, service error and retry passed.");
     for (const width of (process.env.DEMO_WIDTHS ?? "320,1280")
       .split(",")
       .map(Number)) {
@@ -279,6 +348,14 @@ try {
       const card = page
         .getByRole("article")
         .filter({ has: heading("Etkinlik kurulum görevlisi") });
+      const themeCheck = async () => {
+        const theme = await page.evaluate(()=>({
+          primary:globalThis.getComputedStyle(document.body).getPropertyValue("--brand-primary").trim().toLowerCase(),
+          ambient:[globalThis.getComputedStyle(document.body).backgroundImage,globalThis.getComputedStyle(document.body,"::before").backgroundImage,globalThis.getComputedStyle(document.documentElement).backgroundImage].join(" ")
+        }));
+        assert.equal(theme.primary,"#163c3a");
+        assert.match(theme.ambient,/gradient/);
+      };
       const checks = async () =>
         assert.equal(
           await page.evaluate(
@@ -289,6 +366,7 @@ try {
       const start = await page.goto(origin + entryPath);
       assert.equal(start.status(), 200);
       await heading("Açık vardiya ilanları").waitFor();
+      await themeCheck();
       await heading("Banket servis görevlisi").waitFor();
       await page.locator("#landing-title").waitFor();
       assert.equal(await page.locator(".ls-hero .ls-facilities").count(), 1);
@@ -343,6 +421,18 @@ try {
         );
       }
       await checks();
+      const categories = page.locator(".ls-rebuild-category");
+      assert.equal(await categories.count(), 4);
+      for (const img of await categories.locator("img").all()) {
+        await img.evaluate((el)=>el.decode());
+        assert.ok(await img.evaluate((el)=>el.naturalWidth===600));
+      }
+      // Capture after decoding every lazy visual, irrespective of viewport scroll.
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        await Promise.all([...document.querySelectorAll(".ls-rebuild img")].map(image => image.decode()));
+        globalThis.scrollTo(0,0);
+      });
       if (process.env.DEMO_SCREENSHOTS) {
         await mkdir(process.env.DEMO_SCREENSHOTS, { recursive: true });
         await page.screenshot({
@@ -378,6 +468,27 @@ try {
       await btn("Filtreleri temizle").click();
       await heading("Banket servis görevlisi").waitFor();
       await heading("Mutfak destek görevlisi").waitFor();
+      await categories.nth(1).click();
+      await heading("Mutfak destek görevlisi").waitFor();
+      assert.equal(await heading("Banket servis görevlisi").count(),0);
+      assert.equal(await heading("Açık vardiya ilanları").evaluate((el)=>el===document.activeElement),true);
+      await btn("Filtreleri temizle").click();
+      const sorted = page.getByRole("search",{name:"Örnek vardiyada ara"});
+      await sorted.getByLabel("Sırala").selectOption("pay");
+      await sorted.getByRole("button",{name:"Sonuçları getir"}).click();
+      assert.equal(await page.locator(".ls-rebuild-job h3").first().innerText(),"Mutfak destek görevlisi");
+      const details=page.locator(".ls-rebuild-job details").first();
+      await details.locator("summary").click();
+      assert.equal(await details.getAttribute("open"),"");
+      await btn("Filtreleri temizle").click();
+      const emptyShift = page.getByRole("search",{name:"Örnek vardiyada ara"});
+      await emptyShift.getByLabel("Vardiya").selectOption("2");
+      await emptyShift.getByRole("button",{name:"Sonuçları getir"}).click();
+      await page.getByText("Eşleşen örnek ilan yok.",{exact:true}).waitFor();
+      assert.equal(await page.getByRole("search",{name:"Örnek vardiyada ara"}).getByLabel("Vardiya",{exact:true}).inputValue(),"2");
+      await btn("Tüm ilanlara dön").click();
+      await heading("Banket servis görevlisi").waitFor();
+      await checks();
       await btn("Tesis akışı").focus();
       await page.keyboard.press("Enter");
       assert.equal(
@@ -391,6 +502,9 @@ try {
         await link("Tesis paneline git").getAttribute("href"),
         /yonetim/,
       );
+      await page.locator('[data-flow-step="2"]').click();
+      await heading("Mesai hareketlerini kontrol et").waitFor();
+      assert.equal(await page.locator('[data-flow-step="2"]').evaluate(el=>el===document.activeElement),true);
       await btn("Aday akışı").click();
       await page.getByText("Vardiyayı incele", { exact: true }).waitFor();
       assert.match(
@@ -400,10 +514,12 @@ try {
       await checks();
       await link("Tesis paneli").click();
       await heading("Tesis yönetimi girişi").waitFor();
+      await themeCheck();
       assert.equal(await page.locator("#landing-title").isVisible(), false);
       assert.equal(await page.locator("#demo-title").isVisible(), true);
       await btn("İK hesabını kullan").click();
       await heading("Genel bakış").waitFor();
+      await themeCheck();
       await heading("Öncelikli işlemler").waitFor();
       await checks();
       await page.screenshot({
@@ -441,6 +557,7 @@ try {
       await link("İlanlar").click();
       await card.getByRole("link", { name: "İlanı incele" }).click();
       await heading("Aday girişi").waitFor();
+      await themeCheck();
       assert.equal(await card.count(), 0);
       await page
         .locator(".candidate-intent")
@@ -526,6 +643,8 @@ try {
         await link("Tesis paneli").click();
         await btn("Kapı hesabını kullan").click();
         await heading("Vardiya ve yoklama").waitFor();
+        await themeCheck();
+        if (station===1) await page.screenshot({path:"test-results/concorde-gate-"+width+".png",fullPage:true});
         await card
           .getByRole("button", { name: station + ". istasyon QR" })
           .click();

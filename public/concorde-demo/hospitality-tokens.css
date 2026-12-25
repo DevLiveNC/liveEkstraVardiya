@@ -1,0 +1,20 @@
+/* liveStaff · warm hospitality. Shared semantic vocabulary, no remote assets. */
+:root {
+  --brand-primary: #163c3a;
+  --brand-paper: #f6f4ef;
+  --hospital-ivory: var(--brand-paper);
+  --hospital-white: #fffdf9;
+  --hospital-ink: var(--brand-primary);
+  --hospital-primary: var(--brand-primary);
+  --hospital-primary-deep: #102c2b;
+  --hospital-muted: #496860;
+  --hospital-sage: #dce7de;
+  --hospital-sage-light: #edf2eb;
+  --hospital-sand: #e6dccc;
+  --hospital-sand-light: #f0e9dd;
+  --hospital-copper: #9f6a43;
+  --hospital-line: #d2dbd1;
+  --hospital-focus: #236657;
+  --hospital-panel-shadow: 0 1px 3px #183c3b09, 0 14px 34px #183c3b0a;
+  --hospital-ambient: radial-gradient(ellipse 52rem 36rem at 5% 11%, #e1e9dd 0%, transparent 85%), radial-gradient(ellipse 47rem 40rem at 95% 35%, #f0e2d0b8 0%, transparent 90%), linear-gradient(154deg,#fcfaf5 0%,#f6f4ef 45%,#ecf1e8 100%);
+}

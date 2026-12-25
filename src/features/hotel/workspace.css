@@ -5,9 +5,9 @@
   min-width: 0;
 }
 .hotel-shell {
-  --hotel-rule: #d7e0ea;
-  --hotel-muted: #4c5d74;
-  --hotel-surface: #fffdf9;
+  --hotel-rule: var(--brand-line);
+  --hotel-muted: var(--brand-muted);
+  --hotel-surface: var(--brand-paper);
 }
 .hotel-shell .desktop-nav {
   padding-inline: 12px;
@@ -35,7 +35,7 @@
 }
 .hotel-scope {
   padding: clamp(16px, 2.4vw, 25px);
-  background: var(--hotel-surface, #fffdf9);
+  background: var(--hotel-surface, var(--brand-paper));
   border: 1px solid var(--line);
   border-radius: 14px;
   min-width: 0;
@@ -60,8 +60,8 @@
   height: 46px;
   width: 46px;
   border-radius: 10px;
-  color: #17325c;
-  background: #e9eff7;
+  color: var(--brand-primary);
+  background: #e5ede6;
 }
 .hotel-scope-title h2,
 .hotel-block-heading h2 {
@@ -74,7 +74,7 @@
   overflow-wrap: anywhere;
 }
 .hotel-eyebrow {
-  color: #3e5878;
+  color: var(--brand-muted);
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.065em;
@@ -86,14 +86,14 @@
   padding: 4px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: #f4f6f9;
+  background: #f1f3ee;
 }
 .hotel-presets button {
   min-height: 38px;
   min-width: 62px;
 }
 .hotel-presets button[aria-pressed="true"] {
-  background: #17325c;
+  background: var(--brand-primary);
   color: white;
 }
 .hotel-workspace-filters {
@@ -124,13 +124,13 @@
   min-width: 0;
 }
 .hotel-coverage {
-  background: #edf2f8;
+  background: #e9eee8;
   min-height: 255px;
   display: grid;
   gap: 1.4rem;
 }
 .hotel-range {
-  color: #4c5d74;
+  color: var(--brand-muted);
   font-size: 12px;
   overflow-wrap: anywhere;
   font-weight: 650;
@@ -150,23 +150,23 @@
   line-height: 1;
   letter-spacing: -0.07em;
   font-weight: 800;
-  color: #14233c;
+  color: var(--brand-ink);
 }
 .hotel-coverage-value span {
   font-size: 12px;
-  color: #4c5d74;
+  color: var(--brand-muted);
 }
 .hotel-coverage-track progress,
 .hotel-department-meter progress {
   display: block;
   width: 100%;
   height: 0.65rem;
-  accent-color: #17325c;
-  background: #d5e0ed;
+  accent-color: var(--brand-primary);
+  background: #cadbd0;
 }
 .hotel-coverage-track progress::-webkit-progress-value,
 .hotel-department-meter progress::-webkit-progress-value {
-  background: #17325c;
+  background: var(--brand-primary);
 }
 .hotel-coverage-labels {
   display: flex;
@@ -175,11 +175,11 @@
   flex-wrap: wrap;
   gap: 0.35rem;
   margin-top: 0.65rem;
-  color: #4c5d74;
+  color: var(--brand-muted);
   font-size: 12px;
 }
 .hotel-coverage-labels b {
-  color: #17325c;
+  color: var(--brand-primary);
 }
 .hotel-coverage-footer {
   display: flex;
@@ -187,22 +187,22 @@
   justify-content: space-between;
   gap: 0.55rem;
   flex-wrap: wrap;
-  border-top: 1px solid #d3deeb;
+  border-top: 1px solid #d0dbd1;
   padding-top: 0.75rem;
 }
 .hotel-coverage-footer p {
   flex: 1 1 11rem;
-  color: #4c5d74;
+  color: var(--brand-muted);
   font-size: 12px;
 }
 .hotel-priority {
-  background: #fffdf9;
+  background: var(--brand-paper);
 }
 .hotel-count-pill {
-  background: #e9eef5;
+  background: #e4ece4;
   border-radius: 20px;
   padding: 5px 10px;
-  color: #203d62;
+  color: var(--brand-primary);
   font-weight: 750;
   font-size: 12px;
 }
@@ -229,16 +229,16 @@
   gap: 0.65rem;
 }
 .hotel-priority li button:hover {
-  color: #17325c;
-  background: #edf2f8;
+  color: var(--brand-primary);
+  background: #e9eee8;
 }
 .hotel-task-count {
   display: grid;
   place-items: center;
   font-size: 14px;
   border-radius: 7px;
-  background: #e9eef5;
-  color: #203d62;
+  background: #e4ece4;
+  color: var(--brand-primary);
   min-height: 30px;
 }
 .hotel-task-count.attention {
@@ -271,14 +271,14 @@
   justify-content: stretch;
   gap: 0.55rem;
   min-height: 115px;
-  background: #fffdf9;
+  background: var(--brand-paper);
   border: 1px solid var(--line);
   border-radius: 12px;
   color: var(--ink);
   font-weight: 600;
 }
 button.hotel-number:hover {
-  background: #edf2f8;
+  background: #e9eee8;
   color: var(--ink);
   translate: none;
 }
@@ -292,7 +292,7 @@ button.hotel-number:hover {
   display: flex;
   align-items: flex-start;
   gap: 0.5rem;
-  color: #4c5d74;
+  color: var(--brand-muted);
   font-size: 12px;
 }
 .hotel-number-arrow {
@@ -301,7 +301,7 @@ button.hotel-number:hover {
   top: 1rem;
   width: 14px !important;
   height: 14px !important;
-  color: #4c5d74;
+  color: var(--brand-muted);
 }
 .hotel-department-list {
   padding: 0.3rem 0 0.8rem;
@@ -350,7 +350,7 @@ button.hotel-number:hover {
   text-align: center;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: #fffdf9;
+  background: var(--brand-paper);
   color: var(--sub);
 }
 .hotel-loading > span {
@@ -358,8 +358,8 @@ button.hotel-number:hover {
   margin: 0 auto 0.8rem;
   height: 24px;
   width: 24px;
-  border: 2px solid #d7e0ea;
-  border-top-color: #17325c;
+  border: 2px solid var(--brand-line);
+  border-top-color: var(--brand-primary);
   border-radius: 50%;
   animation: hotel-spin 0.8s linear infinite;
 }
@@ -371,7 +371,7 @@ button.hotel-number:hover {
 @media (prefers-reduced-motion: reduce) {
   .hotel-loading > span {
     animation: none;
-    border-color: #17325c;
+    border-color: var(--brand-primary);
   }
 }
 @media (max-width: 1180px) {
@@ -417,7 +417,7 @@ button.hotel-number:hover {
 }
 .hotel-finance-brief {
   padding: clamp(16px, 2.4vw, 25px);
-  background: #edf2f8;
+  background: #e9eee8;
   border: 1px solid var(--line);
   border-radius: 14px;
   display: grid;
@@ -440,8 +440,8 @@ button.hotel-number:hover {
   justify-content: stretch;
   align-content: start;
   text-align: left;
-  color: #14233c;
-  background: #fffdf9;
+  color: var(--brand-ink);
+  background: var(--brand-paper);
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 0.85rem;
@@ -450,7 +450,7 @@ button.hotel-number:hover {
 }
 .hotel-finance-grid > button:hover {
   translate: none;
-  background: #e4ecf7;
+  background: #e1e9e0;
 }
 .hotel-finance-grid strong {
   font-size: clamp(20px, 2vw, 28px);
@@ -470,7 +470,7 @@ button.hotel-number:hover {
   margin: 0.9rem 0;
   padding: 1rem;
   border: 1px solid var(--line);
-  background: #edf2f8;
+  background: #e9eee8;
   border-radius: 12px;
 }
 .hotel-bulk-invite h3 {

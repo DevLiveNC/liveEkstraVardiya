@@ -20,12 +20,20 @@ export function landingProcess({ flow, paths, activeStep = 0 }) {
   const [, title, detail, facts] = steps[i];
   const anchor = role === "candidate" && i === 0;
   const action = anchor ? "Açık ilanlara dön" : role === "candidate" ? "Aday alanını aç" : "Tesis paneline git";
-  return `<section class="ls-section ls-process ls-workflow" id="isleyis" aria-labelledby="flow-heading">
-    <div class="ls-workflow-head"><div><p class="ls-workflow-label">İşleyiş</p><h2 id="flow-heading">İlandan vardiyaya</h2><p>Vardiyanın nasıl açıldığını, başvurunun nasıl ilerlediğini ve mesainin nasıl kaydedildiğini iki taraftan incele.</p></div>
-      <div class="ls-workflow-roles" role="group" aria-label="İşleyiş görünümü"><button type="button" data-flow="candidate" aria-pressed="${role === "candidate"}">Aday akışı</button><button type="button" data-flow="manager" aria-pressed="${role === "manager"}">Tesis akışı</button></div>
-    </div>
-    <div class="ls-workflow-body"><ol class="ls-workflow-nav" aria-label="${audience} adımları">${steps.map(([name], n) => `<li><button type="button" data-flow-step="${n}" aria-pressed="${n === i}" aria-controls="workflow-detail"><span class="ls-workflow-index" aria-hidden="true">${number(n)}</span><strong>${name}</strong>${arrow}</button></li>`).join("")}</ol>
-      <article class="ls-workflow-detail" id="workflow-detail" aria-labelledby="workflow-step-title"><div class="ls-workflow-progress" aria-hidden="true">${steps.map((_, n) => `<span class="${n <= i ? "is-filled" : ""}"></span>`).join("")}</div><p class="ls-workflow-label">${audience} <span>·</span> Adım ${number(i)} / 03</p><h3 id="workflow-step-title">${title}</h3><p class="ls-workflow-description">${detail}</p><dl class="ls-workflow-facts">${facts.map(([name, value]) => `<div><dt>${name}</dt><dd>${value}</dd></div>`).join("")}</dl><a class="ls-workflow-link" href="${anchor ? "#ilanlar" : paths[role]}"${anchor ? "" : ` data-route="${role}"`}>${action} ${arrow}</a></article>
+  return `<section class="ls-rebuild-section ls-rebuild-process" id="isleyis" aria-labelledby="flow-heading">
+    <div class="ls-rebuild-section-head"><div><p class="ls-rebuild-kicker"><span>03</span> İşleyiş</p><h2 id="flow-heading">İlandan vardiyaya</h2></div><p>Bir vardiyanın tüm yolculuğunu iki farklı çalışma alanından incele. Adımlara tıklayarak ayrıntıları gör.</p></div>
+    <div class="ls-rebuild-process-shell">
+      <div class="ls-rebuild-process-top"><div><span class="ls-rebuild-process-eyebrow">ÖRNEK AKIŞ · 3 ADIM</span><strong>${audience}</strong></div><div class="ls-rebuild-process-tabs" role="group" aria-label="İşleyiş görünümü"><button type="button" data-flow="candidate" aria-pressed="${role === "candidate"}">Aday akışı</button><button type="button" data-flow="manager" aria-pressed="${role === "manager"}">Tesis akışı</button></div></div>
+      <div class="ls-rebuild-process-body">
+        <ol class="ls-rebuild-process-steps" aria-label="${audience} adımları">${steps.map(([name,description], n) => `<li><button type="button" data-flow-step="${n}" aria-pressed="${n === i}" aria-controls="workflow-detail"><span class="ls-rebuild-process-step-num">${number(n)}</span><span><strong>${name}</strong><small>${description}</small></span>${arrow}</button></li>`).join("")}</ol>
+        <article class="ls-rebuild-process-detail" id="workflow-detail" aria-labelledby="workflow-step-title">
+          <div class="ls-rebuild-process-progress" aria-hidden="true">${steps.map((_, n) => `<span class="${n <= i ? "is-filled" : ""}"></span>`).join("")}</div>
+          <p class="ls-rebuild-process-eyebrow">${audience} <span>·</span> Adım ${number(i)} / 03</p>
+          <h3 id="workflow-step-title">${title}</h3><p class="ls-rebuild-process-description">${detail}</p>
+          <dl class="ls-rebuild-process-facts">${facts.map(([name,value])=>`<div><dt>${name}</dt><dd>${value}</dd></div>`).join("")}</dl>
+          <a class="ls-rebuild-button ls-rebuild-primary" href="${anchor ? "#ilanlar" : paths[role]}"${anchor ? "" : ` data-route="${role}"`}>${action} ${arrow}</a>
+        </article>
+      </div>
     </div>
   </section>`;
 }

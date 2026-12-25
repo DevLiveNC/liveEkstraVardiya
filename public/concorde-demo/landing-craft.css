@@ -16,13 +16,13 @@
 }
 
 .landing-shell {
-  --ls-ink: #14233c;
-  --ls-muted: #4c5d74;
-  --ls-dark: #17325c;
-  --ls-blue: #2a4d7c;
-  --ls-line: #d7e0ea;
-  --ls-paper: #f6f3ee;
-  --ls-blue-soft: #e7eef6;
+  --ls-ink: var(--hospital-ink);
+  --ls-muted: var(--hospital-muted);
+  --ls-dark: var(--hospital-primary);
+  --ls-blue: #357158;
+  --ls-line: var(--hospital-line);
+  --ls-paper: var(--hospital-ivory);
+  --ls-blue-soft: var(--hospital-sage);
   background: var(--ls-paper);
   color: var(--ls-ink);
   font-family: "Manrope", "Segoe UI", sans-serif;
@@ -42,10 +42,10 @@
   letter-spacing: -0.045em;
 }
 .landing-shell .brand svg {
-  color: #17325c;
+  color: var(--hospital-primary);
 }
 .landing-shell .brand span {
-  color: #2c4d78;
+  color: #376d56;
 }
 .ls-nav-jump a,
 .landing-shell .ls-account a {
@@ -55,17 +55,17 @@
 }
 .landing-shell .ls-account .ls-panel-link {
   border-radius: 0.4rem;
-  background: #17325c;
-  color: #f7f4ee;
+  background: var(--hospital-primary);
+  color: var(--hospital-ivory);
   padding: 0.62rem 0.85rem;
 }
 .landing-shell .ls-account .ls-panel-link:hover {
-  background: #102544;
+  background: var(--hospital-primary-deep);
   text-decoration: none;
 }
 .landing-shell .ls-hero::before {
   background:
-    linear-gradient(to bottom, transparent 65%, #f6f3ee 100%),
+    linear-gradient(to bottom, transparent 65%, var(--hospital-ivory) 100%),
     url("/concorde-demo/lobby-light.webp") 50% 46% / cover no-repeat;
 }
 .ls-hero h1 {
@@ -74,27 +74,27 @@
 }
 .ls-hero-lede,
 .ls-caption {
-  color: #3d4f68;
+  color: #436255;
 }
 .ls-action {
   border-radius: 0.4rem;
   font-weight: 700;
 }
 .ls-action-primary {
-  background: #17325c;
-  color: #f7f4ee;
+  background: var(--hospital-primary);
+  color: var(--hospital-ivory);
 }
 .ls-action-secondary {
-  background: #f7f4ee;
-  color: #17325c;
-  border: 1px solid #c9d5e4;
+  background: var(--hospital-ivory);
+  color: var(--hospital-primary);
+  border: 1px solid #cde0ce;
 }
 .ls-facilities h2 {
   font-size: 1.05rem;
   letter-spacing: -0.03em;
 }
 .ls-facilities p {
-  color: #4c5d74;
+  color: var(--hospital-muted);
   font-size: 0.86rem;
   line-height: 1.45;
 }
@@ -108,7 +108,7 @@
 }
 .ls-editorial-head .ls-editorial-label,
 .ls-workflow-label {
-  color: #3d5674;
+  color: #456c5c;
   letter-spacing: 0.12em;
 }
 .ls-departments .ls-editorial-grid {
@@ -135,7 +135,7 @@
 .ls-editorial-tile .ls-tile-index {
   grid-area: 1 / 1;
   align-self: center;
-  color: #5a6d84;
+  color: #607e71;
 }
 .ls-editorial-tile .ls-editorial-copy {
   grid-area: 1 / 2;
@@ -163,19 +163,19 @@
 .ls-workboard-form select,
 .ls-workboard .ls-workboard-form input {
   border-radius: 0.35rem;
-  border-color: #c5d2e0;
-  background: #fffdf9;
+  border-color: #c9dcca;
+  background: var(--hospital-white);
 }
 .ls-filter {
   border-radius: 0.35rem;
   background: transparent;
-  border: 1px solid #d3deea;
-  color: #1c3558;
+  border: 1px solid #d6e7d7;
+  color: #24503d;
 }
 .ls-filter[aria-pressed="true"] {
-  background: #17325c;
-  border-color: #17325c;
-  color: #f7f4ee;
+  background: var(--hospital-primary);
+  border-color: var(--hospital-primary);
+  color: var(--hospital-ivory);
 }
 .ls-workboard .ls-job-list {
   border-block-color: var(--ls-line);
@@ -189,7 +189,7 @@
 }
 .ls-workflow-body {
   border-radius: 0.55rem;
-  background: #fffdf9;
+  background: var(--hospital-white);
   border-color: var(--ls-line);
 }
 .ls-workflow-nav {
@@ -197,12 +197,12 @@
   border-radius: 0.55rem 0 0 0.55rem;
 }
 .ls-workflow-detail {
-  background: #fffdf9;
+  background: var(--hospital-white);
   border-radius: 0 0.55rem 0.55rem 0;
 }
 .ls-workflow .ls-workflow-roles {
   border-radius: 0.4rem;
-  background: #fffdf9;
+  background: var(--hospital-white);
 }
 .ls-workflow .ls-workflow-roles button {
   border-radius: 0.28rem;
@@ -273,7 +273,7 @@
 }
 @media (max-width: 930px) {
   .landing-shell .ls-facilities {
-    background: #e7eef6;
+    background: var(--hospital-sage);
   }
   .landing-shell .mast {
     grid-template-columns: auto 1fr;
@@ -298,17 +298,17 @@
   gap: .75rem .65rem;
   padding: clamp(1rem, 2.4vw, 1.9rem);
   min-height: 15rem;
-  border: 1px solid #d7dfe5;
+  border: 1px solid #d9e3d9;
   border-radius: .65rem;
-  background: #fffdf9;
+  background: var(--hospital-white);
   align-items: stretch;
 }
-.ls-departments .ls-editorial-grid .ls-editorial-tile:nth-child(2n) { background: #eef3f6; }
+.ls-departments .ls-editorial-grid .ls-editorial-tile:nth-child(2n) { background: #eff5ef; }
 .ls-departments .ls-editorial-grid .ls-editorial-tile:hover,
-.ls-departments .ls-editorial-grid .ls-editorial-tile:focus-visible { background: #e7eef6; border-color: #9fafbc; }
+.ls-departments .ls-editorial-grid .ls-editorial-tile:focus-visible { background: var(--hospital-sage); border-color: #a3b8a4; }
 .ls-editorial-tile .ls-tile-index { grid-area: 1 / 1; align-self: start; }
 .ls-editorial-tile .ls-editorial-copy { grid-area: 2 / 1; align-content: end; gap: .5rem; min-width: 0; }
-.ls-editorial-tile .ls-tile-availability { font-size: .73rem; font-weight: 720; color: #355575; line-height: 1.5; }
+.ls-editorial-tile .ls-tile-availability { font-size: .73rem; font-weight: 720; color: #3e6c59; line-height: 1.5; }
 .ls-editorial-tile .ls-editorial-copy strong { font-size: clamp(1.25rem, 2vw, 1.78rem); line-height: 1.16; }
 .ls-editorial-tile .ls-role-visual {
   display: block;
@@ -333,7 +333,7 @@
 .ls-board-overview dt { color: var(--ls-muted); font-weight: 620; font-size: .75rem; line-height: 1.35; }
 .ls-board-overview dd { margin: 0; font-size: clamp(1.3rem, 3vw, 2rem); font-weight: 740; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
 .ls-workboard-tools {
-  background: #fffdf9;
+  background: var(--hospital-white);
   border: 1px solid var(--ls-line);
   border-radius: .65rem;
   padding: clamp(.85rem,2vw,1.4rem);
@@ -341,7 +341,7 @@
 .ls-workboard .ls-job-list {
   border: 1px solid var(--ls-line);
   border-radius: .65rem;
-  background: #fffdf9;
+  background: var(--hospital-white);
 }
 .ls-workboard .ls-job { padding: clamp(.9rem, 2vw, 1.4rem); }
 .ls-workboard .ls-job:first-child { border-radius: .65rem .65rem 0 0; }
@@ -349,8 +349,8 @@
 .ls-workboard .ls-job:first-child:last-child { border-radius: .65rem; }
 .ls-workboard .ls-job-details { border-top: 1px solid var(--ls-line); }
 .ls-workflow-progress { display: grid; grid-template-columns: repeat(3,1fr); gap: .32rem; margin-bottom: 1.1rem; max-width: 9rem; }
-.ls-workflow-progress span { height: 3px; border-radius: 2px; background: #d7e0ea; }
-.ls-workflow-progress .is-filled { background: #295582; }
+.ls-workflow-progress span { height: 3px; border-radius: 2px; background: var(--hospital-line); }
+.ls-workflow-progress .is-filled { background: #35765b; }
 @media (max-width: 820px) {
   .ls-departments .ls-editorial-grid { grid-template-columns: minmax(0, 1fr); }
   .ls-departments .ls-editorial-grid .ls-editorial-tile,

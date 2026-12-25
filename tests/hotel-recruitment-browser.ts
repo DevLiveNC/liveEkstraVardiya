@@ -81,6 +81,8 @@ try {
     .click();
   await hr.getByRole("heading", { name: "Vardiya takvimi" }).waitFor();
   assert.ok(await hr.getByLabel("Tarih", { exact: true }).inputValue());
+  await hr.locator(".filters").getByRole("button", { name: "Filtreleri temizle", exact: true }).click();
+  assert.equal(await hr.getByLabel("Tarih", { exact: true }).inputValue(), "");
   await hr
     .getByRole("button", { name: "Genel bakış", exact: true })
     .first()

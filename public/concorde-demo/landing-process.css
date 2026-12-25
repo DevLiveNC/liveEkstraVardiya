@@ -1,4 +1,4 @@
-.ls-workflow{--wf-line:#d4dde6;--wf-ink:#172b44;--wf-muted:#4c627c;--wf-focus:#34639e;color:var(--wf-ink)}
+.ls-workflow{--wf-line:#d7e3d7;--wf-ink:#1d3e30;--wf-muted:#537567;--wf-focus:#438f6f;color:var(--wf-ink)}
 .ls-workflow-head{display:flex;align-items:end;justify-content:space-between;gap:1.55rem;margin:0 0 1.65rem}
 .ls-workflow-head h2{margin:.35rem 0 .45rem;font-size:clamp(2rem,4vw,3.8rem);line-height:1.06;letter-spacing:-.05em}
 .ls-workflow-head p:not(.ls-workflow-label){max-width:63ch;margin:0;color:var(--wf-muted);font-size:.96rem;line-height:1.5}
@@ -7,27 +7,27 @@
 .ls-workflow-roles{display:flex;flex:0 0 auto;gap:.2rem;border:1px solid var(--wf-line);padding:.2rem;border-radius:.65rem;background:#fff}
 .ls-workflow :is(.ls-workflow-roles button,.ls-workflow-nav button){cursor:pointer;color:inherit;font:inherit}
 .ls-workflow .ls-workflow-roles button{min-height:44px;padding:.45rem .85rem;border:0;border-radius:.45rem;background:none;font-size:.81rem;font-weight:700;white-space:nowrap}
-.ls-workflow .ls-workflow-roles button[aria-pressed=true]{color:#fff;background:#182e49}
-.ls-workflow .ls-workflow-roles button[aria-pressed=false]:hover{background:#edf3f8}
-.ls-workflow-body{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.8fr);align-items:stretch;border:1px solid var(--wf-line);border-radius:1.05rem;background:#fcfdff}
-.ls-workflow-nav{display:grid;align-content:start;margin:0;padding:clamp(.65rem,1.4vw,1.05rem);border-inline-end:1px solid var(--wf-line);list-style:none;background:#f1f5f8;border-radius:1.05rem 0 0 1.05rem}
+.ls-workflow .ls-workflow-roles button[aria-pressed=true]{color:#fff;background:#1f4233}
+.ls-workflow .ls-workflow-roles button[aria-pressed=false]:hover{background:#eff6ef}
+.ls-workflow-body{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.8fr);align-items:stretch;border:1px solid var(--wf-line);border-radius:1.05rem;background:#fdfefd}
+.ls-workflow-nav{display:grid;align-content:start;margin:0;padding:clamp(.65rem,1.4vw,1.05rem);border-inline-end:1px solid var(--wf-line);list-style:none;background:#f2f7f2;border-radius:1.05rem 0 0 1.05rem}
 .ls-workflow-nav li+li{margin-block-start:.28rem}
 .ls-workflow-nav button{width:100%;min-height:60px;display:grid;grid-template-columns:2.08rem minmax(0,1fr) auto;gap:.5rem;align-items:center;text-align:start;padding:.55rem .65rem;border:1px solid transparent;border-radius:.6rem;background:none;line-height:1.28}
-.ls-workflow-nav button:hover{background:#e8eff5}
-.ls-workflow-nav button[aria-pressed=true]{border-color:#c5d3e2;background:#fff;box-shadow:inset 3px 0 #365c86}
+.ls-workflow-nav button:hover{background:#eaf3ea}
+.ls-workflow-nav button[aria-pressed=true]{border-color:#c9deca;background:#fff;box-shadow:inset 3px 0 #417b63}
 .ls-workflow-nav strong{font-size:.87rem;font-weight:720;overflow-wrap:anywhere}
-.ls-workflow-index{color:#55718f;font-size:.75rem;font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:.08em}
-.ls-workflow-nav svg{color:#5d728a;opacity:.72}
-.ls-workflow-nav button[aria-pressed=true] svg{opacity:1;color:#2d5a89}
-.ls-workflow-detail{min-width:0;padding:clamp(1.05rem,3vw,2.4rem);background:#fcfdff;border-radius:0 1.05rem 1.05rem 0}
+.ls-workflow-index{color:#5d8775;font-size:.75rem;font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:.08em}
+.ls-workflow-nav svg{color:#638476;opacity:.72}
+.ls-workflow-nav button[aria-pressed=true] svg{opacity:1;color:#3a7c60}
+.ls-workflow-detail{min-width:0;padding:clamp(1.05rem,3vw,2.4rem);background:#fdfefd;border-radius:0 1.05rem 1.05rem 0}
 .ls-workflow-detail h3{margin:.45rem 0 .55rem;font-size:clamp(1.42rem,2.55vw,2.25rem);line-height:1.11;letter-spacing:-.035em;text-wrap:pretty}
 .ls-workflow-description{max-width:59ch;margin:0;color:var(--wf-muted);font-size:.94rem;line-height:1.56}
 .ls-workflow-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin:1.2rem 0 .55rem;padding:1rem 0 .25rem;border-top:1px solid var(--wf-line)}
 .ls-workflow-facts :is(dt,dd){margin:0;line-height:1.36;overflow-wrap:anywhere}
 .ls-workflow-facts dt{color:var(--wf-muted);font-size:.72rem}
 .ls-workflow-facts dd{margin-top:.21rem;font-size:.82rem;font-weight:700}
-.ls-workflow-link{display:inline-flex;min-height:44px;align-items:center;gap:.52rem;color:#204e7c;font-size:.85rem;font-weight:750;text-decoration:underline;text-underline-offset:.2em}
-.ls-workflow-link:hover{color:#162e4a;text-decoration-thickness:2px}
+.ls-workflow-link{display:inline-flex;min-height:44px;align-items:center;gap:.52rem;color:#2d6f53;font-size:.85rem;font-weight:750;text-decoration:underline;text-underline-offset:.2em}
+.ls-workflow-link:hover{color:#1d4333;text-decoration-thickness:2px}
 .ls-workflow :is([data-flow],[data-flow-step],.ls-workflow-link):focus-visible{outline:2px solid var(--wf-focus);outline-offset:3px}
-@media(max-width:760px){.ls-workflow-head{align-items:start;flex-direction:column;gap:1rem;margin-bottom:1.1rem}.ls-workflow-body{grid-template-columns:minmax(0,1fr)}.ls-workflow-nav{grid-template-columns:repeat(3,minmax(0,1fr));border-inline-end:0;border-bottom:1px solid var(--wf-line);border-radius:1.05rem 1.05rem 0 0}.ls-workflow-nav li+li{margin-block-start:0}.ls-workflow-nav button{min-height:72px;grid-template-columns:minmax(0,1fr);align-content:start;gap:.25rem;padding:.45rem .55rem}.ls-workflow-nav button[aria-pressed=true]{box-shadow:inset 0 -3px #365c86}.ls-workflow-nav svg{display:none}.ls-workflow-nav strong{font-size:.78rem}.ls-workflow-detail{border-radius:0 0 1.05rem 1.05rem}}
+@media(max-width:760px){.ls-workflow-head{align-items:start;flex-direction:column;gap:1rem;margin-bottom:1.1rem}.ls-workflow-body{grid-template-columns:minmax(0,1fr)}.ls-workflow-nav{grid-template-columns:repeat(3,minmax(0,1fr));border-inline-end:0;border-bottom:1px solid var(--wf-line);border-radius:1.05rem 1.05rem 0 0}.ls-workflow-nav li+li{margin-block-start:0}.ls-workflow-nav button{min-height:72px;grid-template-columns:minmax(0,1fr);align-content:start;gap:.25rem;padding:.45rem .55rem}.ls-workflow-nav button[aria-pressed=true]{box-shadow:inset 0 -3px #417b63}.ls-workflow-nav svg{display:none}.ls-workflow-nav strong{font-size:.78rem}.ls-workflow-detail{border-radius:0 0 1.05rem 1.05rem}}
 @media(max-width:410px){.ls-workflow-facts{grid-template-columns:minmax(0,1fr);gap:.52rem}.ls-workflow-facts div{display:grid;grid-template-columns:minmax(0,4.7rem) minmax(0,1fr);gap:.45rem;align-items:baseline}.ls-workflow-facts dd{margin:0}}

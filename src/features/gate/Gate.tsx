@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Building2, Clock3, ShieldCheck, RefreshCw, LogOut } from "lucide-react";
 import { api, Logo, type Obj } from "../../controls";
 import { Line } from "../../ui/Panel";
 
@@ -65,23 +66,27 @@ export function Gate({
     : 0;
   return (
     <main className="gate">
-      <header>
+      <header className="gate-top">
         <Logo />
+        <span className="gate-mode"><ShieldCheck aria-hidden="true" /> Korumalı pilot</span>
         <button className="quiet" onClick={logout}>
-          Oturumu kapat
+          <LogOut aria-hidden="true" /> Oturumu kapat
         </button>
       </header>
-      <h1>{c.site.name}</h1>
-      <p>
-        {c.site.gate} ·{" "}
-        {error ? "Çevrimdışı" : remaining ? "Bağlı" : "Kod bekleniyor"}
-      </p>
+      <section className="gate-identity">
+        <p className="gate-kicker"><Building2 aria-hidden="true" /> Kapı çalışma alanı</p>
+        <h1>{c.site.name}</h1>
+        <p className="gate-location">{c.site.gate}</p>
+        <p className={"gate-connection " + (error ? "offline" : "")}><span aria-hidden="true" />
+          {error ? "Çevrimdışı" : remaining ? "Bağlı" : "Kod bekleniyor"}
+        </p>
+      </section>
       {error && <p role="alert">{error}</p>}
       {qr && remaining > 0 ? (
         <>
           <img alt="Giriş ve çıkış QR kodu" src={qr.image} />
-          <p>Telefonunuzdan QR okut’u açın.</p>
-          <small aria-label="QR kalan süre">
+          <p className="gate-instruction">Telefonunuzdan QR okut’u açın.</p>
+          <small className="gate-timer" aria-label="QR kalan süre"><Clock3 aria-hidden="true" />
             Bu kod {remaining} sn geçerli.
           </small>
           <progress
@@ -93,8 +98,8 @@ export function Gate({
       ) : !error ? (
         <p role="status">Yeni QR kodu bekleniyor…</p>
       ) : null}
-      <button className="quiet" onClick={() => setReload((n) => n + 1)}>
-        QR kodunu yenile
+      <button className="quiet gate-reload" onClick={() => setReload((n) => n + 1)}>
+        <RefreshCw aria-hidden="true" /> QR kodunu yenile
       </button>
       <details>
         <summary>Test kodu / istisna</summary>

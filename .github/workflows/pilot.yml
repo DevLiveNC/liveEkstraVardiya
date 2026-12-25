@@ -24,6 +24,8 @@ jobs:
           --health-retries 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -41,4 +43,28 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
       - run: npm run test:recruitment
-      - run: DEMO_WIDTHS=320,390,1280 node tests/concorde-demo-browser.mjs
+      - run: DEMO_WIDTHS=320,390,768,1280,1440 DEMO_COMPARE_HERO=91a0ebf9f86788964ecee2d1a260f26cff725de4 DEMO_SCREENSHOTS=test-results/landing node tests/concorde-demo-browser.mjs
+      - run: node --test tests/concorde-landing-view.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: synthetic-role-screenshots
+          path: |
+            test-results/*-role-*.png
+            test-results/recruitment-dashboard-*.png
+            test-results/recruitment-list-*.png
+            test-results/recruitment-form-mobile.png
+            test-results/candidate-landing-*.png
+            test-results/candidate-catalog-*.png
+            test-results/manager-overview-*.png
+            test-results/candidate-login-*.png
+            test-results/concorde-gate-*.png
+          if-no-files-found: ignore
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-landing-screenshots
+          path: test-results/landing/
+          if-no-files-found: ignore
+          retention-days: 7

@@ -46,6 +46,7 @@ export function PlatformOverview({
     <>
       <Panel
         title="Platform yönetimi"
+        description="Yetkili şirket, tesis ve teslim durumunu özetleyen platform çalışma alanı."
         extra={
           openCompany && (
             <button onClick={openCompany}>Şirket ve tesis oluştur</button>
@@ -83,7 +84,7 @@ export function PlatformOverview({
       </Panel>
       {data && (
         <>
-          <Panel title="Tesisler ve pilot paketler">
+          <Panel title="Tesisler ve pilot paketler" description="Sayfalanan tesis kayıtları ve etkin pilot paketleri.">
             {!data.sites.length && <Empty />}
             {data.sites.map((r: Obj) => (
               <Line
@@ -131,7 +132,7 @@ export function PlatformOverview({
               Ücret alınmaz.
             </p>
           </Panel>
-          <Panel title="Pilot başvuruları">
+          <Panel title="Pilot başvuruları" description="Gelen sentetik başvuruların inceleme durumu.">
             {!data.requests.length && <Empty />}
             {data.requests.map((r: Obj) => (
               <Line
@@ -156,6 +157,7 @@ export function PlatformOverview({
           </Panel>
           <Panel
             title="Sistem duyuruları"
+            description="Mevcut duyuruların hedefi ve sona erme zamanı."
             extra={
               <button onClick={() => bulletin(data.sites)}>
                 Yeni sistem duyurusu
@@ -167,7 +169,7 @@ export function PlatformOverview({
               <Line key={r.id} name={r.body} info={"Bitiş: " + at(r.expires)} />
             ))}
           </Panel>
-          <Panel title="Sağlık ve entegrasyonlar">
+          <Panel title="Sağlık ve entegrasyonlar" description="İzinli sistem sağlığı ve yerel test entegrasyon durumu.">
             <Line
               name="İzole PostgreSQL"
               info={

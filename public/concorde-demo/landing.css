@@ -1,12 +1,12 @@
 .landing-shell {
-  --ls-ink: #111f3d;
-  --ls-muted: #4a5870;
-  --ls-dark: #142547;
-  --ls-blue: #2f528f;
-  --ls-line: #dce5f0;
+  --ls-ink: #17372a;
+  --ls-muted: #4f6b5f;
+  --ls-dark: #1b4030;
+  --ls-blue: #3c8265;
+  --ls-line: #dfede0;
   --ls-pad: clamp(1rem, 3.8vw, 3.35rem);
   --ls-radius: clamp(1rem, 2.1vw, 2rem);
-  background: #fbfcff;
+  background: #fcfefd;
   color: var(--ls-ink);
   font-family:
     system-ui,
@@ -23,7 +23,7 @@
   display: none !important;
 }
 .landing-shell :focus-visible {
-  outline: 3px solid #4168af;
+  outline: 3px solid #50a07e;
   outline-offset: 4px;
 }
 .landing-shell main,
@@ -55,10 +55,10 @@
 .landing-shell .brand svg {
   margin-right: 0.45rem;
   flex-shrink: 0;
-  color: #203762;
+  color: #295945;
 }
 .landing-shell .brand span {
-  color: #365889;
+  color: #427d64;
 }
 .ls-nav-jump,
 .landing-shell .ls-account {
@@ -83,12 +83,12 @@
 .landing-shell .ls-account .ls-panel-link {
   white-space: nowrap;
   border-radius: 0.65rem;
-  background: #e9eff8;
-  color: #203c68;
+  background: #edf4ed;
+  color: #2a5e48;
   padding: 0.68rem 0.9rem;
 }
 .landing-shell .ls-account .ls-panel-link:hover {
-  background: #dae6f7;
+  background: #e2efe3;
 }
 .ls-hero {
   position: relative;
@@ -97,8 +97,8 @@
   min-height: 34rem;
   overflow: clip;
   border-radius: var(--ls-radius);
-  border: 1px solid #dfe8f3;
-  background: #edf3fa;
+  border: 1px solid #e3efe4;
+  background: #f0f7f1;
 }
 .ls-hero-copy {
   min-width: 0;
@@ -116,7 +116,7 @@
   margin: 0.85rem 0 1.2rem;
 }
 .ls-hero-lede {
-  color: #3d4f6c;
+  color: #446557;
   font-size: clamp(1rem, 1.3vw, 1.2rem);
   max-width: 32rem;
   line-height: 1.59;
@@ -146,19 +146,19 @@
   color: #fff;
 }
 .landing-shell .ls-action-primary:hover {
-  background: #27426e;
+  background: #31644f;
 }
 .landing-shell .ls-action-secondary {
-  background: #f8fbff;
-  color: #273b60;
-  border-color: #cbd9ec;
+  background: #fbfcfb;
+  color: #2f5847;
+  border-color: #d2e5d3;
 }
 .landing-shell .ls-action-secondary:hover {
-  background: #e0eafa;
+  background: #e8f2e9;
 }
 .ls-caption {
   margin-top: 1.18rem;
-  color: #4f5d74;
+  color: #546f64;
   font-size: 0.77rem;
   line-height: 1.45;
 }
@@ -169,7 +169,7 @@
   min-height: 100%;
   margin: 0;
   overflow: hidden;
-  background: #cbdcf1;
+  background: #d5e7d6;
   isolation: isolate;
 }
 .ls-hero-visual img {
@@ -218,24 +218,24 @@
   border-radius: 1rem;
   overflow: hidden;
   background: var(--ls-fill);
-  color: #1b3050;
+  color: #224939;
 }
 .ls-tile:hover {
-  box-shadow: inset 0 0 0 2px #1e3d6944;
+  box-shadow: inset 0 0 0 2px #295e4844;
 }
 .ls-tile:active {
   transform: translateY(1px);
 }
 .ls-tile:nth-child(1) {
   grid-row: span 2;
-  --ls-fill: #c9dcf1;
+  --ls-fill: #d4e6d5;
 }
 .ls-tile:nth-child(2) {
-  --ls-fill: #e4ebf9;
+  --ls-fill: #eaf3ea;
 }
 .ls-tile:nth-child(3) {
   grid-row: span 2;
-  --ls-fill: #dddff1;
+  --ls-fill: #e1ede1;
 }
 .ls-tile:nth-child(4) {
   --ls-fill: #dbe9e6;
@@ -254,7 +254,7 @@
 .ls-tile small {
   max-width: 14rem;
   font-size: 0.8rem;
-  color: #324967;
+  color: #396050;
 }
 .ls-tile .ls-tile-arrow {
   position: absolute;
@@ -266,7 +266,7 @@
   display: grid;
   place-items: center;
   background: #ffffff9b;
-  color: #203d66;
+  color: #2a5c47;
 }
 .ls-tile .ls-tile-art {
   position: absolute;
@@ -305,7 +305,7 @@
   color: var(--ls-ink);
 }
 .ls-search input {
-  border-color: #c9d6e7;
+  border-color: #cde3ce;
   color: var(--ls-ink);
   border-radius: 0.65rem;
   min-height: 48px;
@@ -324,16 +324,16 @@
 .ls-flow-toggle button {
   padding: 0.48rem 0.7rem;
   min-height: 40px;
-  background: #f1f5fb;
-  color: #334b6e;
-  border: 1px solid #dbe5f1;
+  background: #f4f8f4;
+  color: #3b6654;
+  border: 1px solid #dfede0;
   border-radius: 2rem;
   font-size: 0.79rem;
   font-weight: 720;
 }
 .ls-filter:hover,
 .ls-flow-toggle button:hover {
-  background: #dce8f8;
+  background: #e4f0e5;
 }
 .ls-filter[aria-pressed="true"],
 .ls-flow-toggle button[aria-pressed="true"] {
@@ -349,7 +349,7 @@
 }
 .ls-no-jobs {
   padding: 1rem;
-  background: #f6f9fe;
+  background: #f9fbf9;
   border-radius: 0.75rem;
 }
 .ls-job-list {
@@ -377,7 +377,7 @@
 }
 .ls-job b {
   display: block;
-  color: #284877;
+  color: #336c54;
   font-size: 1.02rem;
 }
 .ls-job .ls-action {
@@ -408,8 +408,8 @@
   place-items: center;
   border-radius: 0.5rem;
   padding: 0.3rem 0.47rem;
-  background: #e8f0fb;
-  color: #315588;
+  background: #eef5ee;
+  color: #3d7c62;
   font-size: 0.73rem;
   font-weight: 780;
   margin-bottom: 0.6rem;
@@ -608,10 +608,10 @@
 
 .landing-shell {
   background: #fffdfa;
-  --ls-line: #dde2e8;
+  --ls-line: #dfe6df;
 }
 .ls-hero {
-  background: #e8eef5;
+  background: #eaf3ea;
   border: 0;
   border-radius: clamp(1rem, 2vw, 1.8rem);
 }
@@ -627,7 +627,7 @@
 }
 .ls-caption {
   max-width: 29rem;
-  border-top: 1px solid #c8d3df;
+  border-top: 1px solid #cbdccc;
   padding-top: 0.7rem;
 }
 .ls-facilities {
@@ -661,7 +661,7 @@
   display: grid;
   place-items: center;
   min-height: 3.3rem;
-  color: #364b6a;
+  color: #3d6353;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -693,7 +693,7 @@
   padding: clamp(0.8rem, 2.6vw, 2rem);
 }
 .ls-tile:nth-child(1) {
-  --ls-fill: #dae6ef;
+  --ls-fill: #ddecde;
 }
 .ls-tile:nth-child(2) {
   --ls-fill: #f0e9df;
@@ -743,7 +743,7 @@
 .ls-flow li > span {
   background: transparent;
   border-radius: 0;
-  color: #315588;
+  color: #3d7c62;
   font-size: 0.81rem;
   padding: 0;
   margin-bottom: 0.5rem;
@@ -825,7 +825,7 @@
   pointer-events: none;
 }
 .landing-shell {
-  background-color: #fffdf9;
+  background-color: var(--hospital-white);
 }
 .landing-shell .mast {
   position: relative;
@@ -851,9 +851,9 @@
   z-index: -1;
   inset: -0.75rem -0.75rem -1.25rem;
   background:
-    linear-gradient(to bottom, transparent 65%, #fffdf9 100%),
+    linear-gradient(to bottom, transparent 65%, var(--hospital-white) 100%),
     radial-gradient(ellipse at 55% 56%, #f4e3bf6b 0, transparent 43%),
-    radial-gradient(ellipse at 82% 18%, #e4effb9c 0, transparent 42%),
+    radial-gradient(ellipse at 82% 18%, #ebf4ec9c 0, transparent 42%),
     url("/concorde-demo/lobby-light.webp") 50% 46% / cover no-repeat;
   border-radius: 2rem;
   opacity: 0.75;
@@ -861,9 +861,9 @@
 }
 .landing-shell {
   background:
-    radial-gradient(ellipse 44% 25rem at 14% 34%, #e1edf9ad, transparent 100%),
+    radial-gradient(ellipse 44% 25rem at 14% 34%, #e8f2e9ad, transparent 100%),
     radial-gradient(ellipse 50% 23rem at 91% 61%, #faead5b0, transparent 100%),
-    radial-gradient(ellipse 44% 21rem at 10% 91%, #e6eff9a8, transparent 100%),
+    radial-gradient(ellipse 44% 21rem at 10% 91%, #ebf4eca8, transparent 100%),
     #fffdfa;
 }
 .landing-shell .ls-section {
@@ -876,8 +876,8 @@
   z-index: -1;
   inset: -2rem 0;
   background:
-    radial-gradient(ellipse at 48% 23%, #fcfdffdf 1%, transparent 69%),
-    repeating-linear-gradient(123deg, #9fb6d02c 0 1px, transparent 1px 5rem);
+    radial-gradient(ellipse at 48% 23%, #fdfefddf 1%, transparent 69%),
+    repeating-linear-gradient(123deg, #a6c9a72c 0 1px, transparent 1px 5rem);
   mask-image: radial-gradient(ellipse at 77% 42%, #0008, transparent 72%);
   pointer-events: none;
 }
@@ -893,7 +893,7 @@
   grid-area: 1 / 1;
   position: relative;
   z-index: 0;
-  background: linear-gradient(147deg, #e6eef7 9%, #dce8f3 94%);
+  background: linear-gradient(147deg, #eaf3ea 9%, #e1eee2 94%);
   clip-path: url(#ls-left-wedge);
 }
 .ls-hero-copy {
@@ -954,12 +954,12 @@
   inset: 0;
   overflow: hidden;
   border-radius: 2rem 3.6rem 1.8rem 2.8rem / 2.6rem 2rem 2.5rem 1.8rem;
-  background: #e8ebee;
+  background: #e8eee9;
   pointer-events: none;
 }
 .ls-quick-content h2 {
   margin: 0;
-  color: #243a5a;
+  color: #2c5242;
   font-size: clamp(0.98rem, 1.55cqw, 1.25rem);
   font-weight: 720;
   line-height: 1.2;
@@ -979,14 +979,14 @@
   border: 0;
   border-radius: 0.3rem;
   background: transparent;
-  color: #29486d;
+  color: #33634f;
   font: inherit;
   font-size: clamp(0.72rem, 1.1cqw, 0.9rem);
   font-weight: 690;
   line-height: 1.2;
   text-decoration: underline;
   text-decoration-thickness: 1px;
-  text-decoration-color: #59718b87;
+  text-decoration-color: #60847587;
   text-underline-offset: 0.27em;
   cursor: pointer;
 }
@@ -998,15 +998,15 @@
   width: 2px;
   height: 2px;
   border-radius: 100%;
-  background: #596679;
+  background: #5b776b;
   pointer-events: none;
 }
 .ls-quick-roles button:hover {
   text-decoration-color: currentColor;
-  color: #101f3c;
+  color: #163629;
 }
 .ls-quick-roles button:active {
-  background: #f3f5f7;
+  background: #f4f6f4;
 }
 @media (min-width: 1240px) {
   .ls-quick {
@@ -1023,7 +1023,7 @@
   .ls-quick-art {
     border-radius: 0;
     clip-path: url(#ls-middle-sweep);
-    background: #e8ebee;
+    background: #e8eee9;
   }
   .ls-quick-content {
     position: relative;
@@ -1061,7 +1061,7 @@
 }
 .ls-facilities h2 {
   margin: 0;
-  color: #253b56;
+  color: #2c4f40;
 }
 .ls-facilities p {
   max-width: none;
@@ -1091,13 +1091,13 @@
 .ls-action:active,
 .ls-filter:active,
 .ls-flow-toggle button:active {
-  box-shadow: inset 0 0 0 1px #4168af50;
+  box-shadow: inset 0 0 0 1px #50a07e50;
 }
 .landing-shell
   :is(.ls-action, .ls-filter, .ls-flow-toggle button, .ls-tile):focus-visible {
-  outline: 2px solid #305bbb;
+  outline: 2px solid #43a87e;
   outline-offset: 3px;
-  box-shadow: 0 0 0 3px #fffdf9;
+  box-shadow: 0 0 0 3px var(--hospital-white);
 }
 
 .ls-stage-top {
@@ -1106,7 +1106,7 @@
   align-items: end;
   gap: clamp(0.8rem, 3.25vw, 3.25rem);
   padding: clamp(1.4rem, 3.4vw, 3rem);
-  background: #e8eff7;
+  background: #ebf4ec;
   border-radius: 1.55rem 1.55rem 0.55rem 1.55rem;
 }
 .ls-explorer {
@@ -1128,7 +1128,7 @@
   margin: 0.95rem 0;
 }
 .ls-job-list {
-  border-color: #b9c9dc;
+  border-color: #bed7bf;
 }
 .ls-job {
   grid-template-columns: minmax(12rem, 1.05fr) minmax(16rem, 1.2fr) minmax(
@@ -1159,8 +1159,8 @@
   width: 2.75rem;
   height: 2.75rem;
   border-radius: 0.66rem;
-  background: #e8eff8;
-  color: #3e5778;
+  background: #ecf4ec;
+  color: #46705e;
 }
 .ls-job-icon svg {
   width: 1.95rem;
@@ -1188,8 +1188,8 @@
 }
 .ls-job:hover,
 .ls-job:focus-within {
-  background: #f4f7fb;
-  border-color: #becce0;
+  background: #f5faf6;
+  border-color: #c3dbc4;
 }
 .ls-list-count {
   margin: 0.45rem 0 0.7rem;
@@ -1198,8 +1198,8 @@
   align-items: center;
 }
 .ls-flow-toggle {
-  background: #eef2f8;
-  border: 1px solid #dfe7f0;
+  background: #f0f6f0;
+  border: 1px solid #e1eee2;
   border-radius: 0.8rem;
   padding: 0.25rem;
   gap: 0.15rem;
@@ -1211,15 +1211,15 @@
   min-height: 44px;
 }
 .ls-flow-toggle button[aria-pressed="true"] {
-  box-shadow: 0 2px 6px #152b4931;
+  box-shadow: 0 2px 6px #1c423231;
 }
 .ls-process .ls-flow {
   position: relative;
   isolation: isolate;
   padding: 1.25rem clamp(1rem, 3vw, 2.4rem);
-  border: 1px solid #dae2ed;
+  border: 1px solid #ddeadd;
   border-radius: 1.15rem;
-  background: #f2f5fa;
+  background: #f4f8f4;
   gap: clamp(1.05rem, 3.1vw, 3rem);
 }
 .ls-process .ls-flow::before {
@@ -1230,7 +1230,7 @@
   top: 2.55rem;
   left: 2.5rem;
   right: 11%;
-  border-top: 1px solid #aebdd2;
+  border-top: 1px solid #b3cdb4;
 }
 .ls-process .ls-flow li {
   padding: 0;
@@ -1245,9 +1245,9 @@
   height: 2.5rem;
   margin: 0;
   border-radius: 50%;
-  border: 1px solid #aebdd2;
-  background: #f9fbfe;
-  color: #222f51;
+  border: 1px solid #b3cdb4;
+  background: #fbfcfb;
+  color: #294a3c;
   font-variant-numeric: tabular-nums;
   font-weight: 800;
 }
@@ -1286,7 +1286,7 @@
     grid-area: auto;
     width: auto;
     padding: clamp(1.15rem, 4.7vw, 2.35rem);
-    background: #e5edf6;
+    background: #e9f2e9;
     border-radius: 1.35rem 2.9rem 2.55rem 0.7rem;
   }
   .ls-hero h1 {
@@ -1402,7 +1402,7 @@
     left: 2.25rem;
     right: auto;
     border-top: 0;
-    border-left: 1px solid #aebdd2;
+    border-left: 1px solid #b3cdb4;
   }
   .ls-process .ls-flow li {
     grid-template-columns: 2.5rem 1fr;
