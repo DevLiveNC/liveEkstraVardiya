@@ -12,3 +12,5 @@ Aday açılışı ve otel işe alımı: yerel doğrulama tamamlandı. Sonraki ya
 Aşama 1–2 yerel kabul sonrası korumalı önizleme ve aynı commit'in production doğrulaması. Aşama 3'te otel operasyonları ve liveDevelopment platform yönetimi ayrı rol sınırlarında geliştirilecektir.
 
 - Aşama 3: otel dashboard, gerçek filtreler ve izinli acil çağrı. Kalan önerilerin bağımlılık sırası [14 modül matrisinde](docs/development/2026-12-26-hotel-workspace.md).
+
+- Aşama 4: alt landing için görsel/işlevsel CI, ardından önizleme kabulü; onaylı mast ve hero olduğu gibi korunur.

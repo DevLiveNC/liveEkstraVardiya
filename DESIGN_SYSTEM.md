@@ -7,3 +7,5 @@ Aday ekranında kırık beyaz/petrol, konaklama çizimi ve geniş arama; otel ek
 Aday giriş yüzeyi: aynı lacivert/krem renkler, 44 px dokunma hedefleri, görünür adımlar; 720 px altında tek sütun ve kompakt tesis özeti. Hata, meşgul ve kaydedilmiş profil durumları metinle gösterilir.
 
 Aşama 3: otel yönetimi planlama, işlem öncelikleri, operasyon ve departman özetini ayrı anlamlı bloklara ayırır. Tek tip veri etiketleri, kontrollü filtre, 320 px düzen, görünür odak ve azaltılmış hareket korunur.
+
+Aşama 4: onaylı ana sayfa üst bölümü değişmez. Vitrinin altı dört özgün nesne görselinin büyük sergileme yüzeyleri, görev kartları, masaüstü yan filtre paneli ve mobil akış, aday/tesis adım gezgini, ayrı giriş çağrıları ile yenilenir. Yeni `landing-rebuild.css` yalnız `ls-rebuild*` sınıflarında çalışır; lacivert, sıcak kırık beyaz ve mavi-gri alanların kontrastı korunur. Tüm etkileşimli hedefler 44 px veya üzeri; odak, azaltılmış hareket ve yükleme/boş/hata durumu ayrı ele alınır.

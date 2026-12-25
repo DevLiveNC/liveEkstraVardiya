@@ -24,6 +24,8 @@ jobs:
           --health-retries 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -41,4 +43,12 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
       - run: npm run test:recruitment
-      - run: DEMO_WIDTHS=320,390,1280 node tests/concorde-demo-browser.mjs
+      - run: DEMO_WIDTHS=320,390,768,1280,1440 DEMO_COMPARE_HERO=45f97411d410f6b0a99205c0fc22de5e5a8f2bf9 DEMO_SCREENSHOTS=test-results/landing node tests/concorde-demo-browser.mjs
+      - run: node --test tests/concorde-landing-view.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-landing-screenshots
+          path: test-results/landing/
+          if-no-files-found: ignore
+          retention-days: 7

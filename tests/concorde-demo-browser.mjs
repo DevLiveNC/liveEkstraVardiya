@@ -4,7 +4,8 @@ import { once } from "node:events";
 import process from "node:process";
 import console from "node:console";
 import { URL } from "node:url";
-import { randomBytes } from "node:crypto";
+import { randomBytes, createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
 import { createServer } from "node:http";
 import { mkdir, readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -224,6 +225,40 @@ try {
     args: ["--no-sandbox"],
   });
   try {
+    // Reproduce the exact previous production hero with actual source at the approved SHA.
+    if (process.env.DEMO_COMPARE_HERO) {
+      const base = process.env.DEMO_COMPARE_HERO;
+      const files = ["index.html","demo.js","landing-view.js","landing-process.js"];
+      const prior = Object.fromEntries(files.map((file)=>[file, execFileSync("git",["show",base+":public/concorde-demo/"+file],{encoding:"utf8"})]));
+      const digest = (bytes)=>createHash("sha256").update(bytes).digest("hex");
+      for (const width of [320,390,768,1280,1440,1920]) {
+        const snapshots = [];
+        for (const old of [true,false]) {
+          const comparison = await browser.newPage({ viewport:{width,height:900},reducedMotion:"reduce" });
+          if (old) await comparison.route("**/*",async (route)=>{
+            const pathname=new URL(route.request().url()).pathname;
+            const key=pathname==="/"||pathname==="/concorde-demo/" ? "index.html" : pathname.split("/").pop();
+            if (Object.hasOwn(prior,key)) return route.fulfill({status:200,body:prior[key],contentType:key==="index.html"?"text/html; charset=utf-8":"application/javascript; charset=utf-8"});
+            return route.continue();
+          });
+          await comparison.goto(origin + entryPath);
+          await comparison.getByRole("heading",{name:"Açık vardiya ilanları",exact:true}).waitFor();
+          await comparison.evaluate(async ()=>{
+            await document.fonts.ready;
+            await Promise.all([...document.querySelectorAll(".ls-hero img")].map((image)=>image.decode()));
+            globalThis.scrollTo(0,0);
+          });
+          const hero = comparison.locator(".ls-hero"), mast = comparison.locator(".mast");
+          const geometry = await comparison.locator(".mast,.ls-hero,.ls-hero-copy,.ls-copy-plane,.ls-hero-visual,.ls-quick,.ls-facilities").evaluateAll((nodes)=>nodes.map(node=>{
+            const r=node.getBoundingClientRect();return [r.x,r.y,r.width,r.height];
+          }));
+          snapshots.push({ geometry, hero:digest(await hero.screenshot({animations:"disabled"})),mast:digest(await mast.screenshot({animations:"disabled"})) });
+          await comparison.close();
+        }
+        assert.deepEqual(snapshots[0], snapshots[1], "Approved hero/mast pixels and geometry changed at "+width+"px");
+        console.log("Approved original hero/mast exact pixel and geometry match:",width,"px.");
+      }
+    }
     const staticPage = await browser.newPage({ javaScriptEnabled: false });
     await staticPage.goto(origin + entryPath);
     await staticPage
@@ -236,6 +271,31 @@ try {
       "#ilanlar",
     );
     await staticPage.close();
+    const failurePage = await browser.newPage({ viewport:{width:390,height:900}, reducedMotion:"reduce" });
+    let unblock;
+    let notifyRequest;
+    const requestStarted = new Promise(resolve=>{notifyRequest=resolve;});
+    let attempt = 0;
+    await failurePage.route("**/concorde-demo-api/state",async route=>{
+      attempt++;
+      if (attempt === 1) {
+        await new Promise(resolve=>{unblock=resolve;notifyRequest();});
+        return route.fulfill({status:503,body:'{"error":"unavailable"}',contentType:"application/json"});
+      }
+      return route.continue();
+    });
+    await failurePage.goto(origin + entryPath);
+    await failurePage.getByRole("heading",{name:"İlanlar hazırlanıyor…"}).waitFor();
+    assert.equal(await failurePage.locator("[data-quick-shifts]").isVisible(),false);
+    await requestStarted;
+    unblock();
+    await failurePage.getByRole("heading",{name:"Demo yüklenemedi"}).waitFor();
+    await failurePage.getByRole("button",{name:"Yeniden dene"}).click();
+    await failurePage.getByRole("heading",{name:"Açık vardiya ilanları"}).waitFor();
+    assert.equal(attempt,2);
+    assert.equal(await failurePage.locator("[data-quick-shifts]").isVisible(),true);
+    await failurePage.close();
+    console.log("Landing loading, service error and retry passed.");
     for (const width of (process.env.DEMO_WIDTHS ?? "320,1280")
       .split(",")
       .map(Number)) {
@@ -378,6 +438,33 @@ try {
       await btn("Filtreleri temizle").click();
       await heading("Banket servis görevlisi").waitFor();
       await heading("Mutfak destek görevlisi").waitFor();
+      const categories = page.locator(".ls-rebuild-category");
+      assert.equal(await categories.count(), 4);
+      for (const img of await categories.locator("img").all()) {
+        await img.evaluate((el)=>el.decode());
+        assert.ok(await img.evaluate((el)=>el.naturalWidth===600));
+      }
+      await categories.nth(1).click();
+      await heading("Mutfak destek görevlisi").waitFor();
+      assert.equal(await heading("Banket servis görevlisi").count(),0);
+      assert.equal(await heading("Açık vardiya ilanları").evaluate((el)=>el===document.activeElement),true);
+      await btn("Filtreleri temizle").click();
+      const sorted = page.getByRole("search",{name:"Örnek vardiyada ara"});
+      await sorted.getByLabel("Sırala").selectOption("pay");
+      await sorted.getByRole("button",{name:"Sonuçları getir"}).click();
+      assert.equal(await page.locator(".ls-rebuild-job h3").first().innerText(),"Mutfak destek görevlisi");
+      const details=page.locator(".ls-rebuild-job details").first();
+      await details.locator("summary").click();
+      assert.equal(await details.getAttribute("open"),"");
+      await btn("Filtreleri temizle").click();
+      const emptyShift = page.getByRole("search",{name:"Örnek vardiyada ara"});
+      await emptyShift.getByLabel("Vardiya").selectOption("2");
+      await emptyShift.getByRole("button",{name:"Sonuçları getir"}).click();
+      await page.getByText("Eşleşen örnek ilan yok.",{exact:true}).waitFor();
+      assert.equal(await page.getByLabel("Vardiya").inputValue(),"2");
+      await btn("Tüm ilanlara dön").click();
+      await heading("Banket servis görevlisi").waitFor();
+      await checks();
       await btn("Tesis akışı").focus();
       await page.keyboard.press("Enter");
       assert.equal(
@@ -391,6 +478,9 @@ try {
         await link("Tesis paneline git").getAttribute("href"),
         /yonetim/,
       );
+      await page.locator('[data-flow-step="2"]').click();
+      await heading("Mesai hareketlerini kontrol et").waitFor();
+      assert.equal(await page.locator('[data-flow-step="2"]').evaluate(el=>el===document.activeElement),true);
       await btn("Aday akışı").click();
       await page.getByText("Vardiyayı incele", { exact: true }).waitFor();
       assert.match(

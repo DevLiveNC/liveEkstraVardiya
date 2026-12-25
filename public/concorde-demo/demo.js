@@ -1,4 +1,4 @@
-import { landingView } from "./landing-view.js";
+import { landingStatus, landingView } from "./landing-view.js";
 import {
   hrTabs,
   managerCounts,
@@ -282,6 +282,7 @@ let filterRole = "",
   flow = "candidate",
   flowStep = 0;
 let landingMotionPending = false;
+let loadingState = false;
 function syncShell() {
   const landing = route === "landing";
   document.body.classList.toggle("landing-shell", landing);
@@ -347,6 +348,8 @@ function render(focus = false) {
           escape,
           notice: announce(),
         })
+      : route === "landing"
+        ? landingStatus({ loading: loadingState, offline: !navigator.onLine, notice: announce() })
       : state
         ? `<section class="stage" aria-labelledby="stage-heading">${route === "candidate" ? candidate() : management()}
   <div class="demo-reset"><button class="btn alt" type="button" data-action="reset">Örnek odayı sıfırla</button></div>
@@ -372,6 +375,10 @@ window.addEventListener("popstate", () =>
   navigate(format(location.pathname), location.hash, true),
 );
 async function initial() {
+  if (loadingState) return;
+  const wasRetry = Boolean(err);
+  loadingState = true;
+  if (route === "landing" && !state) render();
   try {
     const result = await fetch("/concorde-demo-api/state", {
       cache: "no-store",
@@ -382,8 +389,12 @@ async function initial() {
   } catch (e) {
     err = e.message;
   }
+  loadingState = false;
   wanted = Number(/^#ilan-(\d+)$/.exec(location.hash)?.[1]) || null;
-  render();
+  render(wasRetry);
+  if (route === "landing" && ["#ilanlar", "#is-alanlari", "#isleyis"].includes(location.hash)) {
+    document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }
 }
 async function run(action, inputs = {}) {
   if (busy || !state) return;
@@ -486,7 +497,9 @@ document.addEventListener("click", (event) => {
       filtering = "";
       filterSlot = "";
     }
-    render(true);
+    render();
+    if (target.dataset.filterScroll === "yes") root.querySelector("#stage-heading")?.focus();
+    else [...root.querySelectorAll(".ls-rebuild-facets button")].find((button) => button.dataset.roleFilter === filterRole)?.focus({ preventScroll: true });
     return;
   }
   if (target.dataset.flowStep !== undefined) {

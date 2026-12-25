@@ -38,3 +38,9 @@
 - Rol bazlı menü, veri odaklı genel bakış, hızlı tarih ve departman filtreleri, finans özeti, Concorde örnek yönetim paneli.
 - Başvurusu kapalı vardiya kapasitesi; opt-in kontrollü toplu örnek çağrı ve regresyon testleri.
 - SQL göçü ya da gerçek veriye erişim yok; önizleme ve kabul beklenir.
+
+### Aşama 4 · Alt landing yenilemesi (geliştirme dalı)
+- İş alanları için özgün görseller, gerçek kontenjan özetleri ve aranabilir ilan çalışma alanı.
+- İki taraflı etkileşimli vardiya süreci, ayrı demo girişleri ve kapsamlı alt bilgi.
+- Yükleme/hata/yeniden deneme, boş filtre, klavye ve mobil düzen.
+- Üst bölüm, otel yönetim ve aday akışları, yetkiler ve veri katmanı korunur.

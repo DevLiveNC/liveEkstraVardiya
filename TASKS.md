@@ -19,3 +19,7 @@
 
 - [x] Aşama 3 rol menüleri, otel dashboard, Concorde yönetim ekranları, filtreler ve toplu örnek davet kodu.
 - [ ] CI, korumalı preview ve gerçek telefon kabulü; gerçek tesis/PMS/ödeme ayrı onay gerektirir.
+
+- [x] Aşama 4: dört iş alanı, gerçek ilan panosu/filtreler, işleyiş, aday ve tesis girişleri ve alt bilgi yeniden tasarlandı.
+- [x] Yerel lint, typecheck, derleme, altı model testi.
+- [ ] CI tarayıcı ve önceki üst bölümle piksel/geometri karşılaştırması; önizleme kabulü.

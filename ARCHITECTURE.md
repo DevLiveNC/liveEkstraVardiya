@@ -20,3 +20,5 @@ The Concorde local acceptance lane uses a separate database identity and the ord
 Aşama 2: Concorde aday UI kendi demo API'sini, React pilot giriş/onboarding aynı /api/login ve /api/act sözleşmelerini kullanır. `src/features/auth/Submission.tsx` yalnız istemci çift gönderim kilididir; sunucu rol ve veri doğrulamalarının yerine geçmez.
 
 Aşama 3: otel çalışma alanı mevcut rol yolu ve hotel-overview API’sini kullanır; toplu çağrı aynı inviteWorker doğrulamasını çağırır, şema veya giriş sınırı değişmez. [Kapsam ve akış](docs/development/2026-12-26-hotel-workspace.md).
+
+Aşama 4: statik Concorde ana sayfa alt vitrini `landing-view.js`, `landing-process.js`, `landing-rebuild.css` ile çizilir. Mevcut `selectLandingJobs` arama sözleşmesi ve `demo.js` oda verisi kullanılır. Yeni API, tablo, dış servis veya yetki yoktur. Önceki header/hero SVG/şekil/marka şeridi HTML'si ve tüm mevcut CSS dosyaları korunmuştur.

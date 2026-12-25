@@ -11,3 +11,5 @@ Aday giriş/kayıt ve profil, ilan bağlamı ve çift gönderim koruması yerel 
 
 ## 26 Aralık: Aşama 3
 Otel yönetim çalışma alanı ve Concorde örnek tesis ekranı geliştirme dalında; doğrulama/yayın bilgisi [kapsam raporunda](docs/development/2026-12-26-hotel-workspace.md). PR #8 Aşama 1–2 25 Aralıkta canlı doğrulandı.
+
+Aşama 4 alt landing yenilemesi: 45f9741 üretim temelinden ayrı dalda; yerel lint, typecheck, Vercel derleme ve 6 landing model testi başarılı. GitHub CI ve Vercel önizleme doğrulaması bekliyor. Üretim veya veritabanı değiştirilmedi.

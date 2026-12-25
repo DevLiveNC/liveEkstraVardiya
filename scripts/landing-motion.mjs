@@ -3,7 +3,7 @@ import { gsap } from "gsap";
 import { animate } from "motion/mini";
 
 const interactive =
-  ".landing-shell :is(.ls-hero-actions .ls-action, .ls-filter, .ls-flow-toggle button, .ls-tile, .ls-job .ls-action)";
+  ".landing-shell :is(.ls-hero-actions .ls-action, .ls-rebuild-job .ls-rebuild-button)";
 const active = new WeakMap();
 
 export function startLandingMotion() {
@@ -79,7 +79,7 @@ export function startLandingMotion() {
     const watch = () => {
       workspace
         .querySelectorAll(
-          ".ls-stage-top,.ls-process .ls-flow,.ls-category-grid",
+          ".ls-rebuild-category-grid,.ls-rebuild-process-shell,.ls-rebuild-access-grid",
         )
         .forEach((el) => {
           if (seen.has(el)) return;
