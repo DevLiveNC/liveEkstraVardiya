@@ -14,3 +14,5 @@ Aşama 1–2 yerel kabul sonrası korumalı önizleme ve aynı commit'in product
 - Aşama 3: otel dashboard, gerçek filtreler ve izinli acil çağrı. Kalan önerilerin bağımlılık sırası [14 modül matrisinde](docs/development/2026-12-26-hotel-workspace.md).
 
 - Aşama 4: alt landing için görsel/işlevsel CI, ardından önizleme kabulü; onaylı mast ve hero olduğu gibi korunur.
+
+- Aşama 5: birleşik marka/panel deneyimi, tüm mevcut rol yollarında responsive ve etkileşim doğrulaması, sentetik CI görselleri. Üretim değişikliği yalnız kullanıcı onayı ile.

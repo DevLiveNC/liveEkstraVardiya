@@ -2,7 +2,7 @@ import { legacyListing } from "./routes";
 import { useSubmission } from "./features/auth/Submission";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { DateTime } from "luxon";
-import { ArrowRight, ChevronRight, Clock3, MapPin, X } from "lucide-react";
+import { ArrowRight, ChevronRight, Clock3, MapPin, ShieldCheck, X, Inbox } from "lucide-react";
 import { brand, states } from "./tr";
 export type Obj = Record<string, any>;
 export const money = (n: number) =>
@@ -102,7 +102,7 @@ export function Empty({
 }: {
   children?: ReactNode;
 }) {
-  return <p className="empty">{children}</p>;
+  return <p className="empty"><Inbox aria-hidden="true" /><span>{children}</span></p>;
 }
 export function Field({
   label,
@@ -424,7 +424,7 @@ export function Login({
           )}
         </fieldset>
         {!privateConcorde && <ConcordeDemoLink />}
-        <small>Test ortamı. Gerçek kişi veya banka bilgisi girmeyin.</small>
+        <small className="auth-safety"><ShieldCheck aria-hidden="true" /> Test ortamı. Gerçek kişi veya banka bilgisi girmeyin.</small>
       </form>
     </section>
   );
@@ -526,8 +526,11 @@ export function PreviewAccess({
         }}
       >
         <ConcordeDemoLink />
-        <h2>Önizlemeyi aç</h2>
-        <p>Yalnızca test verisi kullanın. Kişisel bilgi girmeyin.</p>
+        <div className="auth-form-header">
+          <small className="auth-kicker"><ShieldCheck aria-hidden="true" /> Korumalı erişim</small>
+          <h2>Önizlemeyi aç</h2>
+          <p>Yalnızca test verisi kullanın. Kişisel bilgi girmeyin.</p>
+        </div>
         <fieldset disabled={busy} className="auth-fields">
           <Field
             name="key"

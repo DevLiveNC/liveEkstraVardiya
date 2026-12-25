@@ -1,30 +1,30 @@
 body:not(.landing-shell) {
-  --ink: #14233c;
-  --muted: #4c5d74;
-  --green: #17325c;
-  --line: #d7e0ea;
-  --paper: #f6f3ee;
-  --white: #fffdf9;
-  --soft: #e7eef6;
+  --ink: var(--hospital-ink);
+  --muted: var(--hospital-muted);
+  --green: var(--hospital-primary);
+  --line: var(--hospital-line);
+  --paper: var(--hospital-ivory);
+  --white: var(--hospital-white);
+  --soft: var(--hospital-sage);
   background: var(--paper);
   color: var(--ink);
   font-family: "Manrope", "Segoe UI", sans-serif;
 }
 body:not(.landing-shell) a {
-  color: #17325c;
+  color: var(--hospital-primary);
 }
 body:not(.landing-shell) :focus-visible {
-  outline-color: #2a4d7c;
+  outline-color: #357158;
 }
 body:not(.landing-shell) .brand span {
-  color: #2c4d78;
+  color: #376d56;
 }
 body:not(.landing-shell) .mast {
   border-bottom: 1px solid var(--line);
   padding-block: 0.9rem;
 }
 body:not(.landing-shell) .intro {
-  background: #fffdf9;
+  background: var(--hospital-white);
   border-color: var(--line);
   border-radius: 0.55rem;
 }
@@ -36,15 +36,15 @@ body:not(.landing-shell) h1 {
 body:not(.landing-shell) .eyebrow,
 body:not(.landing-shell) .stamp small,
 body:not(.landing-shell) .card-kicker {
-  color: #3d5674;
+  color: #456c5c;
 }
 body:not(.landing-shell) .eyebrow span {
-  background: #17325c;
+  background: var(--hospital-primary);
 }
 body:not(.landing-shell) .stamp {
   width: 11.6rem;
-  border-color: #c5d2e0;
-  color: #17325c;
+  border-color: #c9dcca;
+  color: var(--hospital-primary);
   border-radius: 0.7rem;
   padding: 0.85rem 0.55rem 0.75rem;
 }
@@ -60,7 +60,7 @@ body:not(.landing-shell) .stamp small {
 }
 body:not(.landing-shell) .stage {
   border-radius: 0.55rem;
-  background: #fffdf9;
+  background: var(--hospital-white);
   border-color: var(--line);
 }
 body:not(.landing-shell) .cards {
@@ -74,24 +74,24 @@ body:not(.landing-shell) .form-pane {
   border-color: var(--line);
 }
 body:not(.landing-shell) .stat strong {
-  color: #17325c;
+  color: var(--hospital-primary);
 }
 body:not(.landing-shell) .btn,
 body:not(.landing-shell) button.btn {
   border-radius: 0.4rem;
-  background: #17325c;
-  color: #f7f4ee;
+  background: var(--hospital-primary);
+  color: var(--hospital-ivory);
 }
 body:not(.landing-shell) .btn:hover:not(:disabled) {
-  background: #102544;
+  background: var(--hospital-primary-deep);
 }
 body:not(.landing-shell) .btn.alt {
-  background: #e7eef6;
-  color: #17325c;
-  border-color: #c5d2e0;
+  background: var(--hospital-sage);
+  color: var(--hospital-primary);
+  border-color: #c9dcca;
 }
 body:not(.landing-shell) .btn.alt:hover:not(:disabled) {
-  background: #dce6f2;
+  background: #e1ede1;
 }
 body:not(.landing-shell) .fields {
   gap: 0.85rem 1rem;
@@ -101,28 +101,28 @@ body:not(.landing-shell) .fields label {
 }
 body:not(.landing-shell) .rail nav button:hover,
 body:not(.landing-shell) .rail nav button[aria-current="page"] {
-  background: #e7eef6;
-  color: #17325c;
+  background: var(--hospital-sage);
+  color: var(--hospital-primary);
 }
 body:not(.landing-shell) .tag {
-  color: #17325c;
+  color: var(--hospital-primary);
 }
 body:not(.landing-shell) .demo-tabs [aria-current="page"] {
-  background: #17325c;
-  color: #f7f4ee;
-  border-color: #17325c;
+  background: var(--hospital-primary);
+  color: var(--hospital-ivory);
+  border-color: var(--hospital-primary);
 }
 body:not(.landing-shell) input,
 body:not(.landing-shell) select {
   border-radius: 0.35rem;
-  border: 1px solid #c5d2e0;
+  border: 1px solid #c9dcca;
   background: #fff;
   min-height: 44px;
 }
 body:not(.landing-shell) .tag {
   border-radius: 0.3rem;
-  background: #e7eef6;
-  color: #17325c;
+  background: var(--hospital-sage);
+  color: var(--hospital-primary);
 }
 body:not(.landing-shell) footer {
   color: var(--muted);
@@ -169,7 +169,7 @@ body:not(.landing-shell) footer {
   gap: 0.3rem;
 }
 .candidate-steps li {
-  border-top: 1px solid #c5d2e0;
+  border-top: 1px solid #c9dcca;
   padding: 0.7rem 0;
   display: flex;
   gap: 0.9rem;
@@ -182,11 +182,11 @@ body:not(.landing-shell) footer {
 }
 .candidate-steps strong {
   font-size: 0.72rem;
-  color: #355575;
+  color: #3e6c59;
   letter-spacing: 0.08em;
 }
 .candidate-intent {
-  border-top: 1px solid #c5d2e0;
+  border-top: 1px solid #c9dcca;
   padding-block: 1.15rem;
   overflow-wrap: anywhere;
 }
@@ -204,7 +204,7 @@ body:not(.landing-shell) footer {
 }
 body:not(.landing-shell) .candidate-entry-forms .form-pane {
   padding: clamp(1rem, 3vw, 1.8rem);
-  background: #fffdf9;
+  background: var(--hospital-white);
 }
 .candidate-entry-forms h3 {
   font-size: 1.25rem;
@@ -268,7 +268,7 @@ body:not(.landing-shell) .candidate-entry-forms .form-pane {
   margin-block: 1.5rem;
 }
 .candidate-selected .card {
-  border-left: 3px solid #2a4d7c;
+  border-left: 3px solid #357158;
 }
 @media (max-width: 720px) {
   .candidate-entry {
@@ -381,7 +381,7 @@ body[data-demo-route="manager"] .demo-manager-heading .actor-line {
   display: grid;
   gap: 0.95rem;
   padding: 0.75rem;
-  background: #f7f8fa;
+  background: #f7faf8;
   border: 1px solid var(--line);
   border-radius: 12px;
   min-width: 0;
@@ -393,14 +393,14 @@ body[data-demo-route="manager"] .demo-manager-heading .actor-line {
 .demo-nav-group > p {
   padding: 0.3rem 0.5rem;
   font-size: 10px;
-  color: #4c5d74;
+  color: var(--hospital-muted);
   font-weight: 800;
   letter-spacing: 0.075em;
 }
 .demo-manager-nav button {
   display: flex;
   background: transparent;
-  color: #243b5b;
+  color: #2c5343;
   border: 0;
   min-height: 44px;
   align-items: center;
@@ -414,15 +414,15 @@ body[data-demo-route="manager"] .demo-manager-heading .actor-line {
 }
 .demo-manager-nav button[aria-current="page"],
 .demo-manager-nav button:hover {
-  color: #17325c;
-  background: #dfe9f6;
+  color: var(--hospital-primary);
+  background: #e5f0e5;
 }
 .demo-manager-nav button[aria-current="page"] {
-  box-shadow: inset 3px 0 #17325c;
+  box-shadow: inset 3px 0 var(--hospital-primary);
   font-weight: 800;
 }
 .demo-manager-nav button b {
-  color: #17325c;
+  color: var(--hospital-primary);
   background: white;
   padding: 2px 6px;
   border-radius: 5px;
@@ -443,8 +443,8 @@ body[data-demo-route="manager"] .demo-manager-heading .actor-line {
   flex-wrap: wrap;
   gap: 0.8rem;
   padding: clamp(16px, 2.4vw, 25px);
-  background: #e9eff7;
-  border: 1px solid #d5e0ed;
+  background: #ecf4ec;
+  border: 1px solid #d9e9da;
   border-radius: 12px;
 }
 .demo-manager-intro h3 {
@@ -454,7 +454,7 @@ body[data-demo-route="manager"] .demo-manager-heading .actor-line {
 }
 .demo-manager-intro p:not(.card-kicker),
 .demo-manager-surface small {
-  color: #4c5d74;
+  color: var(--hospital-muted);
 }
 .demo-manager-metrics {
   display: grid;
@@ -469,10 +469,10 @@ body[data-demo-route="manager"] .demo-manager-heading .actor-line {
   border-radius: 10px;
   padding: 1rem;
   min-width: 0;
-  background: #fffdf9;
+  background: var(--hospital-white);
 }
 .demo-manager-metrics article > span {
-  color: #4c5d74;
+  color: var(--hospital-muted);
   font-size: 12px;
   line-height: 1.4;
   font-weight: 650;
@@ -485,7 +485,7 @@ body[data-demo-route="manager"] .demo-manager-heading .actor-line {
 }
 .demo-manager-metrics small {
   font-size: 11px;
-  color: #4c5d74;
+  color: var(--hospital-muted);
   overflow-wrap: anywhere;
 }
 .demo-manager-split {
@@ -501,7 +501,7 @@ body[data-demo-route="manager"] .demo-manager-heading .actor-line {
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: clamp(12px, 2vw, 20px);
-  background: #fffdf9;
+  background: var(--hospital-white);
 }
 .demo-manager-section-title {
   display: flex;
@@ -535,7 +535,7 @@ body[data-demo-route="manager"] .demo-manager-heading .actor-line {
   border: 0;
   background: transparent;
   text-align: left;
-  color: #14233c;
+  color: var(--hospital-ink);
   display: grid;
   grid-template-columns: 34px minmax(0, 1fr) 16px;
   gap: 0.6rem;
@@ -544,15 +544,15 @@ body[data-demo-route="manager"] .demo-manager-heading .actor-line {
   border-radius: 5px;
 }
 .demo-manager-queue button:hover {
-  background: #edf2f8;
+  background: #eff6ef;
 }
 .demo-manager-queue button > b {
   display: grid;
   place-items: center;
   min-height: 32px;
   border-radius: 7px;
-  color: #17325c;
-  background: #e7eef6;
+  color: var(--hospital-primary);
+  background: var(--hospital-sage);
 }
 .demo-manager-queue span {
   display: grid;
@@ -566,10 +566,10 @@ body[data-demo-route="manager"] .demo-manager-heading .actor-line {
 .demo-manager-queue small,
 .demo-manager-list small {
   font-size: 11px;
-  color: #4c5d74;
+  color: var(--hospital-muted);
 }
 .demo-manager-queue i {
-  color: #17325c;
+  color: var(--hospital-primary);
   font-style: normal;
 }
 .demo-manager-list li {
@@ -586,7 +586,7 @@ body[data-demo-route="manager"] .demo-manager-heading .actor-line {
 .demo-manager-list li > b {
   font-size: 12px;
   flex-shrink: 0;
-  color: #17325c;
+  color: var(--hospital-primary);
 }
 .demo-manager-summary {
   border-top: 1px solid var(--line);
@@ -615,12 +615,12 @@ body[data-demo-route="manager"] .demo-manager-heading .actor-line {
   display: grid;
   gap: 0.35rem;
   padding: 0.65rem;
-  color: #263f63;
-  border-top: 2px solid #d6e0ec;
+  color: #2f5a48;
+  border-top: 2px solid #d9e9da;
 }
 .demo-manager-flow li > b {
   font-size: 12px;
-  color: #17325c;
+  color: var(--hospital-primary);
   letter-spacing: 0.1em;
 }
 .demo-manager-flow li > span {
@@ -628,7 +628,7 @@ body[data-demo-route="manager"] .demo-manager-heading .actor-line {
   font-weight: 650;
 }
 .demo-role-boundary {
-  color: #4c5d74;
+  color: var(--hospital-muted);
   font-size: 12px;
 }
 .demo-role-boundary summary {
@@ -650,7 +650,7 @@ body[data-demo-route="manager"] .demo-manager-heading .actor-line {
   padding: 0.7rem;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: #f5f7fa;
+  background: #f6f9f6;
 }
 .demo-manager-filter label {
   display: grid;

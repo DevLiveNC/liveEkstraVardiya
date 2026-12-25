@@ -44,3 +44,8 @@
 - İki taraflı etkileşimli vardiya süreci, ayrı demo girişleri ve kapsamlı alt bilgi.
 - Yükleme/hata/yeniden deneme, boş filtre, klavye ve mobil düzen.
 - Üst bölüm, otel yönetim ve aday akışları, yetkiler ve veri katmanı korunur.
+
+### Aşama 5 · Birleşik marka ve çalışma alanları (geliştirme dalı)
+- Site genelinde sıcak kırık beyaz, adaçayı, koyu zeytin-petrol ve kum odaklı yeni görsel dil; ölçülü ambient derinlik.
+- Onaylı ana sayfa üst oranları korunur; public demo ve korumalı role özgü çalışma alanı düzenleri uyumlaştırılır.
+- Backend, gerçek veri, rol/tenant ve finans yetki sınırları korunur.

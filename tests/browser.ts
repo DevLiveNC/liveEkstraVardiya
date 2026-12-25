@@ -46,6 +46,14 @@ async function login(role: string, width = 1440, height = 960) {
   await p.locator("[name=password]").fill(password);
   await p.keyboard.press("Enter");
   await p.locator("main h1").waitFor();
+  // Every protected role must inherit the same actual brand and ambient surface.
+  const theme = await p.evaluate(() => ({
+    primary: getComputedStyle(document.documentElement).getPropertyValue("--brand-primary").trim().toLowerCase(),
+    ambient: [getComputedStyle(document.documentElement).backgroundImage, getComputedStyle(document.body).backgroundImage,getComputedStyle(document.body,"::before").backgroundImage,getComputedStyle(document.querySelector(".shell") ?? document.body).backgroundImage].join(" "),
+  }));
+  assert.equal(theme.primary, "#163c3a", "Marka rengi: "+role);
+  assert.match(theme.ambient, /gradient/, "Ortam yüzeyi: "+role);
+  console.log("Korumalı rol marka yüzeyi:", role);
   return p;
 }
 async function click(p: Page, name: string) {

@@ -75,8 +75,10 @@ const actions = (...buttons) =>
   `<div class="actions">${buttons.join("")}</div>`;
 const cards = (list, contents) =>
   list.length
-    ? `<div class="cards">${list.map((j) => `<article class="card"><small class="card-kicker">ÖRNEK VARDİYA · ${String(j.id).padStart(2, "0")}</small><h3>${roles[j.role]}</h3><div class="tags"><span class="tag">${slots[j.slot]}</span><span class="tag">${j.closed ? "Kapalı" : statuses[j.phase]}</span></div><p>Bafra · ${j.seats} kontenjan · ${lira.format(rates[j.role])}/saat</p>${contents(j)}</article>`).join("")}</div>`
+    ? `<div class="cards">${list.map((j) => `<article class="card demo-shift-card" data-phase="${j.phase}" data-closed="${Boolean(j.closed)}"><div class="shift-card-top"><small class="card-kicker">ÖRNEK VARDİYA · ${String(j.id).padStart(2, "0")}</small><span class="tag shift-card-status">${j.closed ? "Kapalı" : statuses[j.phase]}</span></div><h3>${roles[j.role]}</h3><div class="tags"><span class="tag">${slots[j.slot]}</span><span class="tag">Bafra</span></div><dl class="shift-card-details"><div><dt>Kontenjan</dt><dd>${j.seats} kişi</dd></div><div><dt>Saatlik örnek ücret</dt><dd>${lira.format(rates[j.role])}/saat</dd></div></dl>${contents(j)}</article>`).join("")}</div>`
     : `<p class="empty">Bu bölümde henüz gösterilecek örnek kayıt yok.</p>`;
+const roleSection = (title, items, render) =>
+  `<section class="demo-role-section"><div class="demo-role-section-heading"><h3>${title}</h3><span>${items.length} örnek kayıt</span></div>${cards(items, render)}</section>`;
 const options = (values) =>
   values.map((value, i) => `<option value="${i}">${value}</option>`).join("");
 const heading = (head, sub) =>
@@ -174,21 +176,19 @@ function candidate() {
  ${profile()}
  ${err && !state.profile && job ? actions(button("completeProfile", "Örnek profili tamamla", null, true)) : ""}
  ${job ? `<section class="candidate-selected" aria-labelledby="selected-listing-title"><h3 id="selected-listing-title" tabindex="-1">Seçtiğiniz örnek vardiya</h3>${cards([job], cardAction)}</section>` : wanted ? '<p class="empty">Seçtiğiniz ilan artık bu örnek odada bulunmuyor. Diğer ilanları inceleyebilirsiniz.</p>' : ""}
- <h3>Başvurularım ve tekliflerim</h3>${cards(
-   marked.filter((j) => j.id !== wanted),
-   cardAction,
+ ${roleSection(
+   "Başvurularım ve tekliflerim", marked.filter((j) => j.id !== wanted), cardAction,
  )}
- <h3>Başvuruya açık diğer ilanlar</h3>${cards(
-   curr().filter((j) => j.phase === 0 && j.id !== wanted),
-   cardAction,
+ ${roleSection(
+   "Başvuruya açık diğer ilanlar", curr().filter((j) => j.phase === 0 && j.id !== wanted), cardAction,
  )}`;
 }
 function managerLogin() {
   return `${heading("Tesis yönetimi girişi", "Bu giriş yalnız bu tarayıcının örnek test alanına açılır. Korumalı pilot veya gerçek tesise erişim sağlamaz.")}${announce()}
- <div class="cards">${Object.entries(info)
+ <div class="demo-manager-accounts">${Object.entries(info)
    .map(
      ([role, [login, code]]) =>
-       `<article class="card"><span class="card-kicker">HAZIR DENEYİM HESABI</span><h3>${role === "hr" ? "Test Yetkilisi" : "Test Kapı Görevlisi"}</h3><p>Hesap: <code>${login}</code><br>Demo kodu: <code>${code}</code></p>${actions(button(role + "Login", role === "hr" ? "İK hesabını kullan" : "Kapı hesabını kullan", null, role !== "hr"))}</article>`,
+       `<article class="card"><span class="demo-account-role">${role === "hr" ? "İNSAN KAYNAKLARI" : "KAPI YOKLAMASI"}</span><p class="card-kicker">HAZIR DENEYİM HESABI</p><h3>${role === "hr" ? "Test Yetkilisi" : "Test Kapı Görevlisi"}</h3><p>${role === "hr" ? "Örnek ilan, başvuru, teklif ve bordro akışını yönetin." : "Adayların geçici giriş ve çıkış kodlarını oluşturun."}</p><dl class="demo-account-credential"><div><dt>Hesap:</dt><dd><code>${login}</code></dd></div><div><dt>Demo kodu:</dt><dd><code>${code}</code></dd></div></dl>${actions(button(role + "Login", role === "hr" ? "İK hesabını kullan" : "Kapı hesabını kullan", null, role !== "hr"))}</article>`,
    )
    .join("")}</div>
  <form class="form-pane" data-form="managerLogin"><h3>Örnek tesis hesabıyla giriş</h3><div class="fields two">
@@ -212,8 +212,8 @@ function management() {
       count: jobs.length,
     });
   if (gate) {
-    section = `<p class="support">Yoğunluk senaryosu: 17.00–17.15 · 120 temsili çalışan · 2 QR noktası.</p>
-   ${receipt.code && receipt.image && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(receipt.image) ? `<aside class="form-pane"><img width="260" height="260" alt="İstasyon ${receipt.station} için örnek kapı QR kodu" src="${receipt.image}"><p>Kod: <code>${escape(receipt.code)}</code> · Geçici kod</p>${actions(button("copyCode", "Kodu aday ekranına taşı"))}</aside>` : ""}
+    section = `<section class="gate-brief"><p class="card-kicker">KAPI OPERASYONU · TEST ALANI</p><h3>Geçici istasyon kodları</h3><p class="support">Yoğunluk senaryosu: 17.00–17.15 · 120 temsili çalışan · 2 QR noktası. Gerçek kamera veya fiziksel cihaz bağlantısı kullanılmaz.</p></section>
+   ${receipt.code && receipt.image && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(receipt.image) ? `<aside class="form-pane gate-qr-receipt"><img width="260" height="260" alt="İstasyon ${receipt.station} için örnek kapı QR kodu" src="${receipt.image}"><div><p class="card-kicker">İSTASYON ${receipt.station} · GEÇİCİ KOD</p><h3>Örnek yoklama kodu hazır</h3><p>Kod: <code>${escape(receipt.code)}</code> · Geçici kod</p>${actions(button("copyCode", "Kodu aday ekranına taşı"))}</div></aside>` : ""}
    ${cards(
      state.jobs.filter((j) => [4, 5].includes(j.phase)),
      (j) =>

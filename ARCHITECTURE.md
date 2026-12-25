@@ -22,3 +22,5 @@ Aşama 2: Concorde aday UI kendi demo API'sini, React pilot giriş/onboarding ay
 Aşama 3: otel çalışma alanı mevcut rol yolu ve hotel-overview API’sini kullanır; toplu çağrı aynı inviteWorker doğrulamasını çağırır, şema veya giriş sınırı değişmez. [Kapsam ve akış](docs/development/2026-12-26-hotel-workspace.md).
 
 Aşama 4: statik Concorde ana sayfa alt vitrini `landing-view.js`, `landing-process.js`, `landing-rebuild.css` ile çizilir. Mevcut `selectLandingJobs` arama sözleşmesi ve `demo.js` oda verisi kullanılır. Yeni API, tablo, dış servis veya yetki yoktur. Önceki header/hero SVG/şekil/marka şeridi HTML'si ve tüm mevcut CSS dosyaları korunmuştur.
+
+Aşama 5, ayrı statik Concorde ve React pilot arayüzlerinin görsel sistemini uyumlaştırır. Uygulama role, tenant ve mevcut API verisine bağlanır; sentetik public demo/korumalı pilot ayrımı ve veritabanı sözleşmeleri değişmez. [Tasarım ve test kapsamı](docs/development/2026-12-26-unified-brand-panels.md).

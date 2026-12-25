@@ -24,3 +24,6 @@
 - [x] Yerel lint, typecheck, derleme, altı model testi.
 - [x] CI tarayıcı ve önceki üst bölümle piksel/geometri karşılaştırması; önizleme HTTP kontrolü.
 - [ ] Kullanıcı önizleme kabulü ve üretim onayı.
+
+- Aşama 5: ortak sıcak/yeşil marka paleti ve ambient arka plan; public landing, aday, tesis, kapı ile React pilot rol ekranlarını kapsamlı yenile.
+- Aşama 5: altı genişlikte sabit hero geometri, yeni boya/marka tokenı; sekiz pilot rolü, public demo ve aday/İK/QR/finans regresyonu ile gerçek CI ekranları; kullanıcı önizleme kabulü.

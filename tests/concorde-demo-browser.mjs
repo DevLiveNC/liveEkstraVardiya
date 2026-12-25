@@ -225,10 +225,10 @@ try {
     args: ["--no-sandbox"],
   });
   try {
-    // Reproduce the exact previous production hero with actual source at the approved SHA.
+    // Reproduce approved hero geometry with previous source and styles. The new palette must change pixels.
     if (process.env.DEMO_COMPARE_HERO) {
       const base = process.env.DEMO_COMPARE_HERO;
-      const files = ["index.html","demo.js","landing-view.js","landing-process.js"];
+      const files = ["index.html","demo.js","landing-view.js","landing-process.js","demo.css","landing.css","landing-editorial.css","landing-process.css","landing-craft.css","demo-craft.css","landing-rebuild.css"];
       const prior = Object.fromEntries(files.map((file)=>[file, execFileSync("git",["show",base+":public/concorde-demo/"+file],{encoding:"utf8"})]));
       const digest = (bytes)=>createHash("sha256").update(bytes).digest("hex");
       for (const width of [320,390,768,1280,1440,1920]) {
@@ -238,7 +238,7 @@ try {
           if (old) await comparison.route("**/*",async (route)=>{
             const pathname=new URL(route.request().url()).pathname;
             const key=pathname==="/"||pathname==="/concorde-demo/" ? "index.html" : pathname.split("/").pop();
-            if (Object.hasOwn(prior,key)) return route.fulfill({status:200,body:prior[key],contentType:key==="index.html"?"text/html; charset=utf-8":"application/javascript; charset=utf-8"});
+            if (Object.hasOwn(prior,key)) return route.fulfill({status:200,body:prior[key],contentType:key==="index.html"?"text/html; charset=utf-8":key.endsWith(".css")?"text/css; charset=utf-8":"application/javascript; charset=utf-8"});
             return route.continue();
           });
           await comparison.goto(origin + entryPath);
@@ -252,11 +252,20 @@ try {
           const geometry = await comparison.locator(".mast,.ls-hero,.ls-hero-copy,.ls-copy-plane,.ls-hero-visual,.ls-quick,.ls-facilities").evaluateAll((nodes)=>nodes.map(node=>{
             const r=node.getBoundingClientRect();return [r.x,r.y,r.width,r.height];
           }));
-          snapshots.push({ geometry, hero:digest(await hero.screenshot({animations:"disabled"})),mast:digest(await mast.screenshot({animations:"disabled"})) });
+          snapshots.push({ geometry, hero:digest(await hero.screenshot({animations:"disabled"})),mast:digest(await mast.screenshot({animations:"disabled"})), paint:await comparison.evaluate(()=>({
+            hero:globalThis.getComputedStyle(document.querySelector(".ls-copy-plane")).background,
+            primary:globalThis.getComputedStyle(document.body).getPropertyValue("--brand-primary").trim().toLowerCase(),
+            ambient:[globalThis.getComputedStyle(document.body).backgroundImage,globalThis.getComputedStyle(document.body,"::before").backgroundImage,globalThis.getComputedStyle(document.documentElement).backgroundImage].join(" ")
+          })) });
           await comparison.close();
         }
-        assert.deepEqual(snapshots[0], snapshots[1], "Approved hero/mast pixels and geometry changed at "+width+"px");
-        console.log("Approved original hero/mast exact pixel and geometry match:",width,"px.");
+        assert.deepEqual(snapshots[0].geometry, snapshots[1].geometry, "Approved hero/mast geometry changed at "+width+"px");
+        assert.notEqual(snapshots[0].hero,snapshots[1].hero,"Hero retains old pixels at "+width+"px");
+        assert.notEqual(snapshots[0].mast,snapshots[1].mast,"Mast retains old palette at "+width+"px");
+        assert.notEqual(snapshots[0].paint.hero,snapshots[1].paint.hero,"Hero paint did not change");
+        assert.equal(snapshots[1].paint.primary,"#163c3a");
+        assert.match(snapshots[1].paint.ambient,/gradient/);
+        console.log("Approved hero/mast geometry preserved; unified evergreen theme and ambient paint verified:",width,"px.");
       }
     }
     const staticPage = await browser.newPage({ javaScriptEnabled: false });
@@ -339,6 +348,14 @@ try {
       const card = page
         .getByRole("article")
         .filter({ has: heading("Etkinlik kurulum görevlisi") });
+      const themeCheck = async () => {
+        const theme = await page.evaluate(()=>({
+          primary:globalThis.getComputedStyle(document.body).getPropertyValue("--brand-primary").trim().toLowerCase(),
+          ambient:[globalThis.getComputedStyle(document.body).backgroundImage,globalThis.getComputedStyle(document.body,"::before").backgroundImage,globalThis.getComputedStyle(document.documentElement).backgroundImage].join(" ")
+        }));
+        assert.equal(theme.primary,"#163c3a");
+        assert.match(theme.ambient,/gradient/);
+      };
       const checks = async () =>
         assert.equal(
           await page.evaluate(
@@ -349,6 +366,7 @@ try {
       const start = await page.goto(origin + entryPath);
       assert.equal(start.status(), 200);
       await heading("Açık vardiya ilanları").waitFor();
+      await themeCheck();
       await heading("Banket servis görevlisi").waitFor();
       await page.locator("#landing-title").waitFor();
       assert.equal(await page.locator(".ls-hero .ls-facilities").count(), 1);
@@ -496,10 +514,12 @@ try {
       await checks();
       await link("Tesis paneli").click();
       await heading("Tesis yönetimi girişi").waitFor();
+      await themeCheck();
       assert.equal(await page.locator("#landing-title").isVisible(), false);
       assert.equal(await page.locator("#demo-title").isVisible(), true);
       await btn("İK hesabını kullan").click();
       await heading("Genel bakış").waitFor();
+      await themeCheck();
       await heading("Öncelikli işlemler").waitFor();
       await checks();
       await page.screenshot({
@@ -537,6 +557,7 @@ try {
       await link("İlanlar").click();
       await card.getByRole("link", { name: "İlanı incele" }).click();
       await heading("Aday girişi").waitFor();
+      await themeCheck();
       assert.equal(await card.count(), 0);
       await page
         .locator(".candidate-intent")
@@ -622,6 +643,8 @@ try {
         await link("Tesis paneli").click();
         await btn("Kapı hesabını kullan").click();
         await heading("Vardiya ve yoklama").waitFor();
+        await themeCheck();
+        if (station===1) await page.screenshot({path:"test-results/concorde-gate-"+width+".png",fullPage:true});
         await card
           .getByRole("button", { name: station + ". istasyon QR" })
           .click();

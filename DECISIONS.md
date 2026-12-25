@@ -9,3 +9,5 @@ Operasyon, izin, finans, arayüz ve sentetik pilot kararlarının güncel kaydı
 Aşama 3: başvuruların kapatılması vardiya iptali değildir. Kontenjan/maliyet aynı plan kapsamını kullanır. Kamuya açık örnek yönetici ekranına gerçek pilot rolü, ayrı depolama ya da sahte metrik eklenmedi.
 
 - 26.12.2026: Kullanıcı onaylı üst bölümü sabit tutarak alt landing'in yeniden kurulmasını istedi. 45f9741 baz; alt UI için ayrı sınıf ailesi ve tek yeni stil dosyası tercih edildi. Mevcut rol ve ilan durumları değiştirilmez; gerçek otel ortaklığı, anlık doluluk veya ödeme iddiası eklenmez.
+
+- 26.12.2026 Aşama 5: Renk değişimi kullanıcı tarafından açıkça istendiği için önceki hero piksel-eşitlik kriteri yalnız geometri+aynı işlev olarak korunur. Eski kaynak ve bütün ilgili stiller tarayıcıda tekrar çizilerek karşılaştırılır; yeni boya/ambient tokenının etkinliği ayrıca denetlenir. Kapsam frontend; mevcut gerçek ve sentetik kayıtlar ayrıdır.
